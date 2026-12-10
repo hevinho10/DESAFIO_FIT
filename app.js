@@ -3,7 +3,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot'];
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez pra pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261325';
+const APP_VERSAO = '20261326';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -11359,6 +11359,63 @@ document.addEventListener('click', e => {
     vibrar(5);
 });
 
+// ===== Recado do desafio: aparece ao abrir o app pra quem está no desafio, até a pessoa tocar no botão ou no X =====
+// O recado vem do banco (desafio_recados). A contagem de dias é calculada na hora, no dia de quem abre.
+let recadoChecadoEm = 0;
+function diasAteFimDesafio(endsAt) {
+    const fim = new Date(new Date(endsAt).getTime() - 1000); // último dia que ainda vale
+    const a = new Date(fim.getFullYear(), fim.getMonth(), fim.getDate());
+    const h = new Date(); const b = new Date(h.getFullYear(), h.getMonth(), h.getDate());
+    return Math.round((a - b) / 86400000) + 1; // contando hoje
+}
+function negritoRecado(t) { return escapeHTML(t || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
+async function checarRecadoDesafio(tentativa = 0) {
+    if (!state.session || contaOficial() || document.querySelector('.rec-fundo')) return;
+    if (document.querySelector(CAMADAS_SEL)) { if (tentativa < 6) setTimeout(() => checarRecadoDesafio(tentativa + 1), 6000); return; }
+    recadoChecadoEm = Date.now();
+    const { data, error } = await sb.rpc('meu_recado_desafio').then(r => r, () => ({ data: null, error: true }));
+    const r = !error && (Array.isArray(data) ? data[0] : data);
+    if (!r || !r.id) return;
+    if (document.querySelector(CAMADAS_SEL)) { if (tentativa < 6) setTimeout(() => checarRecadoDesafio(tentativa + 1), 6000); return; }
+    mostrarRecadoDesafio(r);
+}
+function mostrarRecadoDesafio(r) {
+    const dias = diasAteFimDesafio(r.ends_at);
+    if (dias < 1) return;
+    const valor = Number(r.entrada_valor) ? reais(r.entrada_valor) : '';
+    const pag = r.pagamento && valor ? negritoRecado(r.pagamento.replace(/\{valor\}/g, valor)) : '';
+    const lista = Array.isArray(r.lista) ? r.lista : [];
+    const d = document.createElement('div');
+    d.className = 'rec-fundo';
+    d.innerHTML = `<div class="rec" role="dialog" aria-modal="true">
+        <button class="rec-x" data-rec="x" aria-label="Fechar">${SVG_X('<path d="M6 6l12 12M18 6L6 18"/>')}</button>
+        <div class="rec-desafio">${escapeHTML(r.challenge_name || '')}</div>
+        ${dias === 1 ? '<div class="rec-num rec-num-txt">Último dia!</div><div class="rec-num-sub">hoje é a última chance de somar pontos</div>'
+            : `<div class="rec-num">${dias}</div><div class="rec-num-sub">dias pro fim do desafio</div>`}
+        <h3>${negritoRecado(r.titulo)}</h3>
+        ${r.texto ? `<p>${negritoRecado(r.texto)}</p>` : ''}
+        ${lista.length ? `<div class="rec-lista">${lista.map(l => { const [e, t] = String(l).split('|'); return `<span><i>${escapeHTML(t != null ? e : '•')}</i>${negritoRecado(t != null ? t : e)}</span>`; }).join('')}</div>` : ''}
+        ${pag ? `<div class="rec-pag"><span class="e">💸</span><span>${pag}</span></div>` : ''}
+        <button class="rec-ok" data-rec="ok">${escapeHTML(r.botao || 'Bora!')}</button>
+        ${r.rodape ? `<div class="rec-dps">${negritoRecado(r.rodape)}</div>` : ''}
+    </div>`;
+    document.body.appendChild(d);
+    requestAnimationFrame(() => d.classList.add('on'));
+    evento('recado_desafio_viu', { recado: r.id, dias });
+    const fechar = como => {
+        d.classList.remove('on'); setTimeout(() => d.remove(), 220);
+        sb.rpc('fechar_recado_desafio', { rid: r.id }).then(() => {}, () => {});
+        evento('recado_desafio_fechou', { recado: r.id, como });
+    };
+    d.addEventListener('click', e => {
+        const b = e.target.closest('[data-rec]');
+        if (b) fechar(b.dataset.rec);
+    });
+}
+// voltou pro app depois de um tempo (sem fechar de vez): confere de novo
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && state.bootPronto && Date.now() - recadoChecadoEm > 30 * 60000) setTimeout(checarRecadoDesafio, 1200);
+});
 // ===== Encerramento do desafio em grupo: campeão, números e destaques (3 telas pra deslizar) =====
 const DIAS_SEMANA_NOME = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 async function abrirEncerramentoDesafio(cid) {
@@ -23935,6 +23992,7 @@ async function bootInterno() {
     // o coach já começa a montar o dia por trás (quando a pessoa chegar na Evolução, está pronto)
     if (!contaOficial()) setTimeout(() => { const vai = () => { try { prepararCoach(); } catch (_) {} }; if (window.requestIdleCallback) requestIdleCallback(vai, { timeout: 4000 }); else vai(); }, 9000);
     setTimeout(registrarAcesso, 2000);
+    if (!contaOficial()) setTimeout(checarRecadoDesafio, 2200);
     if (!contaOficial()) setTimeout(checarConquistasNovas, 6000);
     if (!contaOficial()) { setTimeout(checarQuedaCoach, 8000); setTimeout(carregarCopoAgua, 5000); }
     setTimeout(converterFotosHeic, 20000);
