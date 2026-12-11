@@ -3,7 +3,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot'];
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez pra pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261330';
+const APP_VERSAO = '20261331';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -3077,7 +3077,7 @@ function retroAnoAvisoHTML(onde) {
     const ano = retroAnoAtual();
     return `<button type="button" class="ra-aviso${onde === 'evo' ? ' evo' : ''}" data-ra="abrir">
         <span class="ra-ano">${ano}</span>
-        <span class="ra-tx"><b>Seu ${ano} no Pulso</b><small>Treinos, recordes e quem mais te deu força</small></span>
+        <span class="ra-tx"><b>Retrospectiva ${ano}</b><small>Seu ano no Pulso em stories. Toque pra ver</small></span>
         <span class="ra-seta">›</span></button>`;
 }
 function hydrateRetroAno() {
@@ -3085,7 +3085,8 @@ function hydrateRetroAno() {
     // fora do período (ou prévia desligada): apaga, mesmo se veio na cópia salva do feed
     if (!retroAnoLiberada() || !state.session) { limpar(); return; }
     if (lsGet(`pulso-retroano-x-${state.session.user.id}-${retroAnoAtual()}`) === hojeISO()) return;
-    const sl = document.getElementById('retroAnoSlot'); if (sl) sl.innerHTML = retroAnoAvisoHTML('feed');
+    const postou = lsGet(`pulso-retroano-postou-${state.session.user.id}-${retroAnoAtual()}`) === '1';
+    const sl = document.getElementById('retroAnoSlot'); if (sl) sl.innerHTML = postou ? '' : retroAnoAvisoHTML('feed');
     const ev = document.getElementById('retroAnoEvo'); if (ev) ev.innerHTML = retroAnoAvisoHTML('evo');
 }
 const fmtHoras = min => { const h = Math.floor(min / 60), m = min % 60; return h ? `${h}h${m ? String(m).padStart(2, '0') : ''}` : `${m} min`; };
@@ -3176,7 +3177,7 @@ function htmlRetroMini(c) {
 // publica os stories escolhidos em sequência, sem abrir o editor
 async function publicarRetroStories(cards, musica = null) {
     let ok = 0;
-    const mus = musica && musica.id ? { id: musica.id, titulo: musica.titulo, artista: musica.artista, capa: musica.capa || '', ini: Math.round((Number(musica.ini) || 0) * 2) / 2, dur: MUSICA_TRECHO, estilo: 'mini', x: 50, y: 84, s: 1, r: 0 } : null;
+    const mus = musica && musica.id ? { id: musica.id, titulo: musica.titulo, artista: musica.artista, capa: musica.capa || '', ini: Math.round((Number(musica.ini) || 0) * 2) / 2, dur: Math.max(5, Math.min(MUSICA_TRECHO, Number(musica.dur) || MUSICA_TRECHO)), estilo: 'mini', x: 50, y: 84, s: 1, r: 0 } : null;
     for (let k = 0; k < cards.length; k++) {
         toast(cards.length > 1 ? `Postando ${k + 1} de ${cards.length}...` : 'Postando...');
         const style = { card: cards[k] }; if (mus) style.musica = mus;
@@ -3186,6 +3187,8 @@ async function publicarRetroStories(cards, musica = null) {
     }
     if (!ok) return;
     evento('retroano_postou', { n: ok, slides: cards.map(c => c.s || 'resumo').join(',') });
+    lsSet(`pulso-retroano-postou-${state.session.user.id}-${retroAnoAtual()}`, '1');   // já postou: o card some do feed
+    { const sl = document.getElementById('retroAnoSlot'); if (sl) sl.innerHTML = ''; }
     updateStreak(hojeISO()).catch(() => {});
     loadScore();
     toast(ok === 1 ? 'Story publicado 🎉' : `${ok} stories publicados 🎉`, 'ok');
@@ -3230,12 +3233,24 @@ function escolherRetroStories(r, cards, aoFechar, musica = null) {
         publicarRetroStories(comResumo ? [...escolhidos, resumo] : escolhidos, comMusica ? musica : null);
     });
 }
+// trilha: a que a pessoa escolheu > a que ela mais usou no ano > a trilha padrão do Pulso
+const RETRO_TRILHA = { busca: 'Tudo Que Me Prometeu Israel Salazar', artista: 'salazar', ini: 13 };
+const chaveTrilhaRetro = () => `pulso-retro-trilha-${state.session ? state.session.user.id : ''}-${retroAnoAtual()}`;
 async function retroMusica(r) {
-    let m = r.musica && r.musica.id ? r.musica : null;
-    if (!m) { try { const l = await listaMusicas('treino'); m = l && l[0] ? { ...l[0], ini: 0 } : null; } catch (_) {} }
+    let m = null, origem = '';
+    try { const g = JSON.parse(lsGet(chaveTrilhaRetro()) || 'null'); if (g && g.id) { m = g; origem = 'sua trilha'; } } catch (_) {}
+    if (!m && r.musica && r.musica.id) { m = { ...r.musica, dur: MUSICA_TRECHO }; origem = 'a que você mais usou'; }
+    if (!m) {
+        try {
+            const l = await buscarMusicas(RETRO_TRILHA.busca);
+            const a = (l || []).find(x => String(x.artista || '').toLowerCase().includes(RETRO_TRILHA.artista)) || (l || [])[0];
+            if (a) { m = { ...a, ini: RETRO_TRILHA.ini, dur: 30 - RETRO_TRILHA.ini }; origem = 'trilha da Retrospectiva'; }
+        } catch (_) {}
+    }
+    if (!m) { try { const l = await listaMusicas('treino'); if (l && l[0]) { m = { ...l[0], ini: 0 }; origem = 'trilha da Retrospectiva'; } } catch (_) {} }
     if (!m) return null;
     const fr = await previewMusica(m.id).catch(() => null);
-    return fr && fr.preview ? { id: m.id, titulo: m.titulo || fr.titulo, artista: m.artista || fr.artista, capa: m.capa || fr.capa || '', ini: Number(m.ini) || 0, preview: fr.preview } : null;
+    return fr && fr.preview ? { id: m.id, titulo: m.titulo || fr.titulo, artista: m.artista || fr.artista, capa: m.capa || fr.capa || '', ini: Number(m.ini) || 0, dur: Number(m.dur) || MUSICA_TRECHO, preview: fr.preview, origem } : null;
 }
 async function abrirRetroAno() {
     tocadorMusica.liberar();   // no iPhone o som precisa ser liberado no toque
@@ -3260,6 +3275,7 @@ async function abrirRetroAno() {
     tela.innerHTML = `<div class="ra-barras">${cards.map(() => '<i><b></b></i>').join('')}</div>
         <button class="rt-fechar" aria-label="Fechar">×</button>
         <button type="button" class="ra-som hidden" data-ra="som" aria-label="Som"></button>
+        <div class="ra-mus hidden"><span class="ra-mus-capa"></span><span class="ra-mus-tx"><b></b><small></small></span><button type="button" data-ra="trocar">Trocar</button></div>
         <div class="ra-palco"></div>
         <button type="button" class="ra-postar" data-ra="story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Postar no story</button>`;
     const palco = tela.querySelector('.ra-palco');
@@ -3276,16 +3292,40 @@ async function abrirRetroAno() {
         off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>' };
     const btSom = tela.querySelector('.ra-som');
     const pintarSom = () => { btSom.innerHTML = mudo ? SOM.off : SOM.on; };
-    retroMusica(r).then(m => {
-        if (!m || !document.body.contains(tela)) return;
+    const faixa = tela.querySelector('.ra-mus');
+    const fmtS = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+    const usarMusica = m => {
         musica = m; btSom.classList.remove('hidden'); pintarSom();
-        tocadorMusica.tocar(m.preview, m.ini, 'retro', mudo, MUSICA_TRECHO);
-    });
+        faixa.classList.remove('hidden');
+        faixa.querySelector('.ra-mus-capa').innerHTML = m.capa ? `<img src="${escapeHTML(m.capa)}" alt="">` : '🎵';
+        faixa.querySelector('b').textContent = m.titulo || '';
+        faixa.querySelector('small').textContent = `${m.artista || ''} · ${m.origem === 'sua trilha' ? `sua trilha (${fmtS(m.ini)} a ${fmtS(Math.min(30, m.ini + m.dur))})` : m.origem}`;
+        tocadorMusica.tocar(m.preview, m.ini, 'retro', mudo, m.dur);
+    };
+    retroMusica(r).then(m => { if (m && document.body.contains(tela)) usarMusica(m); });
     tela.addEventListener('click', e => {
         if (e.target.closest('.rt-fechar')) return;
+        if (e.target.closest('[data-ra="trocar"]')) {
+            parado = true; ir(i); tocadorMusica.pausar('retro');
+            const alvo = {};
+            const voltar = () => { parado = false; ir(i); if (musica) tocadorMusica.tocar(musica.preview, musica.ini, 'retro', mudo, musica.dur); };
+            abrirMusicaStory('retro', { alvo,
+                aoConcluir: m => {
+                    const g = { id: m.id, titulo: m.titulo, artista: m.artista, capa: m.capa || '', ini: Number(m.ini) || 0, dur: Number(m.dur) || MUSICA_TRECHO };
+                    lsSet(chaveTrilhaRetro(), JSON.stringify(g));
+                    evento('retroano_trilha', { id: g.id });
+                    parado = false; ir(i);
+                    usarMusica({ ...g, preview: m.preview, origem: 'sua trilha' });
+                },
+                aoCancelar: voltar });
+            // fechou a busca sem escolher: volta a tocar
+            setTimeout(() => { const sh = document.getElementById('scMusicaSheet'); if (!sh) return;
+                new MutationObserver((_, ob) => { if (!document.body.contains(sh)) { ob.disconnect(); setTimeout(() => { if (!document.getElementById('scMusModo') && parado) voltar(); }, 50); } }).observe(document.body, { childList: true }); }, 0);
+            return;
+        }
         if (e.target.closest('[data-ra="som"]')) {
             mudo = !mudo; lsSet('pulso-retro-mudo', mudo ? '1' : '0'); pintarSom();
-            if (musica) { if (tocadorMusica.dono === 'retro') { tocadorMusica.mudo(mudo); if (!mudo) tocadorMusica.continuar('retro'); } else tocadorMusica.tocar(musica.preview, musica.ini, 'retro', mudo, MUSICA_TRECHO); }
+            if (musica) { if (tocadorMusica.dono === 'retro') { tocadorMusica.mudo(mudo); if (!mudo) tocadorMusica.continuar('retro'); } else tocadorMusica.tocar(musica.preview, musica.ini, 'retro', mudo, musica.dur); }
             return;
         }
         if (e.target.closest('[data-ra="story"]')) {
@@ -20768,7 +20808,7 @@ const tocadorMusica = (() => {
         el: a,
         liberar() { if (a.src) return; try { a.src = SOM_MUDO; a.play().then(() => a.pause(), () => {}); } catch (_) {} },
         async tocar(url, inicio, quem, mudo = false, dur = MUSICA_TRECHO) {
-            dono = quem; ini = Math.max(0, Number(inicio) || 0); fim = ini + Math.max(5, Math.min(MUSICA_TRECHO, Number(dur) || MUSICA_TRECHO));
+            dono = quem; ini = Math.max(0, Number(inicio) || 0); fim = ini + Math.max(5, Math.min(quem === 'retro' ? 30 : MUSICA_TRECHO, Number(dur) || MUSICA_TRECHO));
             if (a.src !== url) { a.src = url; }
             a.muted = !!mudo;
             const pular = () => { try { a.currentTime = ini; } catch (_) {} };
@@ -20884,8 +20924,9 @@ function guardarMusicaRecente(m) {
 }
 const storyDeTreino = () => !!((sc.card && sc.card.tipo === 'treino') || (sc.adesivo && /treino/.test(String(sc.adesivo.tipo || sc.adesivo))));
 
-async function abrirMusicaStory(destino = 'story') {
-    const ehPost = destino === 'post', atual = ehPost ? (state.novoPost || {}).musica : sc.musica;
+async function abrirMusicaStory(destino = 'story', opcsRetro = null) {
+    const ehRetro = destino === 'retro';
+    const ehPost = destino === 'post' || ehRetro, atual = ehRetro ? null : ehPost ? (state.novoPost || {}).musica : sc.musica;
     tocadorMusica.liberar();
     const lupa = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>';
     const { f, fechar } = x1Folha(`<h3 class="x1-folha-t">Música</h3>
@@ -20894,6 +20935,7 @@ async function abrirMusicaStory(destino = 'story') {
         <div class="mus-lista" id="musLista">${esqueletoAba('depoimentos')}</div>
         ${atual ? '<button class="x1-op perigo" data-mus="tirar">Tirar música</button>' : ''}
         <p class="mus-fonte">Trechos fornecidos pelo Deezer</p>`, 'scMusicaSheet');
+    if (ehRetro) f.style.zIndex = '1300';   // por cima da tela da retrospectiva
     const veu = f, lista = f.querySelector('#musLista'), campo = f.querySelector('#musBusca'), chips = f.querySelector('#musChips');
     let itens = [], tocando = null, seq = 0;
     const pararPrevia = () => { tocadorMusica.parar('previa'); tocando = null; lista.querySelectorAll('.mus-play.on').forEach(b => b.classList.remove('on')); };
@@ -20969,7 +21011,7 @@ async function abrirMusicaStory(destino = 'story') {
             const m = await comPreview(itens[Number(it.dataset.i)]);
             if (!m) { toast('Essa música não tem trecho disponível', 'err'); return; }
             fechar();
-            abrirModoTrecho(m, ehPost ? { post: true } : {});
+            abrirModoTrecho(m, ehRetro ? { post: true, ...opcsRetro } : ehPost ? { post: true } : {});
         }
     });
 }
@@ -20977,7 +21019,7 @@ async function abrirMusicaStory(destino = 'story') {
 // ajustar o trecho em cima da própria foto (a janela fica parada no meio e a onda desliza)
 const MUS_PPS = 12; // pixels por segundo na onda
 function abrirModoTrecho(m, opts = {}) {
-    const post = !!opts.post, alvo = post ? (state.novoPost || {}) : sc;
+    const post = !!opts.post, alvo = opts.alvo || (post ? (state.novoPost || {}) : sc);
     const cr = post ? document.body : $('#storyCreator');
     const antes = alvo.musica ? { ...alvo.musica } : null, posAntes = sc.musicaPos ? { ...sc.musicaPos } : null;
     const mesma = antes && String(antes.id) === String(m.id);
@@ -20990,6 +21032,7 @@ function abrirModoTrecho(m, opts = {}) {
     const pp = { play: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>', pause: '<svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>' };
     const modo = document.createElement('div');
     modo.id = 'scMusModo'; modo.className = 'mm' + (post ? ' mm-post' : '');
+    if (opts.alvo) modo.style.zIndex = '1300';
     const miniEst = { card: '<i class="mm-mini card"></i>', vidro: '<i class="mm-mini vidro"></i>', mini: '<i class="mm-mini mini"></i>' };
     modo.innerHTML = `<div class="mm-top"><button type="button" data-mm="cancelar">Cancelar</button><button type="button" class="ok" data-mm="ok">Concluir</button></div>
         ${post ? `<div class="mm-fundo" style="background-image:url('${state.novoPost && state.novoPost.url ? state.novoPost.url : ''}')"></div><div class="mm-previa"><div class="sv-musica est-mini">${htmlAdesivoMusica(m)}</div></div>` : ''}
@@ -21046,6 +21089,7 @@ function abrirModoTrecho(m, opts = {}) {
         } else if (a.mm === 'cancelar') {
             fechar();
             alvo.musica = antes;
+            if (opts.aoCancelar) { tocadorMusica.parar('editor'); opts.aoCancelar(); return; }
             if (post) { atualizarMusicaComposer(); return; }
             sc.musicaPos = posAntes;
             pintarMusicaCriador();
@@ -21054,6 +21098,7 @@ function abrirModoTrecho(m, opts = {}) {
         } else if (a.mm === 'ok') {
             alvo.musica = { ...alvo.musica, ini, dur, estilo };
             guardarMusicaRecente(alvo.musica);
+            if (opts.aoConcluir) { fechar(); tocadorMusica.parar('editor'); opts.aoConcluir(alvo.musica); vibrar(10); return; }
             if (post) { fechar(); atualizarMusicaComposer(); vibrar(10); return; }
             fechar(); pintarMusicaCriador(); tocarMusicaEditor(); atualizarBotaoPublicarStory(); vibrar(10);
         }

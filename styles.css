@@ -7674,3 +7674,16 @@ img.foto-falhou{ opacity:0; }
 .rs-hora i{ flex:1; height:10px; border-radius:6px; background:rgba(255,255,255,.08); overflow:hidden; }
 .rs-hora i b{ display:block; height:100%; border-radius:6px; background:var(--rs-t); }
 .rs-hora em{ width:40px; text-align:right; font-style:normal; font-weight:700; }
+/* retrospectiva: X e som sempre por cima do slide, faixa da trilha */
+.ra-tela .rt-fechar{ z-index:6; top:calc(22px + env(safe-area-inset-top)); right:16px; width:36px; height:36px; font-size:22px; background:rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.18); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+.ra-som{ z-index:6; top:calc(22px + env(safe-area-inset-top)); right:60px; background:rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.18); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+.ra-mus{ position:absolute; left:30px; right:30px; top:calc(84px + env(safe-area-inset-top)); z-index:5; display:flex; align-items:center; gap:10px; padding:7px 7px 7px 8px; border-radius:14px; background:rgba(0,0,0,.42); border:1px solid rgba(255,255,255,.1); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); color:#fff; }
+.ra-mus.hidden{ display:none; }
+.ra-mus-capa{ width:32px; height:32px; flex:none; border-radius:8px; overflow:hidden; background:linear-gradient(135deg,#444,#222); display:grid; place-items:center; font-size:15px; }
+.ra-mus-capa img{ width:100%; height:100%; object-fit:cover; }
+.ra-mus-tx{ flex:1; min-width:0; }
+.ra-mus-tx b{ display:block; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ra-mus-tx small{ display:block; font-size:11px; color:rgba(255,255,255,.62); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ra-mus button{ border:0; border-radius:10px; background:#fff; color:#111; font-weight:800; font-size:12.5px; padding:8px 12px; font-family:inherit; flex:none; }
+.ra-tela .rs .rs-meio{ padding-top:44px; }
+.ra-tela .rs .rs-meio.topo{ padding-top:62px; }
