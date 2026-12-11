@@ -3,7 +3,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot'];
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez pra pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261326';
+const APP_VERSAO = '20261327';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -19671,6 +19671,7 @@ function openStoryCreator() {
     Object.keys(sc).filter(k => k.startsWith('men_')).forEach(k => delete sc[k]);
     sc.mencoes = []; sc.repost = false; sc.repostDe = null; sc.repostUrl = null; sc.repostArq = null; sc.repostQuadro = null;
     sc.musica = null; sc.musicaPos = null; { const mu = document.getElementById('scMusica'); if (mu) mu.remove(); } tocadorMusica.parar('editor');
+    { const mm = document.getElementById('scMusModo'); if (mm) mm.remove(); $('#storyCreator').classList.remove('mus-modo'); }
     document.querySelectorAll('#storyCreator .travado').forEach(x => x.classList.remove('travado'));
     { const ad = document.getElementById('scColTreino'); if (ad) ad.classList.remove('desativado'); }
     $('#scRepostAviso').classList.add('hidden');
@@ -20876,6 +20877,8 @@ function abrirModoTrecho(m, opts = {}) {
     box.addEventListener('pointerup', soltar); box.addEventListener('pointercancel', soltar);
     const fechar = () => { cancelAnimationFrame(raf); modo.remove(); if (post) { tocadorMusica.parar('editor'); } cr.classList.remove('mus-modo'); const st = document.getElementById('scMusica'); if (st) st.classList.remove('editando'); };
     modo.addEventListener('click', e => {
+        // a música foi tirada por fora (ex.: o story foi fechado com o modo aberto): só fecha o modo
+        if (!alvo.musica) { fechar(); tocadorMusica.parar('editor'); if (!post) { pintarMusicaCriador(); atualizarBotaoPublicarStory(); } return; }
         const est = e.target.closest('[data-est]');
         if (est) { estilo = est.dataset.est; alvo.musica.estilo = estilo; modo.querySelectorAll('[data-est]').forEach(b => b.classList.toggle('on', b === est)); pintarMusicaCriador(); vibrar(5); return; }
         const seg = e.target.closest('[data-seg]');
