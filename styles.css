@@ -7696,3 +7696,5 @@ img.foto-falhou{ opacity:0; }
 .ra-tela.puxando{ border-radius:28px; overflow:hidden; }
 .rs-resumo .rs-meio{ justify-content:center; }
 .rs-resumo .card-story{ position:relative; left:auto; top:auto; transform:none; width:100%; max-width:330px; }
+/* story postado da retrospectiva: o nome já aparece no topo do story, então o slide mostra só o ano */
+.card-story.rs-cs .rs-topo .avatar, .card-story.rs-cs .rs-topo > span{ display:none; }
