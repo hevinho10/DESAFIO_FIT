@@ -3,7 +3,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot'];
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez pra pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261333';
+const APP_VERSAO = '20261334';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -3085,7 +3085,8 @@ function hydrateRetroAno() {
     // fora do período (ou prévia desligada): apaga, mesmo se veio na cópia salva do feed
     if (!retroAnoLiberada() || !state.session) { limpar(); return; }
     if (lsGet(`pulso-retroano-x-${state.session.user.id}-${retroAnoAtual()}`) === hojeISO()) return;
-    const postou = lsGet(`pulso-retroano-postou-${state.session.user.id}-${retroAnoAtual()}`) === '1';
+    // depois de postar o card some do feed (o admin continua vendo, pra testar)
+    const postou = !(state.profile && state.profile.is_admin) && lsGet(`pulso-retroano-postou-${state.session.user.id}-${retroAnoAtual()}`) === '1';
     const sl = document.getElementById('retroAnoSlot'); if (sl) sl.innerHTML = postou ? '' : retroAnoAvisoHTML('feed');
     const ev = document.getElementById('retroAnoEvo'); if (ev) ev.innerHTML = retroAnoAvisoHTML('evo');
 }
@@ -3189,7 +3190,7 @@ async function publicarRetroStories(cards, musica = null) {
     if (!ok) return;
     evento('retroano_postou', { n: ok, slides: cards.map(c => c.s || 'resumo').join(',') });
     lsSet(`pulso-retroano-postou-${state.session.user.id}-${retroAnoAtual()}`, '1');   // já postou: o card some do feed
-    { const sl = document.getElementById('retroAnoSlot'); if (sl) sl.innerHTML = ''; }
+    if (!(state.profile && state.profile.is_admin)) { const sl = document.getElementById('retroAnoSlot'); if (sl) sl.innerHTML = ''; }
     updateStreak(hojeISO()).catch(() => {});
     loadScore();
     toast(ok === 1 ? 'Story publicado 🎉' : `${ok} stories publicados 🎉`, 'ok');
