@@ -3,7 +3,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot'];
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez pra pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261331';
+const APP_VERSAO = '20261332';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -3195,8 +3195,7 @@ async function publicarRetroStories(cards, musica = null) {
     if (state.view === 'feed') renderFeed();
 }
 function escolherRetroStories(r, cards, aoFechar, musica = null) {
-    const resumo = { tipo: 'retroano', ano: r.ano, treinos: r.treinos, minutos: r.minutos, dias: r.dias, km: r.km, ofensiva: r.ofensiva, modalidade: r.modalidade,
-        melhor_mes: r.melhor_mes, recorde: r.recorde, forca: r.forca ? String(r.forca.nome || '').split(' ')[0] : null, percentil: r.percentil };
+    const resumo = cardResumoRetro(r);
     const marcados = new Set(cards.map((_, k) => k));
     let comResumo = false, comMusica = !!musica;
     const { f, fechar } = x1Folha(`<div class="rs-esc">
@@ -3252,6 +3251,25 @@ async function retroMusica(r) {
     const fr = await previewMusica(m.id).catch(() => null);
     return fr && fr.preview ? { id: m.id, titulo: m.titulo || fr.titulo, artista: m.artista || fr.artista, capa: m.capa || fr.capa || '', ini: Number(m.ini) || 0, dur: Number(m.dur) || MUSICA_TRECHO, preview: fr.preview, origem } : null;
 }
+// o Resumo (um card com o ano inteiro): último slide da apresentação e opção na hora de postar
+function horarioRetro(r) {
+    const h = r && r.horario; if (!h) return null;
+    const m = Number(h.manha) || 0, t = Number(h.tarde) || 0, n = Number(h.noite) || 0;
+    if (m + t + n < 5) return null;
+    return m >= t && m >= n ? 'Time da manhã ☀️' : n >= t ? 'Time da noite 🌙' : 'Time da tarde 🌤️';
+}
+function cardResumoRetro(r) {
+    return { tipo: 'retroano', ano: r.ano, treinos: r.treinos, minutos: r.minutos, dias: r.dias, km: r.km, ofensiva: r.ofensiva, modalidade: r.modalidade,
+        melhor_mes: r.melhor_mes, recorde: r.recorde, horario: horarioRetro(r), forca: horarioRetro(r) ? null : (r.forca ? String(r.forca.nome || '').split(' ')[0] : null), percentil: r.percentil };
+}
+function htmlResumoSlide(card) {
+    const p = state.profile || {};
+    return `<div class="rs g1 rs-resumo">
+        <div class="rs-topo">${avatarHTML(p, 'sm')}<span>@${escapeHTML(p.username || '')}</span><small>${card.ano}</small></div>
+        <div class="rs-meio">${htmlCardStory({ card })}</div>
+        <div class="rs-pe"><span>Retrospectiva</span><b>Pulso<i>.</i></b></div>
+    </div>`;
+}
 async function abrirRetroAno() {
     tocadorMusica.liberar();   // no iPhone o som precisa ser liberado no toque
     const old = document.getElementById('raTela'); if (old) old.remove();
@@ -3270,45 +3288,100 @@ async function abrirRetroAno() {
     }
     state.retroAno = r;
     evento('retroano_abriu');
-    const cards = retroCardsDoAno(r);
+    const cards = retroCardsDoAno(r), resumo = cardResumoRetro(r);
+    const total = cards.length + 1;   // + o Resumo no fim
+    const DUR = 5200;
     let i = 0, parado = false, musica = null, mudo = lsGet('pulso-retro-mudo') === '1';
-    tela.innerHTML = `<div class="ra-barras">${cards.map(() => '<i><b></b></i>').join('')}</div>
+    let ini = 0, resta = DUR, segurando = false;
+    tela.innerHTML = `<div class="ra-barras">${Array.from({ length: total }, () => '<i><b></b></i>').join('')}</div>
         <button class="rt-fechar" aria-label="Fechar">×</button>
         <button type="button" class="ra-som hidden" data-ra="som" aria-label="Som"></button>
         <div class="ra-mus hidden"><span class="ra-mus-capa"></span><span class="ra-mus-tx"><b></b><small></small></span><button type="button" data-ra="trocar">Trocar</button></div>
         <div class="ra-palco"></div>
         <button type="button" class="ra-postar" data-ra="story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Postar no story</button>`;
     const palco = tela.querySelector('.ra-palco');
+    const agendar = ms => { clearTimeout(tela._t); ini = Date.now(); resta = ms; if (!parado && i < total - 1) tela._t = setTimeout(() => ir(i + 1), ms); };
     const ir = n => {
-        clearTimeout(tela._t);
-        i = Math.max(0, Math.min(cards.length - 1, n));
-        palco.innerHTML = `<div class="ra-slide">${htmlRetroSlide(cards[i])}</div>`;
+        i = Math.max(0, Math.min(total - 1, n));
+        palco.innerHTML = `<div class="ra-slide">${i < cards.length ? htmlRetroSlide(cards[i]) : htmlResumoSlide(resumo)}</div>`;
         tela.querySelectorAll('.ra-barras i').forEach((b, k) => { b.className = k < i ? 'ok' : k === i ? (parado ? 'on parado' : 'on') : ''; });
-        if (!parado && i < cards.length - 1) tela._t = setTimeout(() => ir(i + 1), 5200);
+        agendar(DUR);
     };
     tela.querySelector('.rt-fechar').onclick = fecharTela;
-    // trilha de fundo: a música que a pessoa mais usou no ano (ou uma de treino)
+    // trilha de fundo: toca o trecho inteiro (30 s), começando no ponto escolhido
     const SOM = { on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
         off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>' };
     const btSom = tela.querySelector('.ra-som');
     const pintarSom = () => { btSom.innerHTML = mudo ? SOM.off : SOM.on; };
     const faixa = tela.querySelector('.ra-mus');
     const fmtS = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+    const tocarTrilha = m => {
+        tocadorMusica.tocar(m.preview, 0, 'retro', mudo, 30);
+        const el = tocadorMusica.el, pular = () => { try { el.currentTime = Math.max(0, Math.min(29, Number(m.ini) || 0)); } catch (_) {} };
+        if (el.readyState >= 1) pular(); else el.addEventListener('loadedmetadata', () => setTimeout(pular, 0), { once: true });
+    };
     const usarMusica = m => {
         musica = m; btSom.classList.remove('hidden'); pintarSom();
         faixa.classList.remove('hidden');
         faixa.querySelector('.ra-mus-capa').innerHTML = m.capa ? `<img src="${escapeHTML(m.capa)}" alt="">` : '🎵';
         faixa.querySelector('b').textContent = m.titulo || '';
-        faixa.querySelector('small').textContent = `${m.artista || ''} · ${m.origem === 'sua trilha' ? `sua trilha (${fmtS(m.ini)} a ${fmtS(Math.min(30, m.ini + m.dur))})` : m.origem}`;
-        tocadorMusica.tocar(m.preview, m.ini, 'retro', mudo, m.dur);
+        faixa.querySelector('small').textContent = `${m.artista || ''} · ${m.origem === 'sua trilha' ? `sua trilha (a partir de ${fmtS(m.ini)})` : m.origem}`;
+        tocarTrilha(m);
     };
     retroMusica(r).then(m => { if (m && document.body.contains(tela)) usarMusica(m); });
+    // segurar = pausa (o slide e a barrinha param); arrastar pra baixo = fecha
+    let toque = null, ignorarClique = false;
+    palco.addEventListener('pointerdown', e => {
+        if (e.button > 0) return;
+        toque = { x: e.clientX, y: e.clientY, t: Date.now(), dy: 0, arrastando: false };
+        toque.h = setTimeout(() => {
+            if (!toque || toque.arrastando) return;
+            segurando = true; tela.classList.add('segurando');
+            clearTimeout(tela._t); resta = Math.max(300, resta - (Date.now() - ini));
+        }, 200);
+    });
+    const mover = e => {
+        if (!toque) return;
+        const dx = e.clientX - toque.x, dy = e.clientY - toque.y;
+        if (!toque.arrastando && dy > 12 && Math.abs(dy) > Math.abs(dx) * 1.3) {
+            toque.arrastando = true; clearTimeout(toque.h);
+            if (!segurando) { clearTimeout(tela._t); resta = Math.max(300, resta - (Date.now() - ini)); }
+            segurando = true; tela.classList.add('segurando', 'puxando');
+        }
+        if (toque.arrastando) { toque.dy = Math.max(0, dy); tela.style.transform = `translateY(${toque.dy}px) scale(${1 - Math.min(0.08, toque.dy / 3000)})`; tela.style.opacity = String(1 - Math.min(0.5, toque.dy / 900)); }
+    };
+    const soltar = () => {
+        if (!toque) return;
+        clearTimeout(toque.h);
+        const t = toque; toque = null;
+        if (t.arrastando) {
+            ignorarClique = true; setTimeout(() => { ignorarClique = false; }, 450);
+            const rapido = t.dy / Math.max(1, Date.now() - t.t) > 0.6;
+            if (t.dy > window.innerHeight * 0.22 || (rapido && t.dy > 60)) {
+                tela.style.transition = 'transform .22s ease-in, opacity .22s ease-in';
+                tela.style.transform = `translateY(${window.innerHeight}px)`; tela.style.opacity = '0';
+                setTimeout(fecharTela, 220); return;
+            }
+            tela.style.transition = 'transform .25s cubic-bezier(.2,.9,.3,1.1), opacity .25s';
+            tela.style.transform = ''; tela.style.opacity = '';
+            setTimeout(() => { tela.style.transition = ''; }, 260);
+        }
+        if (segurando) {
+            if (!t.arrastando) { ignorarClique = true; setTimeout(() => { ignorarClique = false; }, 450); }   // soltou depois de segurar: não passa de slide
+            segurando = false; tela.classList.remove('segurando', 'puxando');
+            agendar(resta);
+        }
+    };
+    palco.addEventListener('pointermove', mover);
+    palco.addEventListener('pointerup', soltar);
+    palco.addEventListener('pointercancel', soltar);
+    palco.addEventListener('contextmenu', e => e.preventDefault());
     tela.addEventListener('click', e => {
         if (e.target.closest('.rt-fechar')) return;
         if (e.target.closest('[data-ra="trocar"]')) {
             parado = true; ir(i); tocadorMusica.pausar('retro');
             const alvo = {};
-            const voltar = () => { parado = false; ir(i); if (musica) tocadorMusica.tocar(musica.preview, musica.ini, 'retro', mudo, musica.dur); };
+            const voltar = () => { parado = false; ir(i); if (musica) tocarTrilha(musica); };
             abrirMusicaStory('retro', { alvo,
                 aoConcluir: m => {
                     const g = { id: m.id, titulo: m.titulo, artista: m.artista, capa: m.capa || '', ini: Number(m.ini) || 0, dur: Number(m.dur) || MUSICA_TRECHO };
@@ -3325,7 +3398,7 @@ async function abrirRetroAno() {
         }
         if (e.target.closest('[data-ra="som"]')) {
             mudo = !mudo; lsSet('pulso-retro-mudo', mudo ? '1' : '0'); pintarSom();
-            if (musica) { if (tocadorMusica.dono === 'retro') { tocadorMusica.mudo(mudo); if (!mudo) tocadorMusica.continuar('retro'); } else tocadorMusica.tocar(musica.preview, musica.ini, 'retro', mudo, musica.dur); }
+            if (musica) { if (tocadorMusica.dono === 'retro') { tocadorMusica.mudo(mudo); if (!mudo) tocadorMusica.continuar('retro'); } else tocarTrilha(musica); }
             return;
         }
         if (e.target.closest('[data-ra="story"]')) {
@@ -3333,6 +3406,8 @@ async function abrirRetroAno() {
             escolherRetroStories(r, cards, postou => { if (postou === false) { parado = false; ir(i); } else fecharTela(); }, musica);
             return;
         }
+        if (!e.target.closest('.ra-palco')) return;
+        if (ignorarClique) { ignorarClique = false; return; }
         ir(e.clientX < window.innerWidth / 3 ? i - 1 : i + 1);
     });
     ir(0);
@@ -19314,7 +19389,7 @@ function htmlCardStory(st, comFoto) {
                 ${lin('Melhor mês', c.melhor_mes ? MESN[c.melhor_mes - 1] : '')}
                 ${lin('Maior ofensiva', c.ofensiva ? `${c.ofensiva} dias` : '')}
                 ${lin('Recorde', c.recorde && c.recorde.kg ? `${br(c.recorde.kg, Number.isInteger(Number(c.recorde.kg)) ? 0 : 1)} kg no ${escapeHTML(c.recorde.ex || '')}` : '')}
-                ${lin('Mais me deu força', c.forca ? escapeHTML(c.forca) + ' 💚' : '')}
+                ${c.horario ? lin('Horário', escapeHTML(c.horario)) : lin('Mais me deu força', c.forca ? escapeHTML(c.forca) + ' 💚' : '')}
             </div>
             ${c.percentil >= 50 ? `<span class="ra-cs-top">Top ${Math.max(1, 100 - c.percentil)}% do Pulso</span>` : ''}
             <b class="cs-marca">Pulso.</b>
