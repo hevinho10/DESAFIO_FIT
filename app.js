@@ -1,9 +1,9 @@
 // cartões do topo do feed que dependem do momento: não entram na foto salva do feed
-const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot'];
+const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', 'foraSlot'];
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261343';
+const APP_VERSAO = '20261344';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -5123,6 +5123,7 @@ async function loadMoreFeed() {
     state.feedOffset = de + (posts || []).length;
     const novos = filtrarBloqueados(posts);
     if (novos.length) box.insertAdjacentHTML('beforeend', novos.map(p => renderPost(p)).join(''));
+    setTimeout(() => { observarVistosFeed(); inserirPerdidosFeed(); }, 100);
     maisBox.innerHTML = (posts || []).length >= FEED_PAGE
         ? '<button class="btn-secondary feed-more-btn" data-act="load-more-feed">Carregar mais</button>'
         : '<div class="feed-end">Você chegou ao fim 🌿</div>';
@@ -8438,6 +8439,7 @@ async function hydrateCoachCard() {
 // ============================================================
 async function renderFeed() {
     sincronizarModoTela();
+    esconderPilNovos();
     state.x1NoFeed = new Set();
     const c = $('#viewContainer');
     // Abrir rápido: na primeira vez da sessão mostra o último feed salvo enquanto o novo chega
@@ -8577,7 +8579,7 @@ async function renderFeed() {
     setTimeout(hydrateConviteFeed, 1500);
     setTimeout(hydratePedidosFeed, 700);
     setTimeout(hydrateConvitesDesafioFeed, 900);
-    html += `<div id="desafioSlot"></div>`;
+    html += `<div id="desafioSlot"></div><div id="foraSlot"></div>`;
 
     // Sugestões de seguir: enquanto a pessoa segue menos de 10, a faixa fica sempre no topo.
     // Depois disso, aparece só na primeira vez que abre no dia (o resto fica na busca).
@@ -8650,12 +8652,15 @@ async function renderFeed() {
         if (naTela) window.scrollTo(0, y);
     }
     state.feedBaseHtml = html;
+    state.feedTopo = ((posts || [])[0] || {}).created_at || state.feedTopo || null;
+    setTimeout(() => { observarVistosFeed(); hydrateForaFeed(); inserirPerdidosFeed(); vigiarPostsNovos(); }, 300);
     // guarda o feed já com os cartões de cima preenchidos, para próxima abertura sair igualzinha
     setTimeout(() => {
         const fv = state.view === 'feed' && c.querySelector('.feed-view:not(.esq-wrap)');
         if (!fv) return;
         const tpl = document.createElement('template'); tpl.innerHTML = c.innerHTML;
         limparSlotsVivos(tpl.content);
+        tpl.content.querySelectorAll('.perdido-bloco').forEach(el => el.remove());
         const full = tpl.innerHTML;
         if (full.length < 400000) lsSet(chaveSnap, JSON.stringify({ base: html, full }));
     }, 6000);
@@ -8665,6 +8670,176 @@ async function renderFeed() {
     hydrateDesafiosFeed();
 }
 
+// ===== Feed mais vivo (a ordem continua: mais recente primeiro) =====
+// posts que a pessoa já viu no feed (guardado só no celular)
+const chaveVistosFeed = () => 'pulso-feed-vistos-' + state.session.user.id;
+function vistosFeed() {
+    if (state.feedVistos) return state.feedVistos;
+    let l = []; try { l = JSON.parse(lsGet(chaveVistosFeed()) || '[]'); } catch (_) {}
+    return (state.feedVistos = new Set(Array.isArray(l) ? l : []));
+}
+let vistosSalvarT = null;
+function marcarVistoFeed(id) {
+    const v = vistosFeed(); if (!id || v.has(id)) return;
+    v.add(id);
+    clearTimeout(vistosSalvarT);
+    vistosSalvarT = setTimeout(() => { lsSet(chaveVistosFeed(), JSON.stringify([...v].slice(-800))); }, 1500);
+}
+let ioVistos = null;
+function observarVistosFeed() {
+    if (!state.session || !('IntersectionObserver' in window)) return;
+    if (!ioVistos) ioVistos = new IntersectionObserver(ents => ents.forEach(en => {
+        if (!en.isIntersecting) return;
+        const el = en.target; ioVistos.unobserve(el);
+        if (el.dataset.postId) marcarVistoFeed(el.dataset.postId);
+        if (el.dataset.perdido) marcarPerdidoMostrado(el.dataset.perdido);
+    }), { threshold: 0.5 });
+    document.querySelectorAll('#feedPosts article.post:not([data-io]), #feedPosts .perdido-bloco:not([data-io])').forEach(el => { el.dataset.io = '1'; ioVistos.observe(el); });
+}
+// quando a pessoa abriu o feed pela última vez (lido uma vez por sessão, antes de atualizar)
+function voltaDoFeed() {
+    if (state.feedVoltaDe !== undefined) return state.feedVoltaDe;
+    const k = 'pulso-feed-ultima-' + state.session.user.id;
+    const antes = Number(lsGet(k) || 0);
+    lsSet(k, String(Date.now()));
+    return (state.feedVoltaDe = antes || null);
+}
+const MOVIMENTO = p => (p.reactions ? p.reactions.length : 0) + 2 * (p.comments ? p.comments.length : 0);
+const TIPO_POST_CURTO = p => p.meta && p.meta.retro ? 'retrospectiva' : p.kind === 'workout' ? (p.activity_type ? String(p.activity_type).toLowerCase() : 'treino')
+    : p.kind === 'achievement' ? 'conquista' : p.kind === 'water' ? 'água' : p.kind === 'sleep' ? 'sono' : 'post';
+const SELECT_MOV = 'id, kind, image_url, activity_type, created_at, user_id, meta, user:profiles!user_id!inner (id, username, display_name, avatar_url), reactions (id), comments (id)';
+let seguidosFeedP = null;
+function seguidosFeed() {
+    if (!seguidosFeedP) seguidosFeedP = sb.from('follows').select('following_id').eq('follower_id', state.session.user.id).limit(2000)
+        .then(({ data }) => new Set((data || []).map(x => x.following_id)), () => new Set());
+    return seguidosFeedP;
+}
+const fotoPublica = u => u && typeof u === 'string' && !u.startsWith('privado:') ? u : '';
+
+// 1) "Enquanto você esteve fora": quem ficou 2 dias ou mais sem abrir vê o melhor do período
+async function hydrateForaFeed() {
+    const slot = document.getElementById('foraSlot');
+    if (!slot || !state.session || contaOficial()) return;
+    const volta = voltaDoFeed();
+    if (!volta || Date.now() - volta < 2 * 86400000) return;
+    if (lsGet('pulso-fora-fechou-' + state.session.user.id) === String(volta)) { slot.innerHTML = ''; return; }
+    if (!state.foraLista) {
+        try {
+            const desde = new Date(Math.max(volta, Date.now() - 14 * 86400000)).toISOString();
+            const [{ data }, sigo] = await Promise.all([
+                sb.from('posts').select(SELECT_MOV).eq('in_feed', true).eq('archived', false).neq('kind', 'story').neq('kind', 'weight').neq('kind', 'meal')
+                    .gt('created_at', desde).order('created_at', { ascending: false }).limit(120),
+                seguidosFeed(),
+            ]);
+            const eu = state.session.user.id, vistos = vistosFeed();
+            state.foraLista = filtrarBloqueados(data || []).filter(p => p.user_id !== eu && sigo.has(p.user_id) && !vistos.has(p.id) && !estaSilenciado(p.user_id))
+                .sort((a, b) => MOVIMENTO(b) - MOVIMENTO(a) || new Date(b.created_at) - new Date(a.created_at)).slice(0, 8);
+        } catch (_) { return; }
+    }
+    const lista = state.foraLista;
+    const alvo = document.getElementById('foraSlot'); if (!alvo) return;
+    if (lista.length < 3) { alvo.innerHTML = ''; return; }
+    const dias = Math.max(2, Math.round((Date.now() - volta) / 86400000));
+    const CORES = ['29,158,117', '216,90,48', '83,74,183', '186,117,23', '55,138,221', '212,83,126'];
+    const tile = (p, i) => {
+        const f = fotoPublica(p.image_url), r = p.reactions ? p.reactions.length : 0, cm = p.comments ? p.comments.length : 0;
+        const selo = cm >= 3 && cm * 2 >= r ? `💬 ${plural(cm, 'comentário', 'comentários')}` : r ? `🔥 ${plural(r, 'reação', 'reações')}` : tempoCurto(p.created_at);
+        const nome = String((p.user && (p.user.display_name || p.user.username)) || '').split(' ')[0];
+        return `<button type="button" class="fora-it" data-fora="${p.id}"><span class="fora-img" style="${f ? `background-image:url('${escapeHTML(f)}')` : `--c:${CORES[i % CORES.length]}`}">${f ? '' : `<i>${avatarHTML(p.user, 'sm')}</i>`}<small>${selo}</small></span><span class="fora-nm">${escapeHTML(nome)} · ${escapeHTML(TIPO_POST_CURTO(p))}</span></button>`;
+    };
+    alvo.innerHTML = `<div class="fora-card"><button type="button" class="pdf-x" data-fora-x aria-label="Fechar">×</button>
+        <b class="fora-t">Enquanto você esteve fora</b><small class="fora-s">O melhor dos últimos ${dias} dias</small>
+        <div class="fora-trilho">${lista.map(tile).join('')}</div></div>`;
+}
+document.addEventListener('click', e => {
+    const x = e.target.closest('[data-fora-x]');
+    if (x) { lsSet('pulso-fora-fechou-' + state.session.user.id, String(state.feedVoltaDe)); const sl = document.getElementById('foraSlot'); if (sl) sl.innerHTML = ''; evento('fora_fechou', {}); return; }
+    const t = e.target.closest('[data-fora]');
+    if (t) { marcarVistoFeed(t.dataset.fora); openPostSheet(t.dataset.fora); evento('fora_abriu', {}); }
+});
+
+// 3) "Você pode ter perdido": a cada 10 posts, 1 post da semana com bastante movimento que a pessoa não viu
+const chavePerdidos = () => 'pulso-perdidos-' + state.session.user.id;
+function marcarPerdidoMostrado(id) {
+    let m = {}; try { m = JSON.parse(lsGet(chavePerdidos()) || '{}') || {}; } catch (_) {}
+    m[id] = Date.now();
+    const lim = Date.now() - 14 * 86400000; Object.keys(m).forEach(k => { if (m[k] < lim) delete m[k]; });
+    lsSet(chavePerdidos(), JSON.stringify(m));
+}
+let perdidosP = null;
+async function candidatosPerdidos() {
+    if (!perdidosP) perdidosP = (async () => {
+        const { data } = await sb.from('posts').select(SELECT_MOV).eq('in_feed', true).eq('archived', false).neq('kind', 'story').neq('kind', 'weight').neq('kind', 'meal')
+            .gt('created_at', new Date(Date.now() - 7 * 86400000).toISOString()).order('created_at', { ascending: false }).limit(120);
+        return filtrarBloqueados(data || []).filter(p => p.user_id !== state.session.user.id && MOVIMENTO(p) >= 3)
+            .sort((a, b) => MOVIMENTO(b) - MOVIMENTO(a));
+    })().catch(() => []);
+    return perdidosP;
+}
+async function inserirPerdidosFeed() {
+    const box = document.getElementById('feedPosts');
+    if (!box || !state.session || contaOficial()) return;
+    const arts = [...box.querySelectorAll('article.post')];
+    if (arts.length < 10) return;
+    const cands = await candidatosPerdidos();
+    if (!cands.length || !document.body.contains(box)) return;
+    let mostrados = {}; try { mostrados = JSON.parse(lsGet(chavePerdidos()) || '{}') || {}; } catch (_) {}
+    const vistos = vistosFeed(), naTela = new Set([...box.querySelectorAll('article.post')].map(a => a.dataset.postId));
+    box.querySelectorAll('.perdido-bloco').forEach(b => naTela.add(b.dataset.perdido));
+    const fora = new Set((state.foraLista || []).map(p => p.id));
+    const fila = cands.filter(p => !vistos.has(p.id) && !naTela.has(p.id) && !fora.has(p.id) && !(mostrados[p.id] && Date.now() - mostrados[p.id] < 7 * 86400000) && !estaSilenciado(p.user_id));
+    for (let k = 10; k <= arts.length && fila.length; k += 10) {
+        const ap = arts[k - 1];
+        if (ap.nextElementSibling && ap.nextElementSibling.classList.contains('perdido-bloco')) continue;
+        const p = fila.shift();
+        const r = p.reactions ? p.reactions.length : 0, cm = p.comments ? p.comments.length : 0;
+        const nome = String((p.user && (p.user.display_name || p.user.username)) || '').split(' ')[0];
+        const f = fotoPublica(p.image_url);
+        const txt = p.meta && p.meta.retro ? `${nome} postou a retrospectiva` : p.kind === 'workout' ? `${nome} postou um treino${p.activity_type ? ' de ' + String(p.activity_type).toLowerCase() : ''}`
+            : p.kind === 'achievement' ? `${nome} ganhou uma conquista` : `${nome} fez um post`;
+        const quando = tempoCurto(p.created_at), qtx = quando === 'hoje' || quando === 'ontem' ? quando : 'há ' + quando;
+        ap.insertAdjacentHTML('afterend', `<button type="button" class="perdido-bloco" data-perdido="${p.id}"><small>Você pode ter perdido</small>
+            <span class="pd-l">${f ? `<span class="pd-img" style="background-image:url('${escapeHTML(f)}')"></span>` : `<span class="pd-av">${avatarHTML(p.user, 'sm')}</span>`}
+            <span class="pd-tx"><b>${escapeHTML(txt)}</b><em>${qtx} · ${r ? plural(r, 'reação', 'reações') : plural(cm, 'comentário', 'comentários')}</em></span><i>›</i></span></button>`);
+    }
+    observarVistosFeed();
+}
+document.addEventListener('click', e => {
+    const b = e.target.closest('[data-perdido]'); if (!b) return;
+    marcarVistoFeed(b.dataset.perdido); openPostSheet(b.dataset.perdido); evento('perdido_abriu', {});
+});
+
+// 4) "Posts novos": chegou post enquanto a pessoa está no feed, aparece a pílula no topo
+let postsNovosT = null;
+function vigiarPostsNovos() {
+    clearInterval(postsNovosT);
+    postsNovosT = setInterval(checarPostsNovos, 60000);
+}
+async function checarPostsNovos() {
+    if (state.view !== 'feed' || document.hidden || !state.session || !state.feedTopo) return;
+    const { count, error } = await sb.from('posts').select('id', { count: 'exact', head: true })
+        .eq('in_feed', true).eq('archived', false).neq('kind', 'story').neq('kind', 'weight').neq('kind', 'meal')
+        .neq('user_id', state.session.user.id).gt('created_at', state.feedTopo);
+    if (error || !count || state.view !== 'feed') return;
+    let pil = document.getElementById('pilNovos');
+    if (!pil) { pil = document.createElement('button'); pil.type = 'button'; pil.id = 'pilNovos'; pil.className = 'pil-novos'; document.body.appendChild(pil); }
+    pil.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>${count > 9 ? '9+' : count} ${count === 1 ? 'post novo' : 'posts novos'}`;
+    requestAnimationFrame(() => pil.classList.add('on'));
+}
+// app fechado/escondido: guarda a hora. Voltou depois de 2 dias sem recarregar: recalcula o "esteve fora"
+document.addEventListener('visibilitychange', () => {
+    if (!state.session) return;
+    const k = 'pulso-feed-ultima-' + state.session.user.id;
+    if (document.hidden) { state.feedEscondidoEm = Date.now(); lsSet(k, String(Date.now())); return; }
+    if (state.feedEscondidoEm && Date.now() - state.feedEscondidoEm >= 2 * 86400000) {
+        state.feedVoltaDe = undefined; state.foraLista = null; perdidosP = null;
+    }
+});
+function esconderPilNovos() { const p = document.getElementById('pilNovos'); if (p) p.remove(); }
+document.addEventListener('click', e => {
+    if (!e.target.closest('#pilNovos')) return;
+    esconderPilNovos(); window.scrollTo({ top: 0, behavior: 'smooth' }); renderFeed(); evento('posts_novos_toque', {});
+});
 // Ícone de linha da privacidade do post (no lugar dos emojis)
 const ICONE_VIS = {
     public: '<svg class="vis-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
@@ -17711,6 +17886,7 @@ document.addEventListener('change', e => { if (e.target && e.target.type === 'fi
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizarModoTela(); });
 
 async function switchView(v, params = {}) {
+    if (v !== 'feed') esconderPilNovos();
     try { musicaFeed.parar(); } catch (_) {}
     // saiu do perfil aberto pela lista de seguidores para outro lugar: a lista guardada some
     if (state.manterConexoes) state.manterConexoes = false;
@@ -21574,7 +21750,15 @@ async function previewMusica(id) {
 const tocadorMusica = (() => {
     const a = new Audio(); a.preload = 'auto'; a.playsInline = true; a.setAttribute('playsinline', '');
     let ini = 0, fim = 30, dono = null;
-    a.addEventListener('timeupdate', () => { if (a.currentTime >= fim || a.currentTime < ini - 0.5) { a.currentTime = ini; } });
+    a.addEventListener('timeupdate', () => {
+        if (a.currentTime >= fim || a.currentTime < ini - 0.5) { a.currentTime = ini; }
+        // volta suave: abaixa nos 2 últimos segundos e sobe no recomeço (o iPhone não deixa mudar o volume, lá segue como era)
+        if (fim - ini >= 10) {
+            const resta = fim - a.currentTime, desde = a.currentTime - ini;
+            const v = resta < 2 ? Math.max(0.08, resta / 2) : desde < 1.2 ? Math.max(0.08, desde / 1.2) : 1;
+            try { if (Math.abs(a.volume - v) > 0.02) a.volume = v; } catch (_) {}
+        }
+    });
     a.addEventListener('ended', () => { a.currentTime = ini; a.play().catch(() => {}); });
     return {
         el: a,

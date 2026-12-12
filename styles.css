@@ -7816,3 +7816,28 @@ img.foto-falhou{ opacity:0; }
 .cvd-mais{ display:flex; align-items:center; justify-content:space-between; width:100%; padding:12px 14px; border-radius:16px; border:1px solid var(--line); background:transparent; color:var(--ink-dim); font-family:inherit; font-size:14px; }
 .cvd-mais span{ font-size:18px; }
 :root[data-theme="light"] .pdf-ok-des{ background:#FACC15; color:#412402; }
+/* ===== Feed mais vivo ===== */
+.fora-card{ position:relative; margin:4px 16px 12px; padding:14px 0 14px 14px; border-radius:20px; background:var(--bg-card, #0B0B0C); border:1px solid rgba(52,211,153,.3); }
+.fora-t{ display:block; font-size:15px; padding-right:40px; }
+.fora-s{ display:block; font-size:12.5px; color:var(--ink-dim); margin:2px 0 10px; }
+.fora-trilho{ display:flex; gap:8px; overflow-x:auto; padding-right:14px; scrollbar-width:none; scroll-snap-type:x proximity; }
+.fora-trilho::-webkit-scrollbar{ display:none; }
+.fora-it{ flex:none; width:108px; padding:0; border:0; background:none; color:inherit; text-align:left; font-family:inherit; scroll-snap-align:start; }
+.fora-img{ position:relative; display:flex; align-items:center; justify-content:center; height:132px; border-radius:12px; overflow:hidden; background:rgb(var(--c, 29,158,117)) center/cover no-repeat; }
+.fora-img i .avatar{ width:46px !important; height:46px !important; border:2px solid rgba(255,255,255,.5); }
+.fora-img small{ position:absolute; left:6px; right:6px; bottom:6px; font-size:11px; font-weight:600; color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.6); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.fora-img[style*="background-image"]::after{ content:''; position:absolute; inset:50% 0 0; background:linear-gradient(transparent, rgba(0,0,0,.55)); }
+.fora-img small{ z-index:1; }
+.fora-nm{ display:block; margin-top:5px; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.perdido-bloco{ display:block; width:calc(100% - 32px); margin:4px 16px 16px; padding:12px 14px; border-radius:16px; border:1px solid var(--line); background:transparent; color:inherit; text-align:left; font-family:inherit; }
+.perdido-bloco > small{ display:block; font-size:12.5px; color:var(--ink-dim); margin-bottom:8px; }
+.perdido-bloco .pd-l{ display:flex; align-items:center; gap:10px; }
+.perdido-bloco .pd-img{ width:44px; height:44px; flex:none; border-radius:10px; background:center/cover no-repeat; }
+.perdido-bloco .pd-av{ flex:none; }
+.perdido-bloco .pd-tx{ flex:1; min-width:0; }
+.perdido-bloco .pd-tx b{ display:block; font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.perdido-bloco .pd-tx em{ display:block; font-style:normal; font-size:12px; color:var(--ink-dim); margin-top:2px; }
+.perdido-bloco i{ font-style:normal; font-size:20px; color:var(--ink-dim); }
+.pil-novos{ position:fixed; z-index:60; top:calc(env(safe-area-inset-top, 0px) + 64px); left:50%; transform:translate(-50%, -16px); opacity:0; display:flex; align-items:center; gap:6px; padding:9px 16px; border-radius:999px; border:0; background:#34D399; color:#062016; font-family:inherit; font-size:13.5px; font-weight:700; box-shadow:0 6px 20px rgba(0,0,0,.35); transition:transform .25s, opacity .25s; }
+.pil-novos.on{ transform:translate(-50%, 0); opacity:1; }
+.pil-novos svg{ width:15px; height:15px; }
