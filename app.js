@@ -3,7 +3,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', '
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261346';
+const APP_VERSAO = '20261347';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -3389,6 +3389,7 @@ async function abrirRetroDesafio(cid, o = {}) {
         tela.querySelector('.rt-fechar').onclick = fecharTela; return;
     }
     if (o.auto) lsSet(chaveRdVezes(cid), String(Number(lsGet(chaveRdVezes(cid)) || 0) + 1));
+    if (o.previa) tela.classList.add('rd-previa');
     evento('retro_desafio_abriu', { auto: !!o.auto });
     const cards = retroCardsDesafio(d, e, lsGet(`pulso-rd-ia-${d.id}`) || '');
     const kSaude = cards.findIndex(c => c.s === 'dsaude');
@@ -3627,6 +3628,12 @@ document.addEventListener('click', e => {
 document.addEventListener('click', e => {
     const b = e.target.closest('[data-act="ver-retro-desafio"]'); if (!b) return;
     e.stopPropagation(); abrirRetroDesafio(b.dataset.id);
+});
+// admin: vê o encerramento e a retrospectiva com os dados de agora, antes do fim (não conta como visto)
+document.addEventListener('click', e => {
+    const b = e.target.closest('[data-act="previa-fim-desafio"]'); if (!b) return;
+    e.stopPropagation(); const cid = b.dataset.id;
+    abrirEncerramentoDesafio(cid, () => setTimeout(() => abrirRetroDesafio(cid, { previa: true }), 400), true);
 });
 // publica os stories escolhidos em sequência, sem abrir o editor
 async function publicarRetroStories(cards, musica = null, silencioso = false) {
@@ -12658,6 +12665,7 @@ async function renderChallengeDetail(cid) {
             <div id="chEntrada"></div>
 
             ${ch.status === 'encerrado' && ch.im_member ? `<button class="ch-ver-fim" data-act="ver-encerramento" data-id="${cid}">🏆 Ver o encerramento do desafio</button><button class="ch-ver-fim ch-ver-retro" data-act="ver-retro-desafio" data-id="${cid}">✨ Ver a retrospectiva do desafio</button>` : ''}
+            ${ch.status !== 'encerrado' && ch.im_member && state.profile && state.profile.is_admin ? `<button class="ch-ver-fim ch-previa-adm" data-act="previa-fim-desafio" data-id="${cid}">👀 Prévia do fim do desafio <small>só você vê</small></button>` : ''}
             <div class="chart-card" id="chRanking">
                 <div class="chart-head"><span class="chart-title">Ranking</span>${Object.keys(ontemPos).length && ch.status === 'ativo' ? '<span class="chart-legend">▲▼ desde ontem</span>' : ''}</div>
                 ${semanaRank.length ? '<div class="rk-abas"><button class="on" data-rk="geral">Geral</button><button data-rk="semana">Esta semana</button></div>' : ''}
@@ -12833,8 +12841,8 @@ document.addEventListener('visibilitychange', () => {
 });
 // ===== Encerramento do desafio em grupo: campeão, números e destaques (3 telas para deslizar) =====
 const DIAS_SEMANA_NOME = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-async function abrirEncerramentoDesafio(cid, aoFechar = null) {
-    lsSet('pulso-fim-desafio-' + cid, '1');
+async function abrirEncerramentoDesafio(cid, aoFechar = null, previa = false) {
+    if (!previa) lsSet('pulso-fim-desafio-' + cid, '1');
     const { data: e, error } = await sb.rpc('challenge_encerramento', { cid });
     if (error || !e || !(e.podio || []).length) { if (error) toast('Não consegui abrir o encerramento agora', 'err'); return; }
     const eu = state.session.user.id, pod = e.podio, camp = pod[0];
