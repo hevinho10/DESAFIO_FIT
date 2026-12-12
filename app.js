@@ -3,7 +3,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot'];
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez pra pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261337';
+const APP_VERSAO = '20261338';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -3549,7 +3549,7 @@ async function fotografarStory(item) {
         montarConteudoStory(content, item);
         content.querySelectorAll('img').forEach(im => { im.crossOrigin = 'anonymous'; const u = im.src; im.src = ''; im.src = u; });
         await esperarImgs(content);
-        await new Promise(r => setTimeout(r, 120));
+        await new Promise(r => setTimeout(r, 40));
         const cv = await window.html2canvas(content, { scale: W / w, useCORS: true, backgroundColor: '#000', width: w, height: h, logging: false });
         caixa.remove();
         if (cv && cv.width) return cv;
@@ -3561,6 +3561,29 @@ async function fotografarStory(item) {
     if (foto) { const sc = Math.max(W / foto.width, H / foto.height); g.drawImage(foto, (W - foto.width * sc) / 2, (H - foto.height * sc) / 2, foto.width * sc, foto.height * sc); }
     else { g.fillStyle = '#07090A'; g.fillRect(0, 0, W, H); }
     return cv;
+}
+// prepara a imagem do story antes do toque (menu ⋯ aberto ou logo depois de publicar) e guarda pronta
+const prepStoryFora = new Map();
+function prepararArquivoStory(item, arquivoLocal = null) {
+    const k = item.id || 'tmp';
+    if (prepStoryFora.has(k)) return prepStoryFora.get(k);
+    const pr = gerarArquivoStory(item, arquivoLocal).catch(e => { prepStoryFora.delete(k); throw e; });
+    prepStoryFora.set(k, pr);
+    if (prepStoryFora.size > 6) prepStoryFora.delete(prepStoryFora.keys().next().value);
+    return pr;
+}
+async function gerarArquivoStory(item, arquivoLocal) {
+    const st = item.style || {};
+    // story que já é uma imagem pronta (sem texto, card ou adesivo por cima): vai a própria imagem, na hora
+    const limpo = item.image_url && !item.caption && !st.card && !st.sticker && !(st.mencoes || []).length && !st.enquete;
+    if (limpo) {
+        if (arquivoLocal) return new File([arquivoLocal], 'pulso-story.jpg', { type: arquivoLocal.type || 'image/jpeg' });
+        try { const r = await fetch(item.image_url, { mode: 'cors' }); if (r.ok) { const b = await r.blob(); if (b.size) return new File([b], 'pulso-story.jpg', { type: b.type || 'image/jpeg' }); } } catch (_) {}
+    }
+    // a foto que acabou de sair do celular: não baixa de novo
+    const it = arquivoLocal && item.image_url ? { ...item, image_url: URL.createObjectURL(arquivoLocal) } : item;
+    const cv = await fotografarStory(it);
+    return new File([await blobDoCanvas(cv)], 'pulso-story.jpg', { type: 'image/jpeg' });
 }
 // monta o conteúdo do story (foto, card, textos, adesivos): usado no visualizador e na imagem pra compartilhar fora
 function montarConteudoStory(content, item) {
@@ -3611,9 +3634,7 @@ async function abrirForaStory(o, destinos = { insta: true, whats: true }, txtFei
     const corpo = pv.querySelector('.rf-corpo');
     let arq = null;
     try {
-        await Promise.all(['400', '500', '700', '800'].map(w => document.fonts.load(`${w} 40px "Plus Jakarta Sans"`).catch(() => {})));
-        const cv = await fotografarStory(o.item);
-        arq = new File([await blobDoCanvas(cv)], 'pulso-story.jpg', { type: 'image/jpeg' });
+        arq = await prepararArquivoStory(o.item, o.arquivo || null);
     } catch (err) { console.error(err); corpo.innerHTML = '<h4>Não deu pra preparar</h4><p class="rf-sub">Tente de novo em instantes.</p>'; return; }
     const est = { insta: false, whats: false };
     const lista = ['insta', 'whats'].filter(k => destinos[k]);
@@ -21870,7 +21891,7 @@ async function publicarStoryFundo(d) {
         const { data: stPts } = await sb.rpc('points_for_reference', { ref: story.id }).then(r => r, () => ({ data: 0 }));
         const ganhos = Number(stPts || 0);
         loadScore();
-        if (d.fora) { abrirForaStory({ item: story }, d.fora.destinos, ganhos > 0 ? `+${ganhos} pontos! Publicado no seu story` : 'Publicado no seu story do Pulso'); return; }
+        if (d.fora) { prepararArquivoStory(story, d.arquivo || null).catch(() => {}); abrirForaStory({ item: story, arquivo: d.arquivo || null }, d.fora.destinos, ganhos > 0 ? `+${ganhos} pontos! Publicado no seu story` : 'Publicado no seu story do Pulso'); return; }
         toast(ganhos > 0 ? `+${ganhos} pontos! Story publicado` : 'Story publicado', 'ok');
         return;
     } catch (err) {
@@ -22156,6 +22177,7 @@ function showCurrentStory() {
 
     // Postar de novo (só no arquivo)
     const foraBtn = document.getElementById('svFora');
+    state.svItemFora = souDonoDoStory ? item : null;
     if (foraBtn) {
         foraBtn.classList.toggle('hidden', !souDonoDoStory);
         foraBtn.onclick = ev => {
@@ -22851,6 +22873,8 @@ el$('svMais').addEventListener('click', e => {
     const abrir = m.classList.contains('hidden');
     m.classList.toggle('hidden', !abrir);
     if (abrir) pausarStory(); else retomarStory();
+    // já começa a preparar a imagem pra compartilhar fora, enquanto a pessoa olha o menu
+    if (abrir && state.svItemFora) setTimeout(() => prepararArquivoStory(state.svItemFora).catch(() => {}), 0);
 });
 el$('svMenu').addEventListener('click', e => {
     e.stopPropagation();
@@ -24736,6 +24760,8 @@ async function bootInterno() {
     if (!contaOficial()) setTimeout(() => { const vai = () => { try { prepararCoach(); } catch (_) {} }; if (window.requestIdleCallback) requestIdleCallback(vai, { timeout: 4000 }); else vai(); }, 9000);
     setTimeout(registrarAcesso, 2000);
     if (!contaOficial()) setTimeout(checarRecadoDesafio, 2200);
+    // a ferramenta do "print" do story já fica baixada (e guardada) pra compartilhar fora sem esperar
+    setTimeout(() => { const ir = () => carregarH2C().catch(() => {}); if (window.requestIdleCallback) requestIdleCallback(ir, { timeout: 5000 }); else ir(); }, 9000);
     if (!contaOficial()) setTimeout(checarConquistasNovas, 6000);
     if (!contaOficial()) { setTimeout(checarQuedaCoach, 8000); setTimeout(carregarCopoAgua, 5000); }
     setTimeout(converterFotosHeic, 20000);
