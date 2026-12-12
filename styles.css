@@ -7810,3 +7810,9 @@ img.foto-falhou{ opacity:0; }
 .pdf-x{ position:absolute; top:8px; right:8px; z-index:2; width:28px; height:28px; border-radius:50%; border:0; background:rgba(255,255,255,.06); color:var(--ink-dim); font-size:18px; line-height:1; }
 :root[data-theme="light"] .pdf-ver{ background:rgba(0,0,0,.05); }
 :root[data-theme="light"] .pdf-ver-des{ background:#FFF6D6; color:#9A6B00; }
+.cvd-wrap .pdf-card{ position:relative; }
+.cvd-wrap .pdf-top{ cursor:pointer; }
+.pdf-ok-des{ background:#FACC15; color:#412402; }
+.cvd-mais{ display:flex; align-items:center; justify-content:space-between; width:100%; padding:12px 14px; border-radius:16px; border:1px solid var(--line); background:transparent; color:var(--ink-dim); font-family:inherit; font-size:14px; }
+.cvd-mais span{ font-size:18px; }
+:root[data-theme="light"] .pdf-ok-des{ background:#FACC15; color:#412402; }

@@ -1,9 +1,9 @@
 // cartões do topo do feed que dependem do momento: não entram na foto salva do feed
-const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot'];
+const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot'];
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261342';
+const APP_VERSAO = '20261343';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -8573,9 +8573,10 @@ async function renderFeed() {
     setTimeout(hydrateAoVivo, 500);
     setTimeout(hydrateSemanaFeed, 700);
     setTimeout(hydrateProntidaoFeed, 400);
-    html += `<div id="pedidosSlot"></div><div id="conviteSlot"></div><div id="resumoSlot"></div>`;
+    html += `<div id="pedidosSlot"></div><div id="convDesSlot"></div><div id="conviteSlot"></div><div id="resumoSlot"></div>`;
     setTimeout(hydrateConviteFeed, 1500);
     setTimeout(hydratePedidosFeed, 700);
+    setTimeout(hydrateConvitesDesafioFeed, 900);
     html += `<div id="desafioSlot"></div>`;
 
     // Sugestões de seguir: enquanto a pessoa segue menos de 10, a faixa fica sempre no topo.
@@ -14522,6 +14523,79 @@ document.addEventListener('click', async e => {
         toast(ids.length === 1 ? 'Pedido aceito' : 'Pedidos aceitos', 'ok'); vibrar(10);
         evento('pedidos_feed_aceitou', { n: ids.length });
         updateNotifBadge(); hydratePedidosFeed();
+    }
+});
+// ===== Convites para desafio que a pessoa ainda não respondeu: cartão no feed dela =====
+// X: some por 15 dias (convite de outro desafio volta na hora). Recusar apaga o convite.
+const chaveConvDesFechou = () => 'pulso-cvd-fechou-' + (state.session ? state.session.user.id : '');
+async function hydrateConvitesDesafioFeed() {
+    const slot = document.getElementById('convDesSlot');
+    if (!slot || !state.session || contaOficial()) return;
+    const uid = state.session.user.id;
+    let lista = [];
+    try {
+        const { data: inv } = await sb.from('challenge_invites').select('challenge_id,invited_by,created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(20);
+        if (!inv || !inv.length) { slot.innerHTML = ''; return; }
+        const cids = [...new Set(inv.map(i => i.challenge_id))], quem = [...new Set(inv.map(i => i.invited_by).filter(Boolean))];
+        const [{ data: chs }, { data: pfs }] = await Promise.all([
+            sb.from('challenges').select('id,name,starts_at,ends_at').in('id', cids),
+            quem.length ? sb.from('profiles').select('id,display_name,username,avatar_url').in('id', quem) : Promise.resolve({ data: [] }),
+        ]);
+        const chM = new Map((chs || []).map(c => [c.id, c])), pfM = new Map((pfs || []).map(x => [x.id, x]));
+        lista = inv.map(i => ({ ch: chM.get(i.challenge_id), por: pfM.get(i.invited_by) || null }))
+            .filter(x => x.ch && new Date(x.ch.ends_at).getTime() > Date.now());
+    } catch (_) { return; }
+    const alvo = document.getElementById('convDesSlot'); if (!alvo) return;
+    if (!lista.length) { alvo.innerHTML = ''; return; }
+    // cada convite tem seu X: fechado há menos de 15 dias não aparece
+    let fechou = {}; try { fechou = JSON.parse(lsGet(chaveConvDesFechou()) || '{}') || {}; } catch (_) {}
+    if (fechou.ids) fechou = {};
+    lista = lista.filter(x => !(fechou[x.ch.id] && Date.now() - fechou[x.ch.id] < 15 * 86400000));
+    if (!lista.length) { alvo.innerHTML = ''; return; }
+    const prazo = ch => {
+        const ini = new Date(ch.starts_at).getTime(), fim = new Date(ch.ends_at).getTime(), ag = Date.now();
+        if (ini > ag) { const d = Math.ceil((ini - ag) / 86400000); return d <= 1 ? 'Começa amanhã.' : `Começa em ${d} dias.`; }
+        const d = Math.ceil((fim - ag) / 86400000); return d <= 1 ? 'Último dia para entrar.' : `Faltam ${d} dias para acabar.`;
+    };
+    const cartao = x => {
+        const nome = x.por ? escapeHTML(String(x.por.display_name || x.por.username || '').split(' ')[0]) : '';
+        const av = x.por ? avatarHTML(x.por, 'sm') : `<span class="pz-ic">${svgIc('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/>', 20)}</span>`;
+        return `<div class="pdf-card pdf-des" data-cvd-card="${x.ch.id}"><button type="button" class="pdf-x" data-cvd="fechar" aria-label="Fechar">×</button>
+            <div class="pdf-top" data-act="open-challenge" data-id="${x.ch.id}">${av}<span class="pdf-tx"><b>${nome ? nome + ' te convidou' : 'Você foi convidado'} para o ${escapeHTML(x.ch.name || 'desafio')}</b><small>${prazo(x.ch)}</small></span></div>
+            <div class="pdf-bts"><button type="button" class="pdf-ok pdf-ok-des" data-cvd="entrar" data-id="${x.ch.id}">Entrar no desafio</button><button type="button" class="pdf-ver" data-cvd="recusar" data-id="${x.ch.id}" data-nome="${escapeHTML(x.ch.name || 'desafio')}">Recusar</button></div></div>`;
+    };
+    let html = lista.slice(0, lista.length > 2 ? 1 : 2).map(cartao).join('');
+    if (lista.length > 2) html += `<button type="button" class="cvd-mais" data-cvd="todos">e mais ${lista.length - 1} convites para desafios<span>›</span></button>`;
+    alvo.innerHTML = `<div class="pdf-wrap cvd-wrap">${html}</div>`;
+}
+document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-cvd]'); if (!b || !state.session) return;
+    e.stopPropagation();
+    const slot = document.getElementById('convDesSlot');
+    const k = b.dataset.cvd, cid = b.dataset.id;
+    if (k === 'fechar') {
+        const card = b.closest('[data-cvd-card]'); if (!card) return;
+        let f = {}; try { f = JSON.parse(lsGet(chaveConvDesFechou()) || '{}') || {}; } catch (_) {}
+        if (f.ids) f = {};
+        f[card.dataset.cvdCard] = Date.now(); lsSet(chaveConvDesFechou(), JSON.stringify(f));
+        hydrateConvitesDesafioFeed(); return;
+    }
+    if (k === 'todos') { switchView('challenges'); return; }
+    if (k === 'recusar') {
+        if (!(await confirmar(`Recusar o convite para o ${b.dataset.nome}?`, 'Recusar'))) return;
+        b.disabled = true;
+        const { error } = await sb.rpc('respond_challenge_invite', { cid, accept: false });
+        if (error) { b.disabled = false; toast(msgErro(error), 'err'); return; }
+        toast('Convite recusado', 'ok'); hydrateConvitesDesafioFeed(); return;
+    }
+    if (k === 'entrar') {
+        if (!(await confirmarEntradaDesafio(cid))) return;
+        b.disabled = true; b.textContent = 'Entrando...';
+        const { error } = await sb.rpc('respond_challenge_invite', { cid, accept: true });
+        if (error) { b.disabled = false; b.textContent = 'Entrar no desafio'; toast(msgErro(error), 'err'); return; }
+        toast('Você entrou no desafio!', 'ok'); vibrar(12);
+        if (slot) slot.innerHTML = '';
+        switchView('challenge', { id: cid });
     }
 });
 async function hydrateConviteFeed() {
