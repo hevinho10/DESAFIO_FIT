@@ -3,7 +3,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot'];
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez pra pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261335';
+const APP_VERSAO = '20261336';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -3525,6 +3525,137 @@ async function compartilharArquivosRetro(arquivos, salvar) {
     arquivos.forEach((a, k) => setTimeout(() => salvarImagem(a, a.name), k * 350));
     toast(salvar ? 'Salvando na galeria...' : 'Seu celular não abriu o compartilhar. Salvei os arquivos pra você postar.', 'ok');
     return salvar ? 'ok' : 'baixou';
+}
+// ===== Story de treino/refeição levado pra fora do Pulso (Instagram e WhatsApp) =====
+// imagem 1080 × 1920: a foto do story (ou o fundo), o card do treino/refeição e a marca do Pulso
+function rvCoresFundo(bg) {
+    const cs = String(bg || '').match(/#[0-9a-f]{3,8}|rgba?\([^)]*\)/gi);
+    return cs && cs.length ? cs : ['#14231C', '#07090A'];
+}
+function storyForaSuportado(card, temFoto) {
+    if (card && ['retroslide', 'retroano', 'treino', 'refeicao'].includes(card.tipo)) return true;
+    return !!temFoto;
+}
+async function desenharStoryFora(o) {
+    const card = o.card || null;
+    if (card && (card.tipo === 'retroslide' || card.tipo === 'retroano')) return desenharRetroSlide(card);
+    const W = 1080, H = 1920, cx = W / 2;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    const foto = o.foto ? await carregarImgRetro(o.foto) : null;
+    if (foto) { const sc = Math.max(W / foto.width, H / foto.height); g.drawImage(foto, (W - foto.width * sc) / 2, (H - foto.height * sc) / 2, foto.width * sc, foto.height * sc); }
+    else { const cs = rvCoresFundo(o.bg); const gr = g.createLinearGradient(0, 0, W * .4, H); cs.forEach((c, i) => gr.addColorStop(cs.length === 1 ? 0 : i / (cs.length - 1), c)); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+    // sombras pra leitura no topo e embaixo
+    let gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, 'rgba(0,0,0,.45)'); gr.addColorStop(.2, 'rgba(0,0,0,0)'); gr.addColorStop(.5, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.82)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    const eu = state.profile || {};
+    g.textBaseline = 'alphabetic';
+    g.font = `700 38px ${RV_FONTE}`; g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText('@' + (eu.username || ''), 72, 140);
+    if (o.quando) { g.font = `500 34px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.8)'; g.textAlign = 'right'; g.fillText(o.quando, W - 72, 140); }
+    g.font = `500 34px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.7)'; g.textAlign = 'left'; g.fillText('Faça a sua no app Pulso.', 72, H - 96);
+    g.font = `800 60px ${RV_FONTE}`; g.textAlign = 'right'; const pw = g.measureText('.').width;
+    g.fillStyle = '#10B981'; g.fillText('.', W - 72, H - 92); g.fillStyle = '#fff'; g.fillText('Pulso', W - 72 - pw, H - 92);
+    if (!card || !['treino', 'refeicao'].includes(card.tipo)) return cv;
+    // card de vidro embaixo
+    const x = 72, w = W - 144;
+    let rot, cor, tit, stats = [], nota = null, linha = '';
+    if (card.tipo === 'treino') {
+        rot = 'Treino'; cor = '#34D399';
+        const gr2 = (card.grupos || []).slice(0, 2).join(' e ');
+        tit = card.atividade || 'Treino';
+        if (gr2) linha = gr2;
+        if (card.min) stats.push([fmtHoras(card.min), 'duração']);
+        if (Number(card.km) > 0) stats.push([`${br(card.km, Number.isInteger(Number(card.km)) ? 0 : 1)} km`, 'distância']);
+        if (card.ritmo) stats.push([card.ritmo, 'ritmo']);
+        if (Number(card.ofensiva) > 0) stats.push([`🔥 ${card.ofensiva}`, card.ofensiva === 1 ? 'dia de ofensiva' : 'dias de ofensiva']);
+        stats = stats.slice(0, 3);
+    } else {
+        rot = MEAL_SLOT_NAME[card.slot] || 'Refeição'; cor = '#FB923C';
+        tit = card.nota != null ? (card.nota >= 8 ? 'Prato caprichado' : card.nota >= 6 ? 'Prato equilibrado' : 'Registrei meu prato') : 'Registrei meu prato';
+        if (card.nota != null) nota = br(card.nota, Number.isInteger(Number(card.nota)) ? 0 : 1);
+        if (card.mac && card.mac.kcal) stats = [[`${Math.round(card.mac.kcal)}`, 'kcal'], [`${Math.round(card.mac.p || 0)} g`, 'proteína'], [`${Math.round(card.mac.c || 0)} g`, 'carbo']];
+    }
+    const h = 70 + 96 + (linha ? 56 : 0) + (stats.length ? 190 : 0) + (nota && !stats.length ? 150 : 0) + 30;
+    const y = H - 190 - h;
+    g.save(); rvRet(g, x, y, w, h, 48); g.fillStyle = 'rgba(10,12,11,.62)'; g.fill(); g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 2; g.stroke(); g.restore();
+    let yy = y + 78;
+    g.font = `800 32px ${RV_FONTE}`; g.fillStyle = cor; g.textAlign = 'left'; if ('letterSpacing' in g) g.letterSpacing = '5px'; g.fillText(rot.toUpperCase(), x + 44, yy); if ('letterSpacing' in g) g.letterSpacing = '0px';
+    if (nota) { const r = 62, ncx = x + w - 44 - r, ncy = y + 44 + r; g.beginPath(); g.arc(ncx, ncy, r, 0, Math.PI * 2); g.lineWidth = 8; g.strokeStyle = '#34D399'; g.stroke();
+        g.font = `800 50px ${RV_FONTE}`; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(nota, ncx, ncy + 18); }
+    yy += 92; let t = 66; g.font = `800 ${t}px ${RV_FONTE}`; const maxT = w - 88 - (nota ? 150 : 0);
+    while (g.measureText(tit).width > maxT && t > 40) { t -= 4; g.font = `800 ${t}px ${RV_FONTE}`; }
+    g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(tit, x + 44, yy);
+    if (linha) { yy += 56; g.font = `500 38px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.72)'; g.fillText(linha, x + 44, yy); }
+    if (stats.length) {
+        const gap = 18, bw = (w - 88 - gap * (stats.length - 1)) / stats.length, by = yy + 36;
+        stats.forEach(([v, l], k) => { const bx = x + 44 + k * (bw + gap); rvRet(g, bx, by, bw, 150, 28); g.fillStyle = 'rgba(255,255,255,.08)'; g.fill();
+            let vs = 54; g.font = `800 ${vs}px ${RV_FONTE}`; while (g.measureText(v).width > bw - 24 && vs > 30) { vs -= 4; g.font = `800 ${vs}px ${RV_FONTE}`; }
+            g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(v, bx + bw / 2, by + 74); g.font = `500 28px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.66)'; g.fillText(l, bx + bw / 2, by + 118); });
+    }
+    return cv;
+}
+// abre o painel "Agora leve pra fora" pra um story (só os destinos escolhidos)
+async function abrirForaStory(o, destinos = { insta: true, whats: true }, txtFeito = '', aoFechar = null) {
+    const pv = document.createElement('div');
+    pv.className = 'rf-painel-fundo'; pv.id = 'rfPainel';
+    pv.innerHTML = `<div class="rf-painel"><button type="button" class="rf-x" aria-label="Fechar">×</button><div class="rf-corpo"><h4>Preparando a imagem...</h4><p class="rf-sub">Só um instante.</p></div></div>`;
+    document.body.appendChild(pv);
+    requestAnimationFrame(() => pv.classList.add('on'));
+    const fechar = () => { pv.classList.remove('on'); setTimeout(() => pv.remove(), 220); if (aoFechar) aoFechar(); };
+    pv.querySelector('.rf-x').onclick = fechar;
+    pv.addEventListener('click', e => { if (e.target === pv) fechar(); });
+    const corpo = pv.querySelector('.rf-corpo');
+    let arq = null;
+    try {
+        await Promise.all(['400', '500', '700', '800'].map(w => document.fonts.load(`${w} 40px "Plus Jakarta Sans"`).catch(() => {})));
+        const cv = await desenharStoryFora(o);
+        arq = new File([await blobDoCanvas(cv)], 'pulso-story.jpg', { type: 'image/jpeg' });
+    } catch (err) { console.error(err); corpo.innerHTML = '<h4>Não deu pra preparar</h4><p class="rf-sub">Tente de novo em instantes.</p>'; return; }
+    const est = { insta: false, whats: false };
+    const lista = ['insta', 'whats'].filter(k => destinos[k]);
+    const pintar = () => {
+        const tudo = lista.every(k => est[k]);
+        corpo.innerHTML = `${txtFeito ? `<div class="rf-feito">✓ ${txtFeito}</div>` : ''}
+            <h4>${tudo ? 'Tudo certo! 🎉' : 'Agora leve pra fora'}</h4>
+            <p class="rf-sub">${tudo ? 'Seu story foi compartilhado.' : 'Toque pra abrir o compartilhar do seu celular.'}</p>
+            ${destinos.insta ? `<button type="button" class="rf-bt${est.insta ? ' feito' : ''}" data-rf="insta"><span class="rf-ic rf-ig">▶</span><span><b>Instagram</b><small>${est.insta ? '✓ Enviado' : 'Imagem do seu story'}</small></span><span class="rf-seta">›</span></button>` : ''}
+            ${destinos.whats ? `<button type="button" class="rf-bt${est.whats ? ' feito' : ''}" data-rf="whats"><span class="rf-ic rf-wa">💬</span><span><b>WhatsApp Status</b><small>${est.whats ? '✓ Enviado' : 'Imagem do seu story'}</small></span><span class="rf-seta">›</span></button>` : ''}
+            <button type="button" class="rf-salvar" data-rf="salvar">Salvar na galeria para publicar depois</button>`;
+    };
+    pintar();
+    corpo.onclick = async e => {
+        const b = e.target.closest('[data-rf]'); if (!b) return;
+        const k = b.dataset.rf;
+        const res = await compartilharArquivosRetro([arq], k === 'salvar');
+        if (res === 'ok' && k !== 'salvar') { est[k] = true; evento('story_fora', { onde: k }); vibrar(10); pintar(); }
+    };
+}
+// "Compartilhar em" no editor do story
+const chaveForaStory = () => 'pulso-sc-fora-' + (state.session ? state.session.user.id : '');
+function lerForaStory() { try { const v = JSON.parse(lsGet(chaveForaStory()) || 'null'); return v && typeof v === 'object' ? { insta: !!v.insta, whats: !!v.whats } : { insta: false, whats: false }; } catch (_) { return { insta: false, whats: false }; } }
+function pintarForaStory() {
+    const b = document.getElementById('scFora'); if (!b) return;
+    const f = sc.fora || { insta: false, whats: false }, algum = f.insta || f.whats;
+    b.classList.toggle('on', algum);
+    b.querySelector('.scf-ics').innerHTML = algum ? `${f.insta ? '<i class="rf-ig">▶</i>' : ''}${f.whats ? '<i class="rf-wa">💬</i>' : ''}` : '<em>▾</em>';
+}
+function abrirMenuForaStory() {
+    const old = document.getElementById('scForaPop'); if (old) { old.remove(); return; }
+    const b = document.getElementById('scFora'), r = b.getBoundingClientRect();
+    const pop = document.createElement('div');
+    pop.id = 'scForaPop'; pop.className = 'scf-pop';
+    pop.style.left = r.left + 'px'; pop.style.bottom = (window.innerHeight - r.top + 10) + 'px';
+    const linha = (k, ic, cls, nome) => `<button type="button" class="scf-op" data-scf="${k}"><span class="scf-ic ${cls}">${ic}</span>${nome}<span class="scf-ck${sc.fora[k] ? ' on' : ''}"></span></button>`;
+    pop.innerHTML = `<div class="scf-t">Compartilhar em</div>${linha('insta', '▶', 'rf-ig', 'Instagram')}${linha('whats', '💬', 'rf-wa', 'WhatsApp Status')}`;
+    document.body.appendChild(pop);
+    pop.addEventListener('click', e => {
+        const o = e.target.closest('[data-scf]'); if (!o) return;
+        sc.fora[o.dataset.scf] = !sc.fora[o.dataset.scf];
+        o.querySelector('.scf-ck').classList.toggle('on', sc.fora[o.dataset.scf]);
+        lsSet(chaveForaStory(), JSON.stringify(sc.fora)); pintarForaStory(); vibrar(5);
+    });
+    setTimeout(() => document.addEventListener('pointerdown', function fora(ev) { if (!pop.contains(ev.target) && !ev.target.closest('#scFora')) { pop.remove(); document.removeEventListener('pointerdown', fora, true); } }, true), 0);
 }
 // executa o que a pessoa marcou: story, feed e/ou fora do Pulso, com um painel mostrando os passos
 async function executarRetro(o) {
@@ -20273,6 +20404,7 @@ function openStoryCreator() {
     Object.keys(sc).filter(k => k.startsWith('men_')).forEach(k => delete sc[k]);
     sc.mencoes = []; sc.repost = false; sc.repostDe = null; sc.repostUrl = null; sc.repostArq = null; sc.repostQuadro = null;
     sc.musica = null; sc.musicaPos = null; { const mu = document.getElementById('scMusica'); if (mu) mu.remove(); } tocadorMusica.parar('editor');
+    sc.fora = lerForaStory(); pintarForaStory(); { const fp = document.getElementById('scForaPop'); if (fp) fp.remove(); }
     { const mm = document.getElementById('scMusModo'); if (mm) mm.remove(); $('#storyCreator').classList.remove('mus-modo'); }
     document.querySelectorAll('#storyCreator .travado').forEach(x => x.classList.remove('travado'));
     { const ad = document.getElementById('scColTreino'); if (ad) ad.classList.remove('desativado'); }
@@ -20970,7 +21102,8 @@ el$('scPaletaCores').addEventListener('click', e => {
     aplicarCorStory();
 });
 el$('scPaleta').addEventListener('click', e => e.stopPropagation());
-el$('scPublicarGrande').addEventListener('click', () => { vibrar(12); $('#scPublish').click(); });
+el$('scPublicarGrande').addEventListener('click', () => { vibrar(12); const pop = document.getElementById('scForaPop'); if (pop) pop.remove(); $('#scPublish').click(); });
+el$('scFora').addEventListener('click', e => { e.stopPropagation(); if (!sc.fora) sc.fora = lerForaStory(); abrirMenuForaStory(); vibrar(5); });
 el$('scFonte').addEventListener('click', () => {
     const i = FONTES_STORY.findIndex(f => f[0] === sc.fonte);
     sc.fonte = FONTES_STORY[(i + 1) % FONTES_STORY.length][0];
@@ -21694,6 +21827,11 @@ el$('scPublish').addEventListener('click', async () => {
     }
     if (sc.repost && sc.repostQuadro) style.quadro = 1;
     const dados = { caption: caption || null, arquivo, repostUrl: repostFinal, bg: sc.bg, style, resumo: state.storyResumoSemana || null };
+    // "Compartilhar em": depois de publicar no Pulso, abre o painel pra levar pro Instagram/WhatsApp
+    const fora = sc.fora || {};
+    if ((fora.insta || fora.whats) && storyForaSuportado(sc.card, !!(arquivo || repostFinal))) {
+        dados.fora = { destinos: { insta: !!fora.insta, whats: !!fora.whats }, foto: arquivo ? URL.createObjectURL(arquivo) : repostFinal, bg: sc.bg, card: sc.card || null };
+    }
     state.storyResumoSemana = null;
     sc.busy = false;
     $('#scPublicarGrande').classList.remove('enviando');
@@ -21731,6 +21869,7 @@ async function publicarStoryFundo(d) {
         const { data: stPts } = await sb.rpc('points_for_reference', { ref: story.id }).then(r => r, () => ({ data: 0 }));
         const ganhos = Number(stPts || 0);
         loadScore();
+        if (d.fora) { abrirForaStory({ foto: d.fora.foto, bg: d.fora.bg, card: d.fora.card, quando: 'hoje, ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) }, d.fora.destinos, ganhos > 0 ? `+${ganhos} pontos! Publicado no seu story` : 'Publicado no seu story do Pulso'); return; }
         toast(ganhos > 0 ? `+${ganhos} pontos! Story publicado` : 'Story publicado', 'ok');
         return;
     } catch (err) {
@@ -22045,6 +22184,19 @@ function showCurrentStory() {
     }
 
     // Postar de novo (só no arquivo)
+    const foraBtn = document.getElementById('svFora');
+    if (foraBtn) {
+        const stl = item.style || {};
+        foraBtn.classList.toggle('hidden', !(souDonoDoStory && storyForaSuportado(stl.card, !!item.image_url)));
+        foraBtn.onclick = ev => {
+            ev.stopPropagation(); clearTimeout(state.storyTimer);
+            document.getElementById('svMenu').classList.add('hidden');
+            $('#storyViewer').classList.add('paused'); tocadorMusica.pausar('viewer');
+            const quando = new Date(item.created_at || Date.now());
+            abrirForaStory({ foto: item.image_url, bg: item.background_color, card: stl.card || null, quando: quando.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ', ' + quando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) },
+                { insta: true, whats: true }, '', () => { $('#storyViewer').classList.remove('paused'); tocadorMusica.continuar('viewer'); state.storyTimer = setTimeout(() => advanceStory(1), 3000); });
+        };
+    }
     const repBtn = document.getElementById('svRepost');
     repBtn.classList.toggle('hidden', !(group.arquivo && souDonoDoStory));
     repBtn.onclick = ev => { ev.stopPropagation(); closeStoryViewer(); abrirRepostStory(item); };

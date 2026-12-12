@@ -7762,3 +7762,21 @@ img.foto-falhou{ opacity:0; }
 .rf-item .rs-mosaico.n7, .rf-item .rs-mosaico.n8, .rf-item .rs-mosaico.n9{ width:64%; }
 .rf-item .rs-resumo .card-story{ transform:scale(.74); }
 .rf-item .rs-resumo .rs-meio{ margin:-30px 0; }
+/* ===== Story: "Compartilhar em" (Instagram / WhatsApp) ===== */
+.sc-fora{ display:none; position:absolute; left:16px; bottom:calc(env(safe-area-inset-bottom, 0px) + 9px); z-index:4; height:48px; padding:0 14px 0 18px; align-items:center; gap:8px; border-radius:999px;
+  background:rgba(10,12,14,.55); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); border:1px solid rgba(255,255,255,.16); color:#fff; font-family:inherit; font-size:13.5px; font-weight:700; transition:opacity .15s; }
+.sc.text-mode .sc-fora, .sc.photo-mode .sc-fora{ display:flex; }
+.sc.arrastando .sc-fora{ opacity:0; pointer-events:none; }
+.sc-fora.on{ border-color:rgba(255,255,255,.34); background:rgba(255,255,255,.14); }
+.scf-ics{ display:flex; align-items:center; }
+.scf-ics em{ font-style:normal; font-size:11px; opacity:.7; }
+.scf-ics i{ width:24px; height:24px; border-radius:50%; display:grid; place-items:center; font-style:normal; font-size:10.5px; color:#fff; border:2px solid rgba(10,12,14,.9); }
+.scf-ics i + i{ margin-left:-5px; }
+.scf-pop{ position:fixed; z-index:1500; width:236px; padding:8px; border-radius:18px; background:#151816; border:1px solid rgba(255,255,255,.1); box-shadow:0 18px 40px rgba(0,0,0,.5); color:#fff; }
+.scf-t{ font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:#8A938C; padding:6px 8px 8px; }
+.scf-op{ width:100%; display:flex; align-items:center; gap:10px; padding:9px 8px; border:0; border-radius:12px; background:none; color:#fff; font-family:inherit; font-size:14.5px; font-weight:600; text-align:left; }
+.scf-op:active{ background:rgba(255,255,255,.06); }
+.scf-ic{ width:32px; height:32px; border-radius:10px; display:grid; place-items:center; font-size:14px; color:#fff; flex:none; }
+.scf-ck{ margin-left:auto; width:20px; height:20px; border-radius:50%; border:1.5px solid rgba(255,255,255,.4); display:grid; place-items:center; flex:none; }
+.scf-ck.on{ background:#34D399; border-color:#34D399; }
+.scf-ck.on::after{ content:''; width:8px; height:4.5px; border-left:2px solid #062016; border-bottom:2px solid #062016; transform:translateY(-1px) rotate(-45deg); }
