@@ -3,7 +3,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot'];
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261339';
+const APP_VERSAO = '20261340';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -3147,7 +3147,7 @@ function htmlRetroSlide(c) {
     else if (c.s === 'forca' && c.forca) meio = `<span class="rs-rot">Quem mais me deu força</span><span class="rs-av">${avatarHTML({ id: c.forca.id, display_name: c.forca.nome, avatar_url: c.forca.avatar }, 'lg')}</span>
         <b class="rs-mid">${escapeHTML(c.forca.nome || '')}</b><p class="rs-p">${c.forca.n} ${c.forca.n === 1 ? 'reação' : 'reações'} nos meus posts. No total foram ${Number(c.curtidas || 0).toLocaleString('pt-BR')} 💚</p>`;
     else if (c.s === 'corpo') meio = `<span class="rs-rot">Cuidei de mim</span>
-        ${c.agua_l >= 1 ? `<b class="rs-big">${Number(c.agua_l).toLocaleString('pt-BR')}<small>L</small></b><span class="rs-un">de água 💧</span>` : ''}
+        ${c.agua_l >= 1 ? `<b class="rs-big">${Number(c.agua_l).toLocaleString('pt-BR')}<small>L</small></b><span class="rs-un">de água 💧</span>${c.agua_dias > 0 ? `<span class="rs-agua-dia">média de <b>${br(c.agua_l / c.agua_dias, 1)} L</b> por dia</span>` : ''}` : ''}
         ${c.sono_noites >= 3 ? `<div class="rs-dupla"><div><b>${Number(c.sono_h).toLocaleString('pt-BR')}h</b><small>de sono registradas</small></div><div><b>${br(c.sono_media, 1)}h</b><small>por noite, em média</small></div></div>` : ''}`;
     else if ((c.s === 'ftreino' || c.s === 'fprato') && c.fotos && c.fotos.length) {
         const mos = `<div class="rs-mosaico n${Math.min(10, c.fotos.length)}">${c.fotos.slice(0, 10).map(u => `<span style="background-image:url('${escapeHTML(u)}')"></span>`).join('')}</div>`;
@@ -3409,7 +3409,10 @@ async function desenharRetroSlide(c) {
     else if (c.s === 'ofensiva') { rot('Maior ofensiva'); big(c.ofensiva || 0); un(c.ofensiva === 1 ? 'dia' : 'dias seguidos 🔥'); if (c.recorde && c.recorde.kg) par(`Recorde de carga: **${br(c.recorde.kg, Number.isInteger(Number(c.recorde.kg)) ? 0 : 1)} kg** no ${String(c.recorde.ex || '').toLowerCase()}`); }
     else if (c.s === 'corpo') {
         rot('Cuidei de mim');
-        if (c.agua_l >= 1) { big(`${Number(c.agua_l).toLocaleString('pt-BR')} L`, 240); un('de água 💧'); }
+        if (c.agua_l >= 1) { big(`${Number(c.agua_l).toLocaleString('pt-BR')} L`, 240); un('de água 💧');
+            if (c.agua_dias > 0) B.push({ h: 110, d: y => { const t = `média de ${br(c.agua_l / c.agua_dias, 1)} L por dia`; g.font = `500 40px ${RV_FONTE}`; const w = g.measureText(t).width + 72;
+                rvRet(g, cx - w / 2, y + 18, w, 76, 38); g.fillStyle = 'rgba(34,211,238,.12)'; g.fill(); g.strokeStyle = 'rgba(34,211,238,.35)'; g.lineWidth = 2; g.stroke();
+                g.fillStyle = 'rgba(255,255,255,.88)'; g.textAlign = 'center'; g.fillText(t, cx, y + 70); } }); }
         if (c.sono_noites >= 3) B.push({ h: 270, d: y => [[`${Number(c.sono_h).toLocaleString('pt-BR')}h`, 'de sono registradas'], [`${br(c.sono_media, 1)}h`, 'por noite, em média']].forEach(([v, l], k) => {
             const x = 120 + k * 430; rvRet(g, x, y + 50, 410, 200, 40); g.fillStyle = 'rgba(255,255,255,.06)'; g.fill(); g.strokeStyle = 'rgba(255,255,255,.1)'; g.lineWidth = 2; g.stroke();
             g.font = `800 70px ${RV_FONTE}`; g.fillStyle = destaque; g.textAlign = 'center'; g.fillText(v, x + 205, y + 140); g.font = `400 32px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.66)'; g.fillText(l, x + 205, y + 200); }) });
@@ -3755,7 +3758,14 @@ async function executarRetro(o) {
     painelForaRetro(corpo, o.lista, o.r, txtFeito);
 }
 // trilha: a que a pessoa escolheu > a que ela mais usou no ano > a trilha padrão do Pulso
-const RETRO_TRILHA = { busca: 'Tudo Que Me Prometeu Israel Salazar', artista: 'salazar', ini: 0 };
+// trilhas da Retrospectiva para quem não usou música no ano: cada pessoa recebe uma (sempre a mesma para ela)
+const RETRO_TRILHAS = [
+    { busca: 'Tudo Que Me Prometeu Israel Salazar', artista: 'salazar' },
+    { busca: 'Deus Não Está Morto Fernandinho', artista: 'fernandinho' },
+    { busca: 'Tremenda Graça Mais Que Canções', artista: 'mais que can' },
+    { busca: 'Isso É Que É Viver Hillsong Em Português', artista: 'hillsong' },
+    { busca: 'Estações Dunamis Music', artista: 'dunamis' },
+];
 const chaveTrilhaRetro = () => `pulso-retro-trilha-${state.session ? state.session.user.id : ''}-${retroAnoAtual()}`;
 async function retroMusica(r) {
     let m = null, origem = '';
@@ -3763,9 +3773,14 @@ async function retroMusica(r) {
     if (!m && r.musica && r.musica.id) { m = { ...r.musica, dur: MUSICA_TRECHO }; origem = 'a que você mais usou'; }
     if (!m) {
         try {
-            const l = await buscarMusicas(RETRO_TRILHA.busca);
-            const a = (l || []).find(x => String(x.artista || '').toLowerCase().includes(RETRO_TRILHA.artista)) || (l || [])[0];
-            if (a) { m = { ...a, ini: RETRO_TRILHA.ini, dur: 30 - RETRO_TRILHA.ini }; origem = 'trilha da Retrospectiva'; }
+            const uid = state.session ? state.session.user.id : '';
+            let hsh = 0; for (const ch of uid) hsh = (hsh * 31 + ch.charCodeAt(0)) >>> 0;
+            for (let k = 0; k < RETRO_TRILHAS.length && !m; k++) {
+                const tr = RETRO_TRILHAS[(hsh + k) % RETRO_TRILHAS.length];
+                const l = await buscarMusicas(tr.busca).catch(() => []);
+                const a = (l || []).find(x => String(x.artista || '').toLowerCase().includes(tr.artista));
+                if (a) { m = { ...a, ini: 0, dur: 30 }; origem = 'trilha da Retrospectiva'; }
+            }
         } catch (_) {}
     }
     if (!m) { try { const l = await listaMusicas('treino'); if (l && l[0]) { m = { ...l[0], ini: 0 }; origem = 'trilha da Retrospectiva'; } } catch (_) {} }
@@ -3849,7 +3864,7 @@ async function abrirRetroAno() {
         faixa.classList.remove('hidden');
         faixa.querySelector('.ra-mus-capa').innerHTML = m.capa ? `<img src="${escapeHTML(m.capa)}" alt="">` : '🎵';
         faixa.querySelector('b').textContent = m.titulo || '';
-        faixa.querySelector('small').textContent = `${m.artista || ''} · ${m.origem === 'sua trilha' ? `sua trilha (a partir de ${fmtS(m.ini)})` : m.origem}`;
+        faixa.querySelector('small').textContent = `${m.artista || ''} · ${m.origem}`;
         tocarTrilha(m);
     };
     retroMusica(r).then(m => { if (m && document.body.contains(tela)) usarMusica(m); });

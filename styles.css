@@ -7787,3 +7787,6 @@ img.foto-falhou{ opacity:0; }
 /* retrospectiva: perfis do horário de treino */
 .rs-p.rs-p-forte{ color:#fff; margin-top:10px; }
 .rs-hora.rs-hora-perfis span{ width:132px; white-space:nowrap; font-size:12.5px; }
+/* retrospectiva: média de água por dia */
+.rs-agua-dia{ display:inline-block; margin-top:12px; padding:7px 14px; border-radius:20px; background:rgba(34,211,238,.12); border:1px solid rgba(34,211,238,.3); font-size:14px; color:rgba(255,255,255,.85); }
+.rs-agua-dia b{ color:#22D3EE; }
