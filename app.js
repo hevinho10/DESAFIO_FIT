@@ -3,7 +3,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot'];
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez pra pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261334';
+const APP_VERSAO = '20261335';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -3176,45 +3176,68 @@ function htmlRetroMini(c) {
     return `<span class="rs-mini-r">${RS_NOME[c.s]}</span><span class="rs-mini-n${longo ? ' longo' : ''}">${escapeHTML(String(v ?? ''))}</span>`;
 }
 // publica os stories escolhidos em sequência, sem abrir o editor
-async function publicarRetroStories(cards, musica = null) {
+async function publicarRetroStories(cards, musica = null, silencioso = false) {
     let ok = 0;
     // música de fundo: sem adesivo, e continua de um story pro outro (como um vídeo só)
     const mus = musica && musica.id ? { id: musica.id, titulo: musica.titulo, artista: musica.artista, capa: musica.capa || '', ini: Math.round((Number(musica.ini) || 0) * 2) / 2, dur: 30, estilo: 'mini', x: 50, y: 84, s: 1, r: 0, oculto: 1, continua: 1 } : null;
     for (let k = 0; k < cards.length; k++) {
-        toast(cards.length > 1 ? `Postando ${k + 1} de ${cards.length}...` : 'Postando...');
+        if (!silencioso) toast(cards.length > 1 ? `Postando ${k + 1} de ${cards.length}...` : 'Postando...');
         const style = { card: cards[k] }; if (mus) style.musica = mus;
         const { error } = await sb.from('stories').insert({ user_id: state.session.user.id, caption: null, image_url: null, background_color: cards[k].tipo === 'retroslide' ? '#07090A' : CARD_STORY_BG, style });
         if (error) { toast(msgErro(error), 'err'); break; }
         ok++;
     }
-    if (!ok) return;
+    if (!ok) return 0;
     evento('retroano_postou', { n: ok, slides: cards.map(c => c.s || 'resumo').join(',') });
     lsSet(`pulso-retroano-postou-${state.session.user.id}-${retroAnoAtual()}`, '1');   // já postou: o card some do feed
     if (!(state.profile && state.profile.is_admin)) { const sl = document.getElementById('retroAnoSlot'); if (sl) sl.innerHTML = ''; }
     updateStreak(hojeISO()).catch(() => {});
     loadScore();
-    toast(ok === 1 ? 'Story publicado 🎉' : `${ok} stories publicados 🎉`, 'ok');
-    if (state.view === 'feed') renderFeed();
+    if (!silencioso) toast(ok === 1 ? 'Story publicado 🎉' : `${ok} stories publicados 🎉`, 'ok');
+    if (state.view === 'feed' && !silencioso) renderFeed();
+    return ok;
 }
 function escolherRetroStories(r, cards, aoFechar, musica = null) {
     const resumo = cardResumoRetro(r);
     const marcados = new Set(cards.map((_, k) => k));
     let comResumo = false, comMusica = !!musica;
+    const onde = { story: true, feed: false, fora: false };
+    const ICO = { story: '📱', feed: '🖼️', fora: '📤' };
     const { f, fechar } = x1Folha(`<div class="rs-esc">
-        <b class="rs-esc-t">O que vai pro seu story?</b>
-        <p class="rs-esc-s">Cada um vira um story, na ordem.</p>
+        <b class="rs-esc-t">Compartilhar retrospectiva</b>
+        <p class="rs-esc-s">Escolha o que vai e onde publicar.</p>
+        <div class="rs-sec">O que vai</div>
         <div class="rs-grade${cards.length + 1 > 6 ? ' rs-grade4' : ''}">${cards.map((c, k) => `<button type="button" class="rs-mini ${RS_COR[c.s]} on" data-rs="${k}"><span class="rs-ck"></span>${htmlRetroMini(c)}</button>`).join('')}
             <button type="button" class="rs-mini rs-mini-res" data-rs="res"><span class="rs-ck"></span><span class="rs-mini-r">Resumo</span><span class="rs-mini-n longo">1 card</span><i></i><i></i></button></div>
         ${musica ? `<button type="button" class="rs-mus on" data-rs="mus"><span class="rs-mus-capa">${musica.capa ? `<img src="${escapeHTML(musica.capa)}" alt="">` : '🎵'}</span><span class="rs-mus-tx"><b>Com a música</b><small>${escapeHTML(musica.titulo || '')} · ${escapeHTML(musica.artista || '')}</small></span><span class="rs-tog"></span></button>` : ''}
+        <div class="rs-sec">Onde publicar</div>
+        <div class="rs-ondes">
+            <button type="button" class="on" data-onde="story">${ICO.story} Story<small>no Pulso</small></button>
+            <button type="button" data-onde="feed">${ICO.feed} Feed<small>no Pulso</small></button>
+            <button type="button" data-onde="fora">${ICO.fora} Instagram<small>e WhatsApp</small></button>
+        </div>
+        <input class="rs-leg hidden" id="rsLegenda" maxlength="300" value="Minha retrospectiva ${r.ano} no Pulso 💚" placeholder="Legenda do post (opcional)">
         <button type="button" class="rs-esc-ok" data-rs="ok"></button>
-        <p class="rs-esc-dica">O Resumo é o card com tudo junto. Sozinho, ele abre o editor pra você personalizar.</p>
+        <p class="rs-esc-dica"></p>
     </div>`, 'rsEscolha');
     f.style.zIndex = '1300';
     const pintar = () => {
-        const n = marcados.size + (comResumo ? 1 : 0);
+        const n = marcados.size + (comResumo ? 1 : 0), algum = onde.story || onde.feed || onde.fora;
         const b = f.querySelector('[data-rs="ok"]');
-        b.disabled = !n;
-        b.textContent = !n ? 'Escolha pelo menos um' : (n === 1 && comResumo) ? 'Personalizar e postar o resumo' : `Postar ${n} ${n === 1 ? 'story' : 'stories'}`;
+        b.disabled = !n || !algum;
+        const so = (k) => Object.keys(onde).every(x => x === k ? onde[x] : !onde[x]);
+        b.textContent = !n ? 'Escolha pelo menos um' : !algum ? 'Escolha onde publicar'
+            : onde.story && onde.feed && onde.fora ? 'Publicar e compartilhar'
+            : onde.story && onde.feed ? 'Publicar no story e no feed'
+            : onde.story && onde.fora ? 'Publicar no story e compartilhar'
+            : onde.feed && onde.fora ? 'Publicar no feed e compartilhar'
+            : so('story') ? ((n === 1 && comResumo) ? 'Personalizar e postar o resumo' : `Postar ${n} ${n === 1 ? 'story' : 'stories'}`)
+            : so('feed') ? 'Publicar no feed' : 'Compartilhar fora do Pulso';
+        f.querySelectorAll('[data-onde]').forEach(x => x.classList.toggle('on', !!onde[x.dataset.onde]));
+        f.querySelector('#rsLegenda').classList.toggle('hidden', !onde.feed);
+        f.querySelector('.rs-esc-dica').textContent = onde.fora ? 'Instagram vai em vídeo; WhatsApp, em imagens. A música fica só no Pulso.'
+            : onde.feed ? 'No feed vira um post só, em carrossel. Um por ano: se postar de novo, troca o anterior.'
+            : 'O Resumo é o card com tudo junto. Sozinho, ele abre o editor pra você personalizar.';
     };
     pintar();
     let postou = false;
@@ -3222,17 +3245,322 @@ function escolherRetroStories(r, cards, aoFechar, musica = null) {
     // fechou sem postar (tocou fora ou puxou pra baixo): a retrospectiva volta a passar
     new MutationObserver((_, ob) => { if (!document.body.contains(f)) { ob.disconnect(); if (!postou && aoFechar) aoFechar(false); } }).observe(document.body, { childList: true });
     f.addEventListener('click', e => {
+        const od = e.target.closest('[data-onde]');
+        if (od) { onde[od.dataset.onde] = !onde[od.dataset.onde]; pintar(); vibrar(5); return; }
         const b = e.target.closest('[data-rs]'); if (!b) return;
         const k = b.dataset.rs;
         if (k === 'res') { comResumo = !comResumo; b.classList.toggle('on', comResumo); pintar(); vibrar(5); return; }
         if (k === 'mus') { comMusica = !comMusica; b.classList.toggle('on', comMusica); vibrar(5); return; }
         if (k !== 'ok') { const i = Number(k); if (marcados.has(i)) marcados.delete(i); else marcados.add(i); b.classList.toggle('on', marcados.has(i)); pintar(); vibrar(5); return; }
         const escolhidos = cards.filter((_, i) => marcados.has(i));
-        if (!escolhidos.length && !comResumo) return;
+        if ((!escolhidos.length && !comResumo) || !(onde.story || onde.feed || onde.fora)) return;
+        const legenda = (f.querySelector('#rsLegenda').value || '').trim();
+        // só o resumo, só no story: igual era antes, com o editor
+        if (!escolhidos.length && onde.story && !onde.feed && !onde.fora) { fecharTudo(); abrirEditorComCard({ card: resumo }); return; }
+        const lista = comResumo ? [...escolhidos, resumo] : escolhidos;
         fecharTudo();
-        if (!escolhidos.length) { abrirEditorComCard({ card: resumo }); return; }   // só o resumo: igual era antes, com o editor
-        publicarRetroStories(comResumo ? [...escolhidos, resumo] : escolhidos, comMusica ? musica : null);
+        executarRetro({ r, lista, story: onde.story, feed: onde.feed, fora: onde.fora, musica: comMusica ? musica : null, legenda });
     });
+}
+// post da retrospectiva no feed: um só, em carrossel (um por ano: o novo troca o anterior)
+async function publicarRetroFeed(lista, musica, legenda, ano) {
+    const uid = state.session.user.id, p = state.profile || {};
+    const eu = { id: p.id, username: p.username || '', nome: p.display_name || p.username || '', avatar: p.avatar_url || null };
+    const cards = lista.map(c => c.tipo === 'retroano' ? { ...c, eu } : c);
+    try { await sb.from('posts').delete().eq('user_id', uid).eq('kind', 'text').eq('meta->retro->>ano', String(ano)); } catch (_) {}
+    const vis = ['public', 'followers', 'private'].includes(state.composerPrivacy) ? state.composerPrivacy : 'followers';
+    const meta = { retro: { ano, cards } };
+    if (musica && musica.id) meta.musica = { id: musica.id, titulo: musica.titulo, artista: musica.artista, capa: musica.capa || '', ini: Math.round((Number(musica.ini) || 0) * 2) / 2, dur: 30 };
+    const { error } = await sb.from('posts').insert({ user_id: uid, kind: 'text', caption: legenda || null, visibility: vis, is_public: vis === 'public', in_feed: true, meta });
+    if (error) { toast(msgErro(error), 'err'); return false; }
+    evento('retroano_feed', { n: cards.length });
+    return true;
+}
+function htmlRetroFeed(retro) {
+    const cs = ((retro && retro.cards) || []).slice(0, 12);
+    if (!cs.length) return '';
+    const n = cs.length;
+    const itens = cs.map(c => `<div class="rf-item">${c.tipo === 'retroslide' ? htmlRetroSlide(c) : htmlResumoSlide(c)}</div>`).join('');
+    return `<div class="post-carrossel rf-carrossel" data-n="${n}"><div class="pc-trilho">${itens}</div>${n > 1 ? `<span class="pc-cont">1/${n}</span><div class="pc-pontos">${cs.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : ''}</div>`;
+}
+// ===== Retrospectiva fora do Pulso: imagens (WhatsApp) e vídeo (Instagram), desenhados no canvas em 1080 × 1920 =====
+const RS_PALETA = {
+    g1: ['16,185,129', .35, '#34D399', ['#A8FF78', '#10B981', '#38BDF8']], g2: ['249,115,22', .38, '#FB923C', ['#FFD27A', '#FB923C']],
+    g3: ['239,68,68', .38, '#F87171', ['#FFB36B', '#EF4444']], g4: ['59,130,246', .38, '#60A5FA', ['#93C5FD', '#3B82F6']],
+    g5: ['168,85,247', .4, '#C084FC', ['#F0ABFC', '#A855F7']], g6: ['6,182,212', .38, '#22D3EE', ['#A5F3FC', '#06B6D4', '#3B82F6']],
+    g7: ['234,179,8', .36, '#FACC15', ['#FEF08A', '#EAB308', '#F59E0B']], g8: ['236,72,153', .38, '#F472B6', ['#FBCFE8', '#EC4899']],
+    g9: ['244,63,94', .3, '#FB7185', ['#FECDD3', '#F43F5E']], g10: ['132,204,22', .3, '#A3E635', ['#D9F99D', '#84CC16']],
+    g11: ['250,204,21', .28, '#FDE047', ['#FEF9C3', '#FACC15', '#FB923C']],
+};
+const RV_FONTE = '"Plus Jakarta Sans", system-ui, sans-serif';
+function carregarImgRetro(url) {
+    return new Promise(ok => { if (!url) return ok(null); const im = new Image(); im.crossOrigin = 'anonymous'; const t = setTimeout(() => ok(null), 8000);
+        im.onload = () => { clearTimeout(t); ok(im); }; im.onerror = () => { clearTimeout(t); ok(null); }; im.src = url; });
+}
+function rvRet(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function rvCobrir(g, im, x, y, w, h, r) {
+    g.save(); rvRet(g, x, y, w, h, r); g.clip();
+    if (im) { const s = Math.max(w / im.width, h / im.height); g.drawImage(im, x + (w - im.width * s) / 2, y + (h - im.height * s) / 2, im.width * s, im.height * s); }
+    else { g.fillStyle = '#151816'; g.fillRect(x, y, w, h); }
+    g.restore();
+}
+// texto com **negrito**, quebrando linha e centralizado
+function rvParagrafo(g, txt, cx, y, maxW, tam, cor, corB, lh) {
+    const partes = String(txt || '').split('**').map((t, i) => ({ t, b: i % 2 === 1 }));
+    const pal = []; partes.forEach(p => p.t.split(/(\s+)/).forEach(w => { if (w) pal.push({ t: w, b: p.b }); }));
+    const fonte = b => `${b ? 700 : 400} ${tam}px ${RV_FONTE}`;
+    const linhas = []; let atual = [], larg = 0;
+    pal.forEach(w => { g.font = fonte(w.b); const lw = g.measureText(w.t).width;
+        if (larg + lw > maxW && atual.length && w.t.trim()) { linhas.push(atual); atual = []; larg = 0; if (!w.t.trim()) return; }
+        if (!atual.length && !w.t.trim()) return; atual.push({ ...w, w: lw }); larg += lw; });
+    if (atual.length) linhas.push(atual);
+    linhas.forEach((ln, k) => { while (ln.length && !ln[ln.length - 1].t.trim()) ln.pop();
+        const tot = ln.reduce((a, w) => a + w.w, 0); let x = cx - tot / 2;
+        ln.forEach(w => { g.font = fonte(w.b); g.fillStyle = w.b ? corB : cor; g.textAlign = 'left'; g.fillText(w.t, x, y + k * lh); x += w.w; }); });
+    return linhas.length * lh;
+}
+function rvGradTexto(g, txt, cx, y, tam, cores, peso = 800, maxW = 940) {
+    let t = tam; g.font = `${peso} ${t}px ${RV_FONTE}`;
+    while (g.measureText(txt).width > maxW && t > 40) { t -= 6; g.font = `${peso} ${t}px ${RV_FONTE}`; }
+    const w = g.measureText(txt).width;
+    const gr = g.createLinearGradient(cx - w / 2, y - t * .8, cx + w / 2, y);
+    cores.forEach((c, i) => gr.addColorStop(cores.length === 1 ? 0 : i / (cores.length - 1), c));
+    g.fillStyle = gr; g.textAlign = 'center'; g.fillText(txt, cx, y);
+    return t;
+}
+async function desenharRetroSlide(c) {
+    const W = 1080, H = 1920, cx = W / 2;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    const resumo = c.tipo !== 'retroslide';
+    const cor = resumo ? 'g1' : (RS_COR[c.s] || 'g1');
+    const [rgb, alfa, destaque, grad] = RS_PALETA[cor] || RS_PALETA.g1;
+    // fundo: escuro, brilho da cor e pontinhos
+    g.fillStyle = '#07090A'; g.fillRect(0, 0, W, H);
+    const rg = g.createRadialGradient(cx, H * .45, 0, cx, H * .45, W * 1.05);
+    rg.addColorStop(0, `rgba(${rgb},${alfa})`); rg.addColorStop(.6, `rgba(${rgb},0)`);
+    g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,.06)';
+    for (let y = 12; y < H; y += 24) for (let x = 12; x < W; x += 24) g.fillRect(x, y, 2.4, 2.4);
+    // topo e rodapé
+    const eu = c.eu || {};
+    g.textBaseline = 'alphabetic';
+    g.font = `700 38px ${RV_FONTE}`; g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText('@' + (eu.username || (state.profile || {}).username || ''), 72, 150);
+    g.font = `700 32px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.65)'; g.textAlign = 'right'; g.fillText(String(c.ano || '').split('').join(' '), W - 72, 150);
+    g.font = `500 34px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.62)'; g.textAlign = 'left'; g.fillText('Faça a sua no app Pulso.', 72, H - 110);
+    g.font = `800 60px ${RV_FONTE}`; g.textAlign = 'right'; const pw = g.measureText('.').width;
+    g.fillStyle = '#10B981'; g.fillText('.', W - 72, H - 106); g.fillStyle = '#fff'; g.fillText('Pulso', W - 72 - pw, H - 106);
+    // conteúdo: blocos empilhados e centralizados na altura
+    const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    const B = [];   // { h, d(y) }
+    const rot = t => B.push({ h: 70, d: y => { g.font = `800 38px ${RV_FONTE}`; g.fillStyle = destaque; g.textAlign = 'center'; if ('letterSpacing' in g) g.letterSpacing = '7px'; g.fillText(t.toUpperCase(), cx, y + 40); if ('letterSpacing' in g) g.letterSpacing = '0px'; } });
+    const big = (t, tam = 300) => B.push({ h: tam * .95, d: y => rvGradTexto(g, String(t), cx, y + tam * .78, tam, grad) });
+    const mid = (t, tam = 120, gradiente = false) => B.push({ h: tam * 1.2, d: y => { if (gradiente) rvGradTexto(g, t, cx, y + tam * .95, tam, grad); else { let s = tam; g.font = `800 ${s}px ${RV_FONTE}`; while (g.measureText(t).width > 940 && s > 50) { s -= 6; g.font = `800 ${s}px ${RV_FONTE}`; } g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(t, cx, y + tam * .95); } } });
+    const un = t => B.push({ h: 80, d: y => { g.font = `600 50px ${RV_FONTE}`; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(t, cx, y + 56); } });
+    const par = t => { g.font = `400 44px ${RV_FONTE}`; const lin = Math.max(1, Math.ceil(g.measureText(t.replace(/\*\*/g, '')).width / 800)); B.push({ h: 40 + lin * 64, d: y => rvParagrafo(g, t, cx, y + 80, 800, 44, 'rgba(255,255,255,.74)', '#fff', 64) }); };
+    const esp = h => B.push({ h, d: () => {} });
+    let topo = false;
+    const imgs = {};
+    if (c.s === 'ftreino' || c.s === 'fprato') await Promise.all((c.fotos || []).map(async (u, k) => { imgs[k] = await carregarImgRetro(u); }));
+    if (c.s === 'forca' && c.forca && c.forca.avatar) imgs.av = await carregarImgRetro(c.forca.avatar);
+    if (resumo) {
+        const MESN = MES;
+        rot(`Meu ${c.ano} no Pulso`); big(c.treinos || 0, 260); un(c.treinos === 1 ? 'treino' : 'treinos');
+        B.push({ h: 170, d: y => { const st = [[fmtHoras(c.minutos || 0), 'ativo'], [String(c.dias || 0), 'dias'], [Number(c.km) > 0 ? br(c.km, Number.isInteger(Number(c.km)) ? 0 : 1) : String(c.ofensiva || 0), Number(c.km) > 0 ? 'km' : 'ofensiva']];
+            st.forEach(([v, l], k) => { const x = cx + (k - 1) * 290; g.font = `800 76px ${RV_FONTE}`; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(v, x, y + 90); g.font = `500 34px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText(l, x, y + 140); }); } });
+        const lins = [['Modalidade', c.modalidade || ''], ['Melhor mês', c.melhor_mes ? MESN[c.melhor_mes - 1] : ''], ['Maior ofensiva', c.ofensiva ? `${c.ofensiva} dias` : ''],
+            ['Recorde', c.recorde && c.recorde.kg ? `${br(c.recorde.kg, Number.isInteger(Number(c.recorde.kg)) ? 0 : 1)} kg no ${c.recorde.ex || ''}` : ''],
+            c.horario ? ['Horário', c.horario] : ['Mais me deu força', c.forca ? c.forca + ' 💚' : '']].filter(l => l[1]);
+        B.push({ h: 30 + lins.length * 96, d: y => lins.forEach(([a, v], k) => { const yy = y + 30 + k * 96;
+            g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(110, yy, W - 220, 2);
+            g.font = `400 42px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.62)'; g.textAlign = 'left'; g.fillText(a, 110, yy + 64);
+            g.font = `700 42px ${RV_FONTE}`; g.fillStyle = '#fff'; g.textAlign = 'right'; g.fillText(v, W - 110, yy + 64); }) });
+        if (c.percentil >= 50) B.push({ h: 150, d: y => { const t = `Top ${Math.max(1, 100 - c.percentil)}% do Pulso`; g.font = `700 42px ${RV_FONTE}`; const w = g.measureText(t).width + 80;
+            rvRet(g, cx - w / 2, y + 50, w, 84, 42); g.strokeStyle = destaque; g.lineWidth = 3; g.stroke(); g.fillStyle = destaque; g.textAlign = 'center'; g.fillText(t, cx, y + 107); } });
+    } else if (c.s === 'treinos') { rot(`Meu ${c.ano} no Pulso`); big(c.treinos || 0); un(c.treinos === 1 ? 'treino' : 'treinos'); par(`${fmtHoras(c.minutos || 0)} de atividade em **${c.dias || 0} ${c.dias === 1 ? 'dia' : 'dias'}**${Number(c.km) > 0 ? ` · ${br(c.km)} km` : ''}`); }
+    else if (c.s === 'modalidade') { rot('Minha modalidade'); mid(c.modalidade || '', 140); par(`${c.modalidade_n || 0} ${c.modalidade_n === 1 ? 'vez' : 'vezes'} no ano${c.melhor_mes ? `. Meu melhor mês foi **${MES[c.melhor_mes - 1]}**, com ${c.melhor_mes_dias} dias ativos` : ''}.`); }
+    else if (c.s === 'ofensiva') { rot('Maior ofensiva'); big(c.ofensiva || 0); un(c.ofensiva === 1 ? 'dia' : 'dias seguidos 🔥'); if (c.recorde && c.recorde.kg) par(`Recorde de carga: **${br(c.recorde.kg, Number.isInteger(Number(c.recorde.kg)) ? 0 : 1)} kg** no ${String(c.recorde.ex || '').toLowerCase()}`); }
+    else if (c.s === 'corpo') {
+        rot('Cuidei de mim');
+        if (c.agua_l >= 1) { big(`${Number(c.agua_l).toLocaleString('pt-BR')} L`, 240); un('de água 💧'); }
+        if (c.sono_noites >= 3) B.push({ h: 270, d: y => [[`${Number(c.sono_h).toLocaleString('pt-BR')}h`, 'de sono registradas'], [`${br(c.sono_media, 1)}h`, 'por noite, em média']].forEach(([v, l], k) => {
+            const x = 120 + k * 430; rvRet(g, x, y + 50, 410, 200, 40); g.fillStyle = 'rgba(255,255,255,.06)'; g.fill(); g.strokeStyle = 'rgba(255,255,255,.1)'; g.lineWidth = 2; g.stroke();
+            g.font = `800 70px ${RV_FONTE}`; g.fillStyle = destaque; g.textAlign = 'center'; g.fillText(v, x + 205, y + 140); g.font = `400 32px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.66)'; g.fillText(l, x + 205, y + 200); }) });
+    }
+    else if (c.s === 'ftreino' || c.s === 'fprato') {
+        topo = true;
+        rot(c.s === 'ftreino' ? 'Meu ano em treinos' : 'Meus pratos do ano');
+        mid(c.s === 'ftreino' ? `${c.fotos.length} momentos` : `${c.refeicoes} ${c.refeicoes === 1 ? 'refeição' : 'refeições'}`, 86);
+        B.push({ h: 70, d: y => { g.font = `400 40px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.72)'; g.textAlign = 'center'; g.fillText(c.s === 'ftreino' ? `de ${c.treinos} ${c.treinos === 1 ? 'treino' : 'treinos'} 💪` : (c.nota != null ? `nota média ${br(c.nota, 1)} 🥗` : 'registradas no Pulso 🥗'), cx, y + 46); } });
+        const n = Math.min(10, c.fotos.length), cols = n === 4 ? 2 : 3, larg = 840, gap = 14;
+        const largos = n === 10 || n === 7 ? [0, 5] : n === 8 || n === 5 ? [0] : [];
+        const cw = (larg - gap * (cols - 1)) / cols, ch = cw;
+        const pos = []; let col = 0, lin = 0;
+        for (let k = 0; k < n; k++) { const sp = largos.includes(k) ? 2 : 1; if (col + sp > cols) { col = 0; lin++; } pos.push([col, lin, sp]); col += sp; if (col >= cols) { col = 0; lin++; } }
+        const linhas = pos.length ? Math.max(...pos.map(p => p[1])) + 1 : 0;
+        B.push({ h: 40 + linhas * (ch + gap), d: y => pos.forEach(([cc, ll, sp], k) => rvCobrir(g, imgs[k], cx - larg / 2 + cc * (cw + gap), y + 40 + ll * (ch + gap), cw * sp + gap * (sp - 1), ch, 26)) });
+    }
+    else if (c.s === 'horario') {
+        const tot = Math.max(1, c.manha + c.tarde + c.noite), pc = v => Math.round(100 * v / tot);
+        const top = c.manha >= c.tarde && c.manha >= c.noite ? 'manha' : c.noite >= c.tarde ? 'noite' : 'tarde';
+        const T = { manha: ['Time da manhã ☀️', 'antes do meio-dia'], tarde: ['Time da tarde 🌤️', 'entre meio-dia e 18h'], noite: ['Time da noite 🌙', 'depois das 18h'] }[top];
+        rot('Meu horário'); mid(T[0], 110); par(`${pc(c[top])}% dos meus treinos foram ${T[1]}`);
+        B.push({ h: 330, d: y => [['Manhã', c.manha], ['Tarde', c.tarde], ['Noite', c.noite]].forEach(([l, v], k) => { const yy = y + 60 + k * 90;
+            g.font = `400 38px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.75)'; g.textAlign = 'left'; g.fillText(l, 150, yy + 30);
+            rvRet(g, 330, yy + 6, 480, 30, 15); g.fillStyle = 'rgba(255,255,255,.08)'; g.fill();
+            const w = Math.max(30, 480 * pc(v) / 100); const gr = g.createLinearGradient(330, 0, 330 + w, 0); grad.forEach((cc, i) => gr.addColorStop(i / Math.max(1, grad.length - 1), cc));
+            rvRet(g, 330, yy + 6, w, 30, 15); g.fillStyle = gr; g.fill();
+            g.font = `700 38px ${RV_FONTE}`; g.fillStyle = '#fff'; g.textAlign = 'right'; g.fillText(`${pc(v)}%`, 940, yy + 32); }) });
+    }
+    else if (c.s === 'forca' && c.forca) {
+        rot('Quem mais me deu força');
+        B.push({ h: 330, d: y => { const r = 140, ay = y + 50 + r;
+            g.save(); g.beginPath(); g.arc(cx, ay, r, 0, Math.PI * 2); g.clip();
+            if (imgs.av) { const s = Math.max(2 * r / imgs.av.width, 2 * r / imgs.av.height); g.drawImage(imgs.av, cx - imgs.av.width * s / 2, ay - imgs.av.height * s / 2, imgs.av.width * s, imgs.av.height * s); }
+            else { g.fillStyle = colorFor(String(c.forca.id || c.forca.nome)); g.fillRect(cx - r, ay - r, 2 * r, 2 * r); g.font = `800 110px ${RV_FONTE}`; g.fillStyle = '#0A0C0B'; g.textAlign = 'center'; g.fillText(String(c.forca.nome || '?').slice(0, 1).toUpperCase(), cx, ay + 38); }
+            g.restore(); g.beginPath(); g.arc(cx, ay, r, 0, Math.PI * 2); g.strokeStyle = destaque; g.lineWidth = 6; g.stroke(); } });
+        mid(c.forca.nome || '', 120); par(`${c.forca.n} ${c.forca.n === 1 ? 'reação' : 'reações'} nos meus posts. No total foram ${Number(c.curtidas || 0).toLocaleString('pt-BR')} 💚`);
+    }
+    else if (c.s === 'desafio' && c.desafios && c.desafios.length) {
+        const d = c.desafios[0], camp = d.pos === 1;
+        rot(camp ? 'Desafio' : 'Meu melhor desafio'); mid(camp ? `${c.fem ? 'Campeã' : 'Campeão'} 🏆` : `${d.pos}º lugar`, 140, true); un(d.nome || '');
+        par(camp ? `Na frente de ${d.total - 1} ${d.total - 1 === 1 ? 'pessoa' : 'pessoas'}` : `Entre ${d.total} pessoas`);
+        if (c.desafios.length > 1) B.push({ h: 30 + (c.desafios.length - 1) * 62, d: y => c.desafios.slice(1).forEach((x, k) => rvParagrafo(g, `**${x.pos}º** ${x.nome || ''}`, cx, y + 70 + k * 62, 800, 40, 'rgba(255,255,255,.75)', destaque, 62)) });
+    }
+    else if (c.s === 'x1') { rot('Meus X1'); big(c.vitorias); un(`${c.vitorias === 1 ? 'vitória' : 'vitórias'} em ${c.jogos} ${c.jogos === 1 ? 'duelo' : 'duelos'} ⚔️`); if (c.fregues && c.fregues.n >= 2) par(`Meu freguês: **${c.fregues.nome}**, ${c.fregues.n} vitórias em cima 😅`); }
+    else if (c.s === 'ranking') { if (c.percentil >= 50) { rot('No ranking do ano'); big(`Top ${Math.max(1, 100 - c.percentil)}%`, 230); un('de quem mais treinou no Pulso'); } else { rot(`Meu ${c.ano}`); big(c.treinos || 0); un(`treinos. Em ${Number(c.ano) + 1} tem mais 💪`); } }
+    const total = B.reduce((a, b) => a + b.h, 0);
+    let y = topo ? 260 : Math.max(220, (H - total) / 2 - 20);
+    B.forEach(b => { b.d(y); y += b.h; });
+    return cv;
+}
+const blobDoCanvas = (cv, tipo = 'image/jpeg', q = 0.9) => new Promise(ok => cv.toBlob(ok, tipo, q));
+// vídeo: os slides passando (3 s cada, com transição e um zoom leve), gravado do próprio canvas
+async function gerarVideoRetro(telas, progresso) {
+    if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return null;
+    const tipos = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    const tipo = tipos.find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (_) { return false; } });
+    if (!tipo) return null;
+    const W = 1080, H = 1920, SEG = 3000, FADE = 450, n = telas.length, total = n * SEG;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    const desenhar = t => {
+        const i = Math.min(n - 1, Math.floor(t / SEG)), loc = t - i * SEG;
+        const quadro = (k, z, a) => { g.globalAlpha = a; const w = W * z, h = H * z; g.drawImage(telas[k], (W - w) / 2, (H - h) / 2, w, h); };
+        g.globalAlpha = 1; g.fillStyle = '#07090A'; g.fillRect(0, 0, W, H);
+        quadro(i, 1 + .035 * (loc / SEG), 1);
+        if (loc > SEG - FADE && i < n - 1) quadro(i + 1, 1, (loc - (SEG - FADE)) / FADE);
+        g.globalAlpha = 1;
+        // barrinhas de progresso, como nos stories
+        const bw = (W - 72 * 2 - 8 * (n - 1)) / n;
+        for (let k = 0; k < n; k++) { const x = 72 + k * (bw + 8); g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(x, 48, bw, 6);
+            const f = k < i ? 1 : k > i ? 0 : Math.min(1, loc / SEG); if (f) { g.fillStyle = '#fff'; g.fillRect(x, 48, bw * f, 6); } }
+    };
+    desenhar(0);
+    const stream = cv.captureStream(30);
+    let rec;
+    try { rec = new MediaRecorder(stream, { mimeType: tipo, videoBitsPerSecond: 8000000 }); } catch (_) { try { rec = new MediaRecorder(stream); } catch (__) { return null; } }
+    const partes = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) partes.push(e.data); };
+    const fim = new Promise(ok => { rec.onstop = ok; });
+    rec.start(250);
+    const t0 = performance.now();
+    await new Promise(ok => { const passo = () => { const t = performance.now() - t0; desenhar(Math.min(total - 1, t)); if (progresso) progresso(Math.min(1, t / total));
+        if (t >= total + 150) ok(); else requestAnimationFrame(passo); }; requestAnimationFrame(passo); });
+    rec.stop(); stream.getTracks().forEach(tr => tr.stop());
+    await fim;
+    const mime = (rec.mimeType || tipo).split(';')[0];
+    const blob = new Blob(partes, { type: mime });
+    if (!blob.size) return null;
+    return new File([blob], `pulso-retrospectiva.${mime.includes('mp4') ? 'mp4' : 'webm'}`, { type: mime });
+}
+// painel "Agora leve pra fora": Instagram (vídeo) e WhatsApp (imagens), cada um com seu toque
+async function painelForaRetro(corpo, lista, r, txtFeito) {
+    const est = { insta: false, whats: false };
+    let imagens = null, video = null, videoPct = 0, videoFalhou = false, resumoImg = null;
+    const pintar = () => {
+        const tudo = est.insta && est.whats;
+        corpo.innerHTML = `${txtFeito ? `<div class="rf-feito">✓ ${txtFeito}</div>` : ''}
+            <h4>${tudo ? 'Tudo certo! 🎉' : 'Agora leve pra fora'}</h4>
+            <p class="rf-sub">${tudo ? 'Sua retrospectiva foi pro Instagram e pro WhatsApp.' : 'Toque em cada um. Abre o compartilhar do seu celular.'}</p>
+            <button type="button" class="rf-bt${est.insta ? ' feito' : ''}" data-rf="insta"${!imagens || (!video && !videoFalhou) ? ' disabled' : ''}>
+                <span class="rf-ic rf-ig">▶</span><span><b>Instagram</b><small>${est.insta ? '✓ Enviado' : !imagens ? 'Preparando...' : video ? `Vídeo com ${lista.length} ${lista.length === 1 ? 'slide' : 'slides'} · ${Math.round(lista.length * 3)} s` : videoFalhou ? 'Imagem com o seu resumo' : `Gerando o vídeo... ${Math.round(videoPct * 100)}%`}</small></span><span class="rf-seta">›</span></button>
+            <button type="button" class="rf-bt${est.whats ? ' feito' : ''}" data-rf="whats"${!imagens ? ' disabled' : ''}>
+                <span class="rf-ic rf-wa">💬</span><span><b>WhatsApp Status</b><small>${est.whats ? '✓ Enviado' : !imagens ? 'Preparando as imagens...' : `${imagens.length} ${imagens.length === 1 ? 'imagem' : 'imagens'}, uma por slide`}</small></span><span class="rf-seta">›</span></button>
+            <button type="button" class="rf-salvar" data-rf="salvar"${!imagens ? ' disabled' : ''}>Salvar na galeria para publicar depois</button>
+            ${!video && !videoFalhou && imagens ? '<p class="rf-dica">Deixe o app aberto enquanto o vídeo fica pronto.</p>' : ''}`;
+    };
+    pintar();
+    corpo.onclick = async e => {
+        const b = e.target.closest('[data-rf]'); if (!b || b.disabled) return;
+        const k = b.dataset.rf;
+        const arquivos = k === 'insta' ? (video ? [video] : resumoImg ? [resumoImg] : imagens.slice(-1)) : k === 'whats' ? imagens : [...(video ? [video] : []), ...imagens];
+        const res = await compartilharArquivosRetro(arquivos, k === 'salvar');
+        if (res === 'ok' && k !== 'salvar') { est[k] = true; evento('retroano_fora', { onde: k }); vibrar(10); pintar(); }
+    };
+    try {
+        await document.fonts.load(`800 100px "Plus Jakarta Sans"`).catch(() => {});
+        await Promise.all(['400', '500', '600', '700'].map(w => document.fonts.load(`${w} 40px "Plus Jakarta Sans"`).catch(() => {})));
+        const telas = [];
+        for (const c of lista) telas.push(await desenharRetroSlide(c));
+        imagens = [];
+        for (let k = 0; k < telas.length; k++) { const bl = await blobDoCanvas(telas[k]); imagens.push(new File([bl], `pulso-retrospectiva-${String(k + 1).padStart(2, '0')}.jpg`, { type: 'image/jpeg' })); }
+        const temResumo = lista.find(c => c.tipo !== 'retroslide');
+        if (!temResumo) { const rc = await desenharRetroSlide({ ...cardResumoRetro(r), eu: (lista[0] || {}).eu }); resumoImg = new File([await blobDoCanvas(rc)], 'pulso-retrospectiva-resumo.jpg', { type: 'image/jpeg' }); }
+        else resumoImg = imagens[lista.indexOf(temResumo)];
+        pintar();
+        video = await gerarVideoRetro(telas, p => { videoPct = p; const s = corpo.querySelector('[data-rf="insta"] small'); if (s && !est.insta) s.textContent = `Gerando o vídeo... ${Math.round(p * 100)}%`; }).catch(() => null);
+        if (!video) videoFalhou = true;
+        if (document.body.contains(corpo)) pintar();
+    } catch (err) {
+        console.error(err);
+        corpo.innerHTML = `<h4>Não deu pra preparar</h4><p class="rf-sub">Seu celular não conseguiu gerar as imagens. Tente de novo em instantes.</p>`;
+    }
+}
+async function compartilharArquivosRetro(arquivos, salvar) {
+    try {
+        if (navigator.canShare && navigator.canShare({ files: arquivos })) { await navigator.share({ files: arquivos }); return 'ok'; }
+    } catch (e) { if (e && e.name === 'AbortError') return 'cancelou'; }
+    // sem o compartilhar do celular: baixa os arquivos
+    arquivos.forEach((a, k) => setTimeout(() => salvarImagem(a, a.name), k * 350));
+    toast(salvar ? 'Salvando na galeria...' : 'Seu celular não abriu o compartilhar. Salvei os arquivos pra você postar.', 'ok');
+    return salvar ? 'ok' : 'baixou';
+}
+// executa o que a pessoa marcou: story, feed e/ou fora do Pulso, com um painel mostrando os passos
+async function executarRetro(o) {
+    const pv = document.createElement('div');
+    pv.className = 'rf-painel-fundo'; pv.id = 'rfPainel';
+    pv.innerHTML = `<div class="rf-painel"><button type="button" class="rf-x hidden" aria-label="Fechar">×</button><div class="rf-corpo"></div></div>`;
+    document.body.appendChild(pv);
+    requestAnimationFrame(() => pv.classList.add('on'));
+    const corpo = pv.querySelector('.rf-corpo');
+    const fecharPainel = () => { pv.classList.remove('on'); setTimeout(() => pv.remove(), 220); if (state.view === 'feed') renderFeed(); };
+    pv.querySelector('.rf-x').onclick = fecharPainel;
+    const passos = [];
+    if (o.story) passos.push({ k: 'st', t: `${o.lista.length} ${o.lista.length === 1 ? 'story' : 'stories'} no Pulso` });
+    if (o.feed) passos.push({ k: 'fd', t: 'Post no feed' });
+    const feitos = [];
+    if (passos.length) {
+        const pintar = (agora) => { corpo.innerHTML = `<h4>Publicando sua retrospectiva</h4><p class="rf-sub">Deixe o app aberto, leva uns segundos.</p>
+            ${passos.map(ps => `<div class="rf-passo ${feitos.includes(ps.k) ? 'ok' : ps.k === agora ? 'agora' : 'dep'}"><i>${feitos.includes(ps.k) ? '✓' : ''}</i>${ps.t}</div>`).join('')}`; };
+        let falhou = false;
+        for (const ps of passos) {
+            pintar(ps.k);
+            const ok = ps.k === 'st' ? await publicarRetroStories(o.lista, o.musica, true) : await publicarRetroFeed(o.lista, o.musica, o.legenda, o.r.ano);
+            if (!ok) { falhou = true; break; }
+            feitos.push(ps.k); pintar(null);
+        }
+        if (falhou) { pv.querySelector('.rf-x').classList.remove('hidden'); corpo.insertAdjacentHTML('beforeend', '<p class="rf-erro">Não deu pra terminar. Confira sua internet e tente de novo.</p>'); return; }
+        lsSet(`pulso-retroano-postou-${state.session.user.id}-${retroAnoAtual()}`, '1');
+        if (!(state.profile && state.profile.is_admin)) { const sl = document.getElementById('retroAnoSlot'); if (sl) sl.innerHTML = ''; }
+    }
+    const txtFeito = o.story && o.feed ? 'Publicado no story e no feed do Pulso' : o.story ? 'Publicado no story do Pulso' : o.feed ? 'Publicado no feed do Pulso' : '';
+    if (!o.fora) {
+        corpo.innerHTML = `<div class="rf-fim"><span>🎉</span><h4>${txtFeito}</h4><p class="rf-sub">Seus amigos já podem ver.</p></div>`;
+        vibrar(15); setTimeout(fecharPainel, 1600); return;
+    }
+    pv.querySelector('.rf-x').classList.remove('hidden');
+    painelForaRetro(corpo, o.lista, o.r, txtFeito);
 }
 // trilha: a que a pessoa escolheu > a que ela mais usou no ano > a trilha padrão do Pulso
 const RETRO_TRILHA = { busca: 'Tudo Que Me Prometeu Israel Salazar', artista: 'salazar', ini: 0 };
@@ -3265,7 +3593,7 @@ function cardResumoRetro(r) {
         melhor_mes: r.melhor_mes, recorde: r.recorde, horario: horarioRetro(r), forca: horarioRetro(r) ? null : (r.forca ? String(r.forca.nome || '').split(' ')[0] : null), percentil: r.percentil };
 }
 function htmlResumoSlide(card) {
-    const p = state.profile || {};
+    const p = card.eu ? { id: card.eu.id, username: card.eu.username, display_name: card.eu.nome, avatar_url: card.eu.avatar } : (state.profile || {});
     return `<div class="rs g1 rs-resumo">
         <div class="rs-topo">${avatarHTML(p, 'sm')}<span>@${escapeHTML(p.username || '')}</span><small>${card.ano}</small></div>
         <div class="rs-meio">${htmlCardStory({ card })}</div>
@@ -3300,7 +3628,7 @@ async function abrirRetroAno() {
         <button type="button" class="ra-som hidden" data-ra="som" aria-label="Som"></button>
         <div class="ra-mus hidden"><span class="ra-mus-capa"></span><span class="ra-mus-tx"><b></b><small></small></span><button type="button" data-ra="trocar">Trocar</button></div>
         <div class="ra-palco"></div>
-        <button type="button" class="ra-postar" data-ra="story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Postar no story</button>`;
+        <button type="button" class="ra-postar" data-ra="story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Compartilhar</button>`;
     const palco = tela.querySelector('.ra-palco');
     const agendar = ms => { clearTimeout(tela._t); ini = Date.now(); resta = ms; if (!parado && i < total - 1) tela._t = setTimeout(() => ir(i + 1), ms); };
     const ir = n => {
@@ -6242,6 +6570,10 @@ function gridThumb(p) {
         return `<div class="grid-item${p.pinned_at ? ' fixado' : ''}" data-act="view-post" data-id="${p.id}"><img src="${p.thumb_url || p.image_url}" loading="lazy" decoding="async"></div>`;
     }
     const fix = p.pinned_at ? ' fixado' : '';
+    if (p.meta && p.meta.retro && Array.isArray(p.meta.retro.cards) && p.meta.retro.cards.length) {
+        const c0 = p.meta.retro.cards.find(c => c.tipo === 'retroslide') || p.meta.retro.cards[0];
+        return `<div class="grid-item${fix}" data-act="view-post" data-id="${p.id}"><div class="gt-retro rs-mini ${c0.tipo === 'retroslide' ? (RS_COR[c0.s] || 'g1') : 'g1'}">${c0.tipo === 'retroslide' ? htmlRetroMini(c0) : '<span class="rs-mini-r">Retrospectiva</span>'}<span class="gt-retro-ano">✨ ${escapeHTML(String(p.meta.retro.ano || ''))}</span></div></div>`;
+    }
     if (p.meta && p.meta.novidade && (p.meta.novidade.slides || []).length) {
         const s0 = p.meta.novidade.slides[0];
         const nT = p.meta.novidade.slides.length;
@@ -8188,19 +8520,22 @@ function renderPost(p) {
 
     // Com foto: legenda vai embaixo, depois das ações (igual Instagram). Sem foto: o texto é o post.
     let legendaBaixo = '';
+    const ehRetro = p.kind === 'text' && p.meta && p.meta.retro && Array.isArray(p.meta.retro.cards) && p.meta.retro.cards.length;
+    if (ehRetro) badge = `<div class="rf-tag"><i>✨</i>Retrospectiva ${escapeHTML(String(p.meta.retro.ano || ''))}</div>`;
     if (p.caption) {
         const longa = p.caption.length > 160 || (p.caption.match(/\n/g) || []).length > 2;
         const mais = longa ? '<button class="caption-mais" data-act="caption-mais">mais</button>' : '';
-        if (p.image_url) legendaBaixo = `<p class="post-caption leg-baixo${longa ? ' longa' : ''}"><b data-act="view-user" data-uid="${p.user_id}">${escapeHTML(user.username || '')}</b> ${comMencoes(escapeHTML(p.caption))}</p>${mais}`;
+        if (p.image_url || ehRetro) legendaBaixo = `<p class="post-caption leg-baixo${longa ? ' longa' : ''}"><b data-act="view-user" data-uid="${p.user_id}">${escapeHTML(user.username || '')}</b> ${comMencoes(escapeHTML(p.caption))}</p>${mais}`;
         else body += `<p class="post-caption${longa ? ' longa' : ''}">${comMencoes(escapeHTML(p.caption))}</p>${mais}`;
     }
     const fotos = (p.meta && Array.isArray(p.meta.fotos) && p.meta.fotos.length > 1) ? p.meta.fotos.slice(0, 5) : null;
-    const musPost = p.meta && p.meta.musica && p.meta.musica.id && (p.image_url || fotos) ? p.meta.musica : null;
+    const musPost = p.meta && p.meta.musica && p.meta.musica.id && (p.image_url || fotos || ehRetro) ? p.meta.musica : null;
     if (musPost) body += '<div class="post-midia-mus">';
     if (fotos) {
         body += `<div class="post-carrossel" data-n="${fotos.length}"><div class="pc-trilho">${fotos.map(u => `<img class="post-photo pc-foto" src="${escapeHTML(u)}" loading="lazy" decoding="async">`).join('')}</div>
             <span class="pc-cont">1/${fotos.length}</span><div class="pc-pontos">${fotos.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div></div>`;
     } else if (p.image_url) body += `<img class="post-photo" src="${p.image_url}"${estiloProporcao(p.meta)} loading="lazy" decoding="async">`;
+    else if (ehRetro) body += htmlRetroFeed(p.meta.retro);
     if (musPost) body += `<button type="button" class="post-som${state.feedMudo ? ' mudo' : ''}" data-act="feed-som" aria-label="Som da música"><svg class="som-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 0 1 0 6"/></svg><svg class="som-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 10l4 4M21 10l-4 4"/></svg></button></div>`;
 
     const isMine = p.user_id === state.session.user.id;
