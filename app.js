@@ -3,7 +3,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', '
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261344';
+const APP_VERSAO = '20261345';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -22648,9 +22648,10 @@ function trocarPessoaStory(dir) {
 // ---- Destaques de stories ----
 async function carregarDestaques(uid) {
     const q = () => sb.from('story_highlights').select('id, title, cover_url, created_at, story_highlight_items (id, image_url, background_color, created_at)').eq('user_id', uid);
-    let { data, error } = await q().order('ordem', { ascending: true, nullsFirst: false }).order('created_at', { ascending: true });
-    if (error) ({ data } = await q().order('created_at', { ascending: true })); // banco sem a coluna "ordem" ainda
-    return (data || []).filter(h => (h.story_highlight_items || []).length);
+    const { data } = await q().order('created_at', { ascending: true });
+    // ordem: o destaque que recebeu story por último vem primeiro, o mais parado fica no fim
+    const ultima = h => Math.max(new Date(h.created_at).getTime() || 0, ...(h.story_highlight_items || []).map(i => new Date(i.created_at).getTime() || 0));
+    return (data || []).filter(h => (h.story_highlight_items || []).length).sort((a, b) => ultima(b) - ultima(a));
 }
 // ---- Capa dos destaques: foto (com enquadramento), cor do story, ou cor + ícone ----
 const CAPA_CORES = { verde: 'linear-gradient(135deg,#10B981,#0E7490)', laranja: 'linear-gradient(135deg,#F59E0B,#EF4444)', roxo: 'linear-gradient(135deg,#8B5CF6,#EC4899)',
@@ -22755,6 +22756,7 @@ function destaquesHTML(lista, uid, { temArquivo = true } = {}) {
 }
 // segurar um destaque do seu perfil e arrastar para mudar a ordem
 function ligarReordenarDestaques() {
+    return; // a ordem agora é automática (última atualização primeiro)
     const box = document.querySelector('.view .destaques'); if (!box) return;
     let timer = null, modo = false, arr = null, ini = null;
     const itens = () => [...box.querySelectorAll('.destaque[data-id]')];
