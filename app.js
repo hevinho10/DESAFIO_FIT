@@ -1,9 +1,9 @@
 // cartões do topo do feed que dependem do momento: não entram na foto salva do feed
-const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', 'foraSlot'];
+const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', 'foraSlot', 'fimDesSlot'];
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261345';
+const APP_VERSAO = '20261346';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -3092,8 +3092,12 @@ function hydrateRetroAno() {
 }
 const fmtHoras = min => { const h = Math.floor(min / 60), m = min % 60; return h ? `${h}h${m ? String(m).padStart(2, '0') : ''}` : `${m} min`; };
 // cada slide da retrospectiva é um story de verdade: o mesmo desenho na tela e no story postado
-const RS_COR = { treinos: 'g1', modalidade: 'g2', ofensiva: 'g3', forca: 'g4', ranking: 'g5', corpo: 'g6', desafio: 'g7', x1: 'g8', foto: 'g9', ftreino: 'g10', fprato: 'g2', horario: 'g11' };
-const RS_NOME = { treinos: 'Treinos', modalidade: 'Modalidade', ofensiva: 'Ofensiva', forca: 'Força', ranking: 'Ranking', corpo: 'Água e sono', desafio: 'Desafio', x1: 'X1', foto: 'Foto', ftreino: 'Treinos', fprato: 'Pratos', horario: 'Horário' };
+const RS_COR = { treinos: 'g1', modalidade: 'g2', ofensiva: 'g3', forca: 'g4', ranking: 'g5', corpo: 'g6', desafio: 'g7', x1: 'g8', foto: 'g9', ftreino: 'g10', fprato: 'g2', horario: 'g11',
+    dcapa: 'g7', dgrupo: 'g1', dsaude: 'g6', djornada: 'g5', dpodio: 'g7', dmomento: 'g2', dresumo: 'g7' };
+const RS_NOME = { treinos: 'Treinos', modalidade: 'Modalidade', ofensiva: 'Ofensiva', forca: 'Força', ranking: 'Ranking', corpo: 'Água e sono', desafio: 'Desafio', x1: 'X1', foto: 'Foto', ftreino: 'Treinos', fprato: 'Pratos', horario: 'Horário',
+    dcapa: 'Capa', dgrupo: 'O grupo', dsaude: 'Saúde', djornada: 'Jornada', dpodio: 'Pódio', dmomento: 'Momento', dresumo: 'Resumo' };
+// slides da retrospectiva do desafio (desenhados em HTML; para fora do Pulso vira imagem pelo "print")
+const RD_SLIDES = { dcapa: 1, dgrupo: 1, dsaude: 1, djornada: 1, dpodio: 1, dmomento: 1, dresumo: 1 };
 // perfis do horário de treino (cada faixa de horas vira um "título" divertido)
 const PERFIS_HORA = [
     { de: 0, ate: 4, nome: 'Coruja', frase: 'Treinando enquanto o mundo dorme.' },
@@ -3191,8 +3195,9 @@ function htmlRetroSlide(c) {
     else if (c.s === 'ranking') meio = c.percentil >= 50
         ? `<span class="rs-rot">No ranking do ano</span><b class="rs-big rs-top">Top ${Math.max(1, 100 - c.percentil)}%</b><span class="rs-un">de quem mais treinou no Pulso</span>`
         : `<span class="rs-rot">Meu ${c.ano}</span><b class="rs-big">${c.treinos || 0}</b><span class="rs-un">treinos. Em ${Number(c.ano) + 1} tem mais 💪</span>`;
+    if (RD_SLIDES[c.s]) { const m = htmlSlideDesafio(c); if (m) meio = m; }
     const eu = c.eu || {};
-    return `<div class="rs ${RS_COR[c.s] || 'g1'}">
+    return `<div class="rs ${RS_COR[c.s] || 'g1'}${RD_SLIDES[c.s] ? ' rd' : ''}">
         <div class="rs-topo">${avatarHTML({ id: eu.id, display_name: eu.nome, avatar_url: eu.avatar }, 'sm')}<span>@${escapeHTML(eu.username || '')}</span><small>${c.ano}</small></div>
         <div class="rs-meio${c.s === 'ftreino' || c.s === 'fprato' ? ' topo' : ''}">${meio}</div>
         <div class="rs-pe"><span>Retrospectiva</span><b>Pulso<i>.</i></b></div>
@@ -3202,6 +3207,8 @@ function htmlRetroMini(c) {
     if (c.s === 'ftreino' || c.s === 'fprato') return `<span class="rs-mini-img" style="background-image:url('${escapeHTML(c.fotos[0])}')"></span><span class="rs-mini-r">${RS_NOME[c.s]}</span><span class="rs-mini-n">${c.s === 'ftreino' ? '📸' : '🍽️'}</span>`;
     if (c.s === 'horario' && Array.isArray(c.perfis) && c.perfis.length) return `<span class="rs-mini-r">${RS_NOME[c.s]}</span><span class="rs-mini-n longo">${escapeHTML(c.perfis[0].nome)}</span>`;
     if (c.s === 'horario') { const t = c.manha >= c.tarde && c.manha >= c.noite ? '☀️' : c.noite >= c.tarde ? '🌙' : '🌤️'; return `<span class="rs-mini-r">${RS_NOME[c.s]}</span><span class="rs-mini-n">${t}</span>`; }
+    if (RD_SLIDES[c.s]) { const v = c.s === 'dcapa' ? '✨' : c.s === 'dgrupo' ? c.treinos : c.s === 'dsaude' ? '💚' : c.s === 'djornada' || c.s === 'dresumo' ? `${c.pos}º` : c.s === 'dpodio' ? '🏆' : '📸';
+        return `<span class="rs-mini-r">${RD_NOMES_MINI[c.s]}</span><span class="rs-mini-n">${escapeHTML(String(v ?? ''))}</span>`; }
     if (c.s === 'foto') return `<span class="rs-mini-img" style="background-image:url('${escapeHTML(c.foto.url)}')"></span><span class="rs-mini-r">${RS_NOME[c.s]}</span><span class="rs-mini-n longo">${c.foto.n} ❤️</span>`;
     const v = c.s === 'treinos' ? c.treinos : c.s === 'modalidade' ? c.modalidade : c.s === 'ofensiva' ? c.ofensiva : c.s === 'forca' ? (c.forca && c.forca.nome)
         : c.s === 'corpo' ? (c.agua_l >= 1 ? `${c.agua_l} L` : `${c.sono_media}h`) : c.s === 'desafio' ? tituloDesafioRetro(c.desafios[0], c.fem).curto
@@ -3209,6 +3216,418 @@ function htmlRetroMini(c) {
     const longo = String(v).length > 5;
     return `<span class="rs-mini-r">${RS_NOME[c.s]}</span><span class="rs-mini-n${longo ? ' longo' : ''}">${escapeHTML(String(v ?? ''))}</span>`;
 }
+// ===== Retrospectiva do desafio: cada participante tem a sua (o grupo, a saúde do grupo, a jornada e o melhor momento) =====
+const RD_NOMES_MINI = { dcapa: 'Capa', dgrupo: 'Grupo', dsaude: 'Saúde', djornada: 'Jornada', dpodio: 'Pódio', dmomento: 'Momento', dresumo: 'Resumo' };
+const DIA_FORTE_NOME = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const numBRk = n => Number(n || 0).toLocaleString('pt-BR');
+function htmlSlideDesafio(c) {
+    const av = (p, cls = '') => avatarHTML({ id: p.id, display_name: p.nome, avatar_url: p.avatar }, cls || 'md');
+    const nome1 = n => escapeHTML(String(n || '').split(' ')[0]);
+    if (c.s === 'dcapa') return `<span class="rd-emo">${escapeHTML(c.emo || '🏆')}</span><span class="rs-rot">Retrospectiva</span><b class="rs-mid rd-nome">${escapeHTML(c.dnome || '')}</b>
+        <p class="rs-p">${plural(c.dias || 0, 'dia', 'dias')} · ${plural(c.total || 0, 'pessoa', 'pessoas')}</p><p class="rs-p rd-bora">Bora relembrar? 👉</p>`;
+    if (c.s === 'dgrupo') {
+        const it = [[numBRk(c.treinos), c.treinos === 1 ? 'treino' : 'treinos'], c.minutos >= 60 ? [fmtHoras(c.minutos), 'treinando'] : null,
+            Number(c.km) >= 1 ? [`${numBRk(Math.round(c.km))} km`, 'de corrida e bike'] : null, Number(c.agua_l) >= 1 ? [`${numBRk(c.agua_l)} L`, 'de água'] : null,
+            c.pratos > 0 ? [numBRk(c.pratos), c.pratos === 1 ? 'prato' : 'pratos'] : null, c.dia_forte != null ? [DIA_FORTE_NOME[c.dia_forte], 'dia mais forte'] : null].filter(Boolean).slice(0, 6);
+        return `<span class="rs-rot">O grupo</span><b class="rs-mid rd-tit">Juntos, a gente fez</b><div class="rd-grade">${it.map(([v, l]) => `<div><b>${escapeHTML(v)}</b><span>${l}</span></div>`).join('')}</div>`;
+    }
+    if (c.s === 'dsaude') {
+        const sa = c.saude || {}, it = [];
+        if (sa.kg_perdidos) it.push([`−${br(sa.kg_perdidos, Number.isInteger(Number(sa.kg_perdidos)) ? 0 : 1)} kg`, `perdidos juntos${sa.com_peso ? ` · ${sa.com_peso} pessoas` : ''}`]);
+        if (sa.imc_delta) it.push([br(sa.imc_delta, 1).replace('-', '−'), 'no IMC médio']);
+        if (sa.agua_pct) it.push([`+${sa.agua_pct}%`, 'de água · 1ª vs última semana']);
+        if (sa.treinos_pct) it.push([`+${sa.treinos_pct}%`, 'de treinos · 1ª vs última semana']);
+        if (sa.oms) it.push([`${sa.oms} de ${c.total}`, 'bateram 150 min por semana']);
+        if (sa.sono_min) it.push([`+${sa.sono_min} min`, 'de sono por noite']);
+        return `<span class="rs-rot">A saúde do grupo</span><b class="rs-mid rd-tit">Juntos, a gente mudou</b><div class="rd-grade">${it.slice(0, 6).map(([v, l]) => `<div><b>${escapeHTML(v)}</b><span>${l}</span></div>`).join('')}</div>
+            ${c.ia ? `<p class="rd-ia"><i>✦ Pulso IA</i>${escapeHTML(c.ia)}</p>` : ''}${sa.oms ? '<small class="rd-nota">150 min por semana é a recomendação da OMS.</small>' : ''}`;
+    }
+    if (c.s === 'djornada') {
+        const tr = (c.trajetoria || []).filter(x => x != null).map(Number), n = tr.length;
+        let svg = '';
+        if (n >= 2) {
+            const lo = Math.max(1, Math.min(...tr) - 1), hi = Math.max(...tr) + 1, W = 240, H = 92, px = i => 12 + (W - 24) * i / (n - 1), py = v => 14 + (H - 24) * (v - lo) / Math.max(1, hi - lo);
+            svg = `<svg class="rd-curva" viewBox="0 0 ${W} ${H + 18}"><polyline points="${tr.map((v, i) => `${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--rs-c)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="${px(n - 1)}" cy="${py(tr[n - 1])}" r="6.5" fill="var(--rs-c)"/><text x="${px(0)}" y="${py(tr[0]) - 9}" fill="rgba(255,255,255,.6)" font-size="11" text-anchor="start">${tr[0]}º</text>
+                <text x="${px(n - 1)}" y="${py(tr[n - 1]) - 11}" fill="#fff" font-size="13" font-weight="800" text-anchor="end">${tr[n - 1]}º</text>
+                <text x="${px(0)}" y="${H + 16}" fill="rgba(255,255,255,.45)" font-size="10" text-anchor="start">começo</text><text x="${px(n - 1)}" y="${H + 16}" fill="rgba(255,255,255,.45)" font-size="10" text-anchor="end">final</text></svg>`;
+        }
+        const tit = n >= 2 && tr[0] - tr[n - 1] >= 2 ? `Do ${tr[0]}º ao ${c.pos}º lugar` : c.pos <= 3 ? `${c.pos}º lugar 🏅` : `Terminei em ${c.pos}º`;
+        const it = [[String(c.treinos || 0), c.treinos === 1 ? 'treino' : 'treinos'], [numBRk(c.pts), 'pontos'],
+            c.melhor_seq >= 2 ? [`${c.melhor_seq} dias`, 'melhor sequência'] : [String(c.dias_ativos || 0), 'dias ativos'], c.horario ? [c.horario, 'meu horário'] : null].filter(Boolean);
+        return `<span class="rs-rot">Minha jornada</span><b class="rs-mid rd-tit">${escapeHTML(tit)}</b>${svg}<div class="rd-grade">${it.map(([v, l]) => `<div><b class="${String(v).length > 8 ? 'rd-longo' : ''}">${escapeHTML(v)}</b><span>${l}</span></div>`).join('')}</div>`;
+    }
+    if (c.s === 'dpodio') {
+        const pod = c.podio || [], camp = pod[0];
+        if (!camp) return '';
+        const o = pod.length >= 2 ? [pod[1], pod[0], pod[2]].filter(Boolean) : pod;
+        const dest = (c.dest || []).slice(0, 3);
+        return `<span class="rs-rot">Pódio</span><b class="rs-mid rd-tit">${camp.eu ? (c.fem ? 'Fui a campeã!' : 'Fui o campeão!') : 'Temos ' + (camp.fem ? 'uma campeã!' : 'um campeão!')}</b>
+            <div class="rd-pod">${o.map(p => `<div class="p${p.pos}"><span class="rd-pav">${p.pos === 1 ? '<i>👑</i>' : ''}${av(p)}</span><small>${p.eu ? 'Eu' : nome1(p.nome)}</small><b>${p.pos}</b></div>`).join('')}</div>
+            ${dest.map(d => `<div class="rd-aw"><span>${d[0]}</span><div><b>${escapeHTML(d[1])}</b><small>${escapeHTML(d[2])}</small></div></div>`).join('')}`;
+    }
+    if (c.s === 'dmomento' && c.momento) {
+        const m = c.momento, MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'], dt = new Date(m.em);
+        const linha = [m.atividade || 'Treino', Number(m.km) > 0 ? `${br(m.km, Number.isInteger(Number(m.km)) ? 0 : 1)} km` : m.min ? `${m.min} min` : ''].filter(Boolean).join(' · ');
+        return `<span class="rs-rot">Meu melhor momento</span><b class="rs-mid rd-tit">O dia em que eu voei</b>
+            <div class="rd-mom"${m.foto ? ` style="background-image:url('${escapeHTML(m.foto)}')"` : ''}><div><small>${dt.getDate()} ${MES[dt.getMonth()]} · treino</small><b>${escapeHTML(linha)}</b><span>${plural(m.reacoes || 0, 'reação', 'reações')} 💚</span></div></div>
+            <p class="rs-p">Meu post do desafio que mais bombou</p>`;
+    }
+    if (c.s === 'dresumo') {
+        const it = [[String(c.treinos || 0), c.treinos === 1 ? 'treino' : 'treinos'], [numBRk(c.pts), 'pontos'], [c.melhor_seq >= 2 ? `${c.melhor_seq}` : String(c.dias_ativos || 0), c.melhor_seq >= 2 ? 'dias seguidos' : 'dias ativos'],
+            c.campeao ? [c.campeao, c.campeao_fem ? 'campeã' : 'campeão'] : null].filter(Boolean);
+        return `<span class="rs-rot">Meu ${escapeHTML(c.dnome || 'desafio')}</span><b class="rs-big rd-pos">${c.pos}º</b><span class="rs-un">de ${plural(c.total || 0, 'pessoa', 'pessoas')}</span>
+            <div class="rd-grade">${it.map(([v, l]) => `<div><b class="${String(v).length > 7 ? 'rd-longo' : ''}">${escapeHTML(v)}</b><span>${l}</span></div>`).join('')}</div>
+            ${c.frase ? `<p class="rd-frase">“${escapeHTML(c.frase)}”</p>` : ''}`;
+    }
+    return '';
+}
+// slide do desafio fora do Pulso: o próprio slide, "fotografado" em 1080 × 1920
+async function fotografarSlideRetro(c) {
+    const W = 1080, H = 1920, w = 405, h = 720;
+    try {
+        await carregarH2C();
+        const caixa = document.createElement('div');
+        caixa.className = 'rd-print';
+        caixa.style.cssText = `position:fixed;left:-20000px;top:0;width:${w}px;height:${h}px;overflow:hidden;background:#07090A;`;
+        caixa.innerHTML = `<div class="card-story rs-cs">${htmlRetroSlide(c)}</div>`;
+        document.body.appendChild(caixa);
+        caixa.querySelectorAll('img').forEach(im => { im.crossOrigin = 'anonymous'; const u = im.src; im.src = ''; im.src = u; });
+        await Promise.all([...caixa.querySelectorAll('img')].map(im => im.complete && im.naturalWidth ? null : new Promise(ok => { im.onload = im.onerror = ok; setTimeout(ok, 6000); })));
+        await new Promise(r => setTimeout(r, 40));
+        const cv = await window.html2canvas(caixa, { scale: W / w, useCORS: true, backgroundColor: '#07090A', width: w, height: h, logging: false });
+        caixa.remove();
+        if (cv && cv.width) return cv;
+    } catch (err) { console.error(err); document.querySelectorAll('.rd-print').forEach(x => x.remove()); }
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'); g.fillStyle = '#07090A'; g.fillRect(0, 0, W, H);
+    return cv;
+}
+// frase da saúde sem IA (se a IA não responder): só com os números medidos
+function fraseSaudeDesafio(sa, dias) {
+    const p = [];
+    if (sa.kg_perdidos) p.push(`${br(sa.kg_perdidos, Number.isInteger(Number(sa.kg_perdidos)) ? 0 : 1)} kg a menos na balança`);
+    if (sa.agua_pct) p.push('mais água');
+    if (sa.treinos_pct || sa.oms) p.push('mais movimento');
+    if (sa.sono_min) p.push('mais sono');
+    if (!p.length) return '';
+    const lista = p.length > 1 ? p.slice(0, -1).join(', ') + ' e ' + p[p.length - 1] : p[0];
+    return `Em ${dias} dias o grupo trocou o sofá pelo treino: ${lista}. É esse tipo de hábito que faz bem para o coração.`;
+}
+async function iaSaudeDesafio(d) {
+    const k = `pulso-rd-ia-${d.id}`, guardada = lsGet(k);
+    if (guardada) return guardada;
+    const sa = d.saude || {}, base = fraseSaudeDesafio(sa, d.dias);
+    if (!base) return '';
+    const fatos = [sa.kg_perdidos ? `perderam ${sa.kg_perdidos} kg somados (${sa.com_peso || 'várias'} pessoas com peso registrado)` : '', sa.imc_delta ? `IMC médio caiu ${Math.abs(sa.imc_delta)} ponto` : '',
+        sa.agua_pct ? `água por dia subiu ${sa.agua_pct}% da primeira para a última semana` : '', sa.treinos_pct ? `treinos por semana subiram ${sa.treinos_pct}%` : '',
+        sa.oms ? `${sa.oms} de ${d.total} pessoas fizeram 150 minutos de atividade por semana` : '', sa.sono_min ? `sono médio subiu ${sa.sono_min} minutos por noite` : ''].filter(Boolean).join('; ');
+    const prompt = `Escreva UMA frase curta (no máximo 200 caracteres), em português do Brasil, animada e calorosa, celebrando o que um grupo conquistou junto em um desafio de saúde de ${d.dias} dias.
+Use somente estes fatos medidos: ${fatos}.
+Regras: não invente números nem porcentagens; não fale de risco de doença, infarto, diabetes ou qualquer diagnóstico; no máximo diga que esses hábitos fazem bem para o coração; escreva "para" (nunca "pra"); não use travessão; sem hashtags; responda só com a frase.`;
+    try {
+        const r = await Promise.race([callAI(prompt), new Promise((_, er) => setTimeout(() => er(new Error('tempo')), 9000))]);
+        let t = String(r || '').replace(/[—–]/g, ',').replace(/\bpra\b/gi, 'para').replace(/^["“\s]+|["”\s]+$/g, '').trim();
+        if (t.length < 20 || /infart|diabet|press[aã]o|colesterol|risco|%.*risco/i.test(t)) t = base;
+        if (t.length > 230) t = t.slice(0, 227).replace(/\s+\S*$/, '') + '...';
+        lsSet(k, t); return t;
+    } catch (_) { return base; }
+}
+function retroCardsDesafio(d, e, ia) {
+    const p = state.profile || {}, euId = state.session.user.id;
+    const eu = { id: p.id, username: p.username || '', nome: p.display_name || p.username || '', avatar: p.avatar_url || null };
+    const base = { tipo: 'retroslide', ano: d.nome, dnome: d.nome, des: d.id, eu };
+    const me = d.eu || {}, g = d.grupo || {}, sa = d.saude || {};
+    const fem = p.sexo === 'F';
+    const emo = /natal/i.test(d.nome || '') ? '🎄' : /ver[aã]o/i.test(d.nome || '') ? '☀️' : /carnaval/i.test(d.nome || '') ? '🎉' : /p[aá]scoa/i.test(d.nome || '') ? '🐣' : '🏆';
+    const cs = [{ ...base, s: 'dcapa', dias: d.dias, total: d.total, emo }];
+    if (Number(g.treinos) > 0) cs.push({ ...base, s: 'dgrupo', treinos: g.treinos, minutos: g.minutos, km: g.km, agua_l: g.agua_l, pratos: g.pratos, dia_forte: g.dia_forte });
+    const saudeItens = ['kg_perdidos', 'imc_delta', 'agua_pct', 'treinos_pct', 'oms', 'sono_min'].filter(k => sa[k]);
+    if (saudeItens.length >= 2) cs.push({ ...base, s: 'dsaude', saude: sa, total: d.total, ia: ia || '' });
+    const pfs = perfisDoHorario(me.horas);
+    const pos = Number(me.pos) || (e && e.minha_pos) || 0;
+    if (pos) cs.push({ ...base, s: 'djornada', pos, total: d.total, trajetoria: me.trajetoria || [], treinos: me.treinos || 0, pts: me.pts || 0, melhor_seq: me.melhor_seq || 0, dias_ativos: me.dias || 0, horario: pfs && pfs.length ? pfs[0].nome : null });
+    const pod = ((e && e.podio) || []).slice(0, 3).map(x => ({ id: x.id, nome: x.nome, avatar: x.avatar || null, pos: x.pos, eu: x.id === euId, fem: x.id === euId ? fem : undefined }));
+    if (pod.length) {
+        const dest = [
+            e.madrugador && e.madrugador.n ? ['🌅', 'Mais madrugador', `${e.madrugador.id === euId ? 'Eu' : e.madrugador.nome} · ${e.madrugador.n} ${e.madrugador.n === 1 ? 'treino' : 'treinos'} antes das 7h`] : null,
+            e.constancia && e.constancia.n ? ['📅', 'Rei da constância', `${e.constancia.id === euId ? 'Eu' : e.constancia.nome} · treinou ${e.constancia.n} de ${e.constancia.de} dias`] : null,
+            e.arrancada && e.arrancada.pts ? ['🚀', 'Arrancada final', `${e.arrancada.id === euId ? 'Eu' : e.arrancada.nome} · ${e.arrancada.pts} pts nos últimos 3 dias`] : null].filter(Boolean);
+        cs.push({ ...base, s: 'dpodio', podio: pod, dest, fem });
+    }
+    if (d.momento && d.momento.id) cs.push({ ...base, s: 'dmomento', momento: d.momento });
+    if (pos) {
+        const tr = (me.trajetoria || []).filter(x => x != null).map(Number);
+        const subiu = tr.length >= 2 ? tr[0] - pos : 0;
+        const frase = pos === 1 ? `${fem ? 'Campeã' : 'Campeão'} do ${d.nome} 👑` : pos <= 3 ? `Pódio no ${d.nome} 🏅`
+            : subiu >= 2 ? `Do ${tr[0]}º ao ${pos}º. No próximo, é pódio 💪` : `Encarei os ${d.dias} dias 💪`;
+        const camp = pod[0];
+        cs.push({ ...base, s: 'dresumo', pos, total: d.total, treinos: me.treinos || 0, pts: me.pts || 0, melhor_seq: me.melhor_seq || 0, dias_ativos: me.dias || 0,
+            campeao: camp && !camp.eu ? String(camp.nome || '').split(' ')[0] : null, campeao_fem: false, frase });
+    }
+    return cs;
+}
+// abre a retrospectiva do desafio (stories em tela cheia, sem música; a música é escolhida na hora de postar)
+const chaveRdVezes = cid => `pulso-rd-vezes-${state.session.user.id}-${cid}`;
+const chaveRdPostou = cid => `pulso-rd-postou-${state.session.user.id}-${cid}`;
+async function abrirRetroDesafio(cid, o = {}) {
+    const old = document.getElementById('rdTela'); if (old) old.remove();
+    const tela = document.createElement('div');
+    tela.id = 'rdTela'; tela.className = 'ra-tela rd-tela';
+    tela.innerHTML = '<div class="spinner"></div>';
+    document.body.appendChild(tela);
+    document.body.style.overflow = 'hidden';
+    const fecharTela = () => { clearTimeout(tela._t); tela.remove(); if (!document.querySelector('.fd-tela, .ra-tela')) document.body.style.overflow = ''; if (o.aoFechar) o.aoFechar(); };
+    let d = null, e = null;
+    try {
+        const [r1, r2] = await Promise.all([sb.rpc('challenge_retro', { cid }), sb.rpc('challenge_encerramento', { cid })]);
+        d = r1 && r1.data; e = r2 && r2.data;
+    } catch (_) {}
+    if (!document.body.contains(tela)) return;
+    if (!d || !d.eu) {
+        tela.innerHTML = `<button class="rt-fechar" aria-label="Fechar">×</button><div class="ra-vazio"><b>A retrospectiva ainda não está pronta</b><small>Ela aparece quando o desafio acaba.</small></div>`;
+        tela.querySelector('.rt-fechar').onclick = fecharTela; return;
+    }
+    if (o.auto) lsSet(chaveRdVezes(cid), String(Number(lsGet(chaveRdVezes(cid)) || 0) + 1));
+    evento('retro_desafio_abriu', { auto: !!o.auto });
+    const cards = retroCardsDesafio(d, e, lsGet(`pulso-rd-ia-${d.id}`) || '');
+    const kSaude = cards.findIndex(c => c.s === 'dsaude');
+    if (kSaude >= 0 && !cards[kSaude].ia) iaSaudeDesafio(d).then(t => { if (!t) return; cards[kSaude].ia = t; if (i === kSaude && document.body.contains(tela)) ir(i, true); });
+    const total = cards.length, DUR = 5600;
+    let i = 0, parado = false, ini = 0, resta = DUR, segurando = false;
+    tela.innerHTML = `<div class="ra-barras">${cards.map(() => '<i><b></b></i>').join('')}</div>
+        <button class="rt-fechar" aria-label="Fechar">×</button>
+        <div class="ra-palco"></div>
+        <button type="button" class="ra-postar" data-rd="postar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Compartilhar</button>`;
+    const palco = tela.querySelector('.ra-palco');
+    const agendar = ms => { clearTimeout(tela._t); ini = Date.now(); resta = ms; if (!parado && i < total - 1) tela._t = setTimeout(() => ir(i + 1), ms); };
+    const ir = (n, manter) => {
+        i = Math.max(0, Math.min(total - 1, n));
+        palco.innerHTML = `<div class="ra-slide">${htmlRetroSlide(cards[i])}</div>`;
+        tela.querySelectorAll('.ra-barras i').forEach((b, k) => { b.className = k < i ? 'ok' : k === i ? (parado ? 'on parado' : 'on') : ''; });
+        if (!manter) agendar(DUR);
+    };
+    tela.querySelector('.rt-fechar').onclick = fecharTela;
+    let toque = null, ignorarClique = false;
+    palco.addEventListener('pointerdown', ev => {
+        if (ev.button > 0) return;
+        toque = { x: ev.clientX, y: ev.clientY, t: Date.now(), dy: 0, arrastando: false };
+        toque.h = setTimeout(() => { if (!toque || toque.arrastando) return; segurando = true; tela.classList.add('segurando'); clearTimeout(tela._t); resta = Math.max(300, resta - (Date.now() - ini)); }, 200);
+    });
+    palco.addEventListener('pointermove', ev => {
+        if (!toque) return;
+        const dx = ev.clientX - toque.x, dy = ev.clientY - toque.y;
+        if (!toque.arrastando && dy > 12 && Math.abs(dy) > Math.abs(dx) * 1.3) {
+            toque.arrastando = true; clearTimeout(toque.h);
+            if (!segurando) { clearTimeout(tela._t); resta = Math.max(300, resta - (Date.now() - ini)); }
+            segurando = true; tela.classList.add('segurando', 'puxando');
+        }
+        if (toque.arrastando) { toque.dy = Math.max(0, dy); tela.style.transform = `translateY(${toque.dy}px) scale(${1 - Math.min(0.08, toque.dy / 3000)})`; tela.style.opacity = String(1 - Math.min(0.5, toque.dy / 900)); }
+    });
+    const soltar = () => {
+        if (!toque) return;
+        clearTimeout(toque.h);
+        const t = toque; toque = null;
+        if (t.arrastando) {
+            ignorarClique = true; setTimeout(() => { ignorarClique = false; }, 450);
+            const rapido = t.dy / Math.max(1, Date.now() - t.t) > 0.6;
+            if (t.dy > window.innerHeight * 0.22 || (rapido && t.dy > 60)) {
+                tela.style.transition = 'transform .22s ease-in, opacity .22s ease-in';
+                tela.style.transform = `translateY(${window.innerHeight}px)`; tela.style.opacity = '0';
+                setTimeout(fecharTela, 220); return;
+            }
+            tela.style.transition = 'transform .25s cubic-bezier(.2,.9,.3,1.1), opacity .25s';
+            tela.style.transform = ''; tela.style.opacity = '';
+            setTimeout(() => { tela.style.transition = ''; }, 260);
+        }
+        if (segurando) {
+            if (!t.arrastando) { ignorarClique = true; setTimeout(() => { ignorarClique = false; }, 450); }
+            segurando = false; tela.classList.remove('segurando', 'puxando');
+            agendar(resta);
+        }
+    };
+    palco.addEventListener('pointerup', soltar);
+    palco.addEventListener('pointercancel', soltar);
+    palco.addEventListener('contextmenu', ev => ev.preventDefault());
+    tela.addEventListener('click', ev => {
+        if (ev.target.closest('.rt-fechar')) return;
+        if (ev.target.closest('[data-rd="postar"]')) {
+            parado = true; ir(i, true); clearTimeout(tela._t);
+            escolherRetroDesafio(d, cards, postou => { if (postou) fecharTela(); else { parado = false; ir(i); } });
+            return;
+        }
+        if (!ev.target.closest('.ra-palco')) return;
+        if (ignorarClique) { ignorarClique = false; return; }
+        ir(ev.clientX < window.innerWidth / 3 ? i - 1 : i + 1);
+    });
+    ir(0);
+}
+// onde postar: vão todas as telas; música só se a pessoa escolher
+function escolherRetroDesafio(d, cards, aoFechar) {
+    const onde = { story: true, feed: false, fora: false };
+    let musica = null;
+    const { f, fechar } = x1Folha(`<div class="rs-esc">
+        <b class="rs-esc-t">Compartilhar retrospectiva</b>
+        <p class="rs-esc-s">Vão as ${cards.length} telas da sua retrospectiva do ${escapeHTML(d.nome || 'desafio')}.</p>
+        <div class="rs-sec">Música</div>
+        <button type="button" class="rs-mus rd-mus" data-rd="mus"><span class="rs-mus-capa">🎵</span><span class="rs-mus-tx"><b>Adicionar música</b><small>Opcional · toca nos stories e no post</small></span><span class="rd-mus-x">+</span></button>
+        <div class="rs-sec">Onde publicar</div>
+        <div class="rs-ondes">
+            <button type="button" class="on" data-onde="story">📱 Story<small>no Pulso</small></button>
+            <button type="button" data-onde="feed">🖼️ Feed<small>no Pulso</small></button>
+            <button type="button" data-onde="fora">📤 Instagram<small>e WhatsApp</small></button>
+        </div>
+        <input class="rs-leg hidden" id="rdLegenda" maxlength="300" value="Minha retrospectiva do ${escapeHTML(d.nome || 'desafio')} no Pulso 💚" placeholder="Legenda do post (opcional)">
+        <button type="button" class="rs-esc-ok" data-rd="ok"></button>
+        <p class="rs-esc-dica"></p>
+    </div>`, 'rdEscolha');
+    f.style.zIndex = '1300';
+    const pintarMus = () => {
+        const b = f.querySelector('[data-rd="mus"]');
+        b.classList.toggle('on', !!musica);
+        b.querySelector('.rs-mus-capa').innerHTML = musica && musica.capa ? `<img src="${escapeHTML(musica.capa)}" alt="">` : '🎵';
+        b.querySelector('b').textContent = musica ? (musica.titulo || 'Música') : 'Adicionar música';
+        b.querySelector('small').textContent = musica ? `${musica.artista || ''} · toque para tirar` : 'Opcional · toca nos stories e no post';
+        b.querySelector('.rd-mus-x').textContent = musica ? '×' : '+';
+    };
+    const pintar = () => {
+        const algum = onde.story || onde.feed || onde.fora, b = f.querySelector('[data-rd="ok"]');
+        b.disabled = !algum;
+        b.textContent = !algum ? 'Escolha onde publicar' : onde.story && onde.feed && onde.fora ? 'Publicar e compartilhar' : onde.story && onde.feed ? 'Publicar no story e no feed'
+            : onde.story && onde.fora ? 'Publicar no story e compartilhar' : onde.feed && onde.fora ? 'Publicar no feed e compartilhar'
+            : onde.story ? `Postar ${cards.length} stories` : onde.feed ? 'Publicar no feed' : 'Compartilhar fora do Pulso';
+        f.querySelectorAll('[data-onde]').forEach(x => x.classList.toggle('on', !!onde[x.dataset.onde]));
+        f.querySelector('#rdLegenda').classList.toggle('hidden', !onde.feed);
+        f.querySelector('.rs-esc-dica').textContent = onde.fora ? 'Instagram vai em vídeo; WhatsApp, em imagens. A música fica só no Pulso.'
+            : onde.feed ? 'No feed vira um post só, em carrossel. Se postar de novo, troca o anterior.' : 'Cada tela vira um story, na ordem.';
+    };
+    pintar();
+    let postou = false;
+    new MutationObserver((_, ob) => { if (!document.body.contains(f)) { ob.disconnect(); if (!postou && aoFechar) aoFechar(false); } }).observe(document.body, { childList: true });
+    f.addEventListener('click', ev => {
+        const od = ev.target.closest('[data-onde]');
+        if (od) { onde[od.dataset.onde] = !onde[od.dataset.onde]; pintar(); vibrar(5); return; }
+        const b = ev.target.closest('[data-rd]'); if (!b) return;
+        if (b.dataset.rd === 'mus') {
+            if (musica) { musica = null; pintarMus(); vibrar(5); return; }
+            abrirMusicaStory('retro', { alvo: {}, aoConcluir: m => { musica = { id: m.id, titulo: m.titulo, artista: m.artista, capa: m.capa || '', ini: Number(m.ini) || 0, dur: Number(m.dur) || MUSICA_TRECHO }; pintarMus(); tocadorMusica.parar(); }, aoCancelar: () => tocadorMusica.parar() });
+            return;
+        }
+        if (b.dataset.rd !== 'ok' || !(onde.story || onde.feed || onde.fora)) return;
+        postou = true; fechar(); if (aoFechar) aoFechar(true);
+        executarRetroDesafio({ d, lista: cards, story: onde.story, feed: onde.feed, fora: onde.fora, musica, legenda: (f.querySelector('#rdLegenda').value || '').trim() });
+    });
+}
+async function publicarRetroDesafioStories(cards, musica) {
+    const mus = musica && musica.id ? { id: musica.id, titulo: musica.titulo, artista: musica.artista, capa: musica.capa || '', ini: Math.round((Number(musica.ini) || 0) * 2) / 2, dur: 30, estilo: 'mini', x: 50, y: 84, s: 1, r: 0, oculto: 1, continua: 1 } : null;
+    let ok = 0;
+    for (const c of cards) {
+        const style = { card: c }; if (mus) style.musica = mus;
+        const { error } = await sb.from('stories').insert({ user_id: state.session.user.id, caption: null, image_url: null, background_color: '#07090A', style });
+        if (error) { toast(msgErro(error), 'err'); break; }
+        ok++;
+    }
+    if (ok) { updateStreak(hojeISO()).catch(() => {}); loadScore(); }
+    return ok;
+}
+async function publicarRetroDesafioFeed(d, cards, musica, legenda) {
+    const uid = state.session.user.id;
+    try { await sb.from('posts').delete().eq('user_id', uid).eq('kind', 'text').eq('meta->retro->>desafio', String(d.id)); } catch (_) {}
+    const vis = ['public', 'followers', 'private'].includes(state.composerPrivacy) ? state.composerPrivacy : 'followers';
+    const meta = { retro: { desafio: d.id, nome: d.nome, cards } };
+    if (musica && musica.id) meta.musica = { id: musica.id, titulo: musica.titulo, artista: musica.artista, capa: musica.capa || '', ini: Math.round((Number(musica.ini) || 0) * 2) / 2, dur: 30 };
+    const { error } = await sb.from('posts').insert({ user_id: uid, kind: 'text', caption: legenda || null, visibility: vis, is_public: vis === 'public', in_feed: true, meta });
+    if (error) { toast(msgErro(error), 'err'); return false; }
+    return true;
+}
+async function executarRetroDesafio(o) {
+    const pv = document.createElement('div');
+    pv.className = 'rf-painel-fundo'; pv.id = 'rfPainel';
+    pv.innerHTML = `<div class="rf-painel"><button type="button" class="rf-x hidden" aria-label="Fechar">×</button><div class="rf-corpo"></div></div>`;
+    document.body.appendChild(pv);
+    requestAnimationFrame(() => pv.classList.add('on'));
+    const corpo = pv.querySelector('.rf-corpo');
+    const fecharPainel = () => { pv.classList.remove('on'); setTimeout(() => pv.remove(), 220); if (state.view === 'feed') renderFeed(); };
+    pv.querySelector('.rf-x').onclick = fecharPainel;
+    const passos = [];
+    if (o.story) passos.push({ k: 'st', t: `${o.lista.length} stories no Pulso` });
+    if (o.feed) passos.push({ k: 'fd', t: 'Post no feed' });
+    const feitos = [];
+    if (passos.length) {
+        const pintar = agora => { corpo.innerHTML = `<h4>Publicando sua retrospectiva</h4><p class="rf-sub">Deixe o app aberto, leva uns segundos.</p>
+            ${passos.map(ps => `<div class="rf-passo ${feitos.includes(ps.k) ? 'ok' : ps.k === agora ? 'agora' : 'dep'}"><i>${feitos.includes(ps.k) ? '✓' : ''}</i>${ps.t}</div>`).join('')}`; };
+        for (const ps of passos) {
+            pintar(ps.k);
+            const ok = ps.k === 'st' ? await publicarRetroDesafioStories(o.lista, o.musica) : await publicarRetroDesafioFeed(o.d, o.lista, o.musica, o.legenda);
+            if (!ok) { pv.querySelector('.rf-x').classList.remove('hidden'); corpo.insertAdjacentHTML('beforeend', '<p class="rf-erro">Não deu para terminar. Confira sua internet e tente de novo.</p>'); return; }
+            feitos.push(ps.k); pintar(null);
+        }
+    }
+    lsSet(chaveRdPostou(o.d.id), '1');
+    evento('retro_desafio_postou', { story: !!o.story, feed: !!o.feed, fora: !!o.fora, musica: !!o.musica });
+    const txtFeito = o.story && o.feed ? 'Publicado no story e no feed do Pulso' : o.story ? 'Publicado no story do Pulso' : o.feed ? 'Publicado no feed do Pulso' : '';
+    if (!o.fora) { corpo.innerHTML = `<div class="rf-fim"><span>🎉</span><h4>${txtFeito}</h4><p class="rf-sub">Seus amigos já podem ver.</p></div>`; vibrar(15); setTimeout(fecharPainel, 1600); return; }
+    pv.querySelector('.rf-x').classList.remove('hidden');
+    painelForaRetro(corpo, o.lista, { ano: o.d.nome }, txtFeito);
+}
+// depois do encerramento: a retrospectiva abre sozinha (no máximo 2 vezes, e para de abrir depois de postar)
+function proximaRetroDesafio(cid, demora = 500) {
+    if (!cid || lsGet(chaveRdPostou(cid)) === '1' || Number(lsGet(chaveRdVezes(cid)) || 0) >= 2) return false;
+    setTimeout(() => { if (!document.querySelector('.fd-tela, .ra-tela, #rfPainel')) abrirRetroDesafio(cid, { auto: true }); }, demora);
+    return true;
+}
+// ao abrir o app: o desafio acabou (até 10 dias atrás) e a pessoa participou → encerramento e depois a retrospectiva
+async function checarFimDesafiosAuto(tentativa = 0) {
+    if (!state.session || contaOficial() || state.fimAutoFeito) return;
+    if (document.querySelector('.sheet.on, .fd-tela, .ra-tela, .rec-fundo, #rfPainel, .x1-veu.on, #onbTela, #conqSheet')) {
+        if (tentativa < 4) setTimeout(() => checarFimDesafiosAuto(tentativa + 1), 6000);
+        return;
+    }
+    let lista = [];
+    try { const { data } = await sb.rpc('list_challenges'); lista = data || []; } catch (_) { return; }
+    const agora = Date.now();
+    const meus = lista.filter(ch => ch.im_member && new Date(ch.ends_at).getTime() <= agora && agora - new Date(ch.ends_at).getTime() < 10 * 86400000)
+        .sort((a, b) => new Date(b.ends_at) - new Date(a.ends_at));
+    state.fimAutoFeito = true;
+    for (const ch of meus) {
+        if (!lsGet('pulso-fim-desafio-' + ch.id)) { abrirEncerramentoDesafio(ch.id, () => proximaRetroDesafio(ch.id, 600)); return; }
+        if (proximaRetroDesafio(ch.id, 0)) return;
+    }
+}
+// cartão no feed por 2 dias para quem participou
+async function hydrateFimDesafioFeed() {
+    const slot = document.getElementById('fimDesSlot');
+    if (!slot || !state.session || contaOficial()) return;
+    let lista = [];
+    try { const { data } = await sb.rpc('list_challenges'); lista = data || []; } catch (_) { return; }
+    const agora = Date.now(), uid = state.session.user.id;
+    const ch = lista.filter(x => x.im_member && new Date(x.ends_at).getTime() <= agora && agora - new Date(x.ends_at).getTime() < 2 * 86400000 && lsGet(`pulso-fimcard-x-${uid}-${x.id}`) !== '1')
+        .sort((a, b) => new Date(b.ends_at) - new Date(a.ends_at))[0];
+    const alvo = document.getElementById('fimDesSlot'); if (!alvo) return;
+    if (!ch) { alvo.innerHTML = ''; return; }
+    let e = null; try { const { data } = await sb.rpc('challenge_encerramento', { cid: ch.id }); e = data; } catch (_) {}
+    const pod = (e && e.podio) || [];
+    if (!pod.length) { alvo.innerHTML = ''; return; }
+    const camp = pod[0], eu = camp.id === uid;
+    const nm = p => p.id === uid ? 'Você' : escapeHTML(String(p.nome || '').split(' ')[0]);
+    const o = pod.length >= 2 ? [pod[1], pod[0], pod[2]].filter(Boolean) : pod;
+    alvo.innerHTML = `<div class="fdc-card"><button type="button" class="pdf-x" data-fdc="x" data-id="${ch.id}" aria-label="Fechar">×</button>
+        <div class="fdc-top"><span class="fdc-ic">🏆</span><span class="pdf-tx"><b>${escapeHTML(ch.name || 'O desafio')} acabou</b><small>${eu ? 'Você é o grande campeão do desafio! 👑' : `${escapeHTML(camp.nome || '')} venceu${e.minha_pos ? ` · você ficou em ${e.minha_pos}º` : ''}`}</small></span></div>
+        <div class="fdc-pod">${o.map(p => `<div class="p${p.pos}">${avatarHTML({ id: p.id, display_name: p.nome, avatar_url: p.avatar }, 'sm')}<small>${nm(p)}</small><b>${p.pos}</b></div>`).join('')}</div>
+        <div class="pdf-bts"><button type="button" class="pdf-ok pdf-ok-des" data-fdc="retro" data-id="${ch.id}">Ver a retrospectiva</button><button type="button" class="pdf-ver" data-fdc="res" data-id="${ch.id}">Ver o resultado</button></div></div>`;
+}
+document.addEventListener('click', e => {
+    const b = e.target.closest('[data-fdc]'); if (!b || !state.session) return;
+    e.stopPropagation();
+    const cid = b.dataset.id;
+    if (b.dataset.fdc === 'x') { lsSet(`pulso-fimcard-x-${state.session.user.id}-${cid}`, '1'); const sl = document.getElementById('fimDesSlot'); if (sl) sl.innerHTML = ''; return; }
+    if (b.dataset.fdc === 'retro') { abrirRetroDesafio(cid); return; }
+    if (b.dataset.fdc === 'res') switchView('challenge', { id: cid });
+});
+document.addEventListener('click', e => {
+    const b = e.target.closest('[data-act="ver-retro-desafio"]'); if (!b) return;
+    e.stopPropagation(); abrirRetroDesafio(b.dataset.id);
+});
 // publica os stories escolhidos em sequência, sem abrir o editor
 async function publicarRetroStories(cards, musica = null, silencioso = false) {
     let ok = 0;
@@ -3363,6 +3782,7 @@ function rvGradTexto(g, txt, cx, y, tam, cores, peso = 800, maxW = 940) {
     return t;
 }
 async function desenharRetroSlide(c) {
+    if (c && RD_SLIDES[c.s]) return fotografarSlideRetro(c);
     const W = 1080, H = 1920, cx = W / 2;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const g = cv.getContext('2d');
@@ -3551,7 +3971,7 @@ async function painelForaRetro(corpo, lista, r, txtFeito) {
         for (const c of lista) telas.push(await desenharRetroSlide(c));
         imagens = [];
         for (let k = 0; k < telas.length; k++) { const bl = await blobDoCanvas(telas[k]); imagens.push(new File([bl], `pulso-retrospectiva-${String(k + 1).padStart(2, '0')}.jpg`, { type: 'image/jpeg' })); }
-        const temResumo = lista.find(c => c.tipo !== 'retroslide');
+        const temResumo = lista.find(c => c.tipo !== 'retroslide' || c.s === 'dresumo');
         if (!temResumo) { const rc = await desenharRetroSlide({ ...cardResumoRetro(r), eu: (lista[0] || {}).eu }); resumoImg = new File([await blobDoCanvas(rc)], 'pulso-retrospectiva-resumo.jpg', { type: 'image/jpeg' }); }
         else resumoImg = imagens[lista.indexOf(temResumo)];
         pintar();
@@ -8575,9 +8995,10 @@ async function renderFeed() {
     setTimeout(hydrateAoVivo, 500);
     setTimeout(hydrateSemanaFeed, 700);
     setTimeout(hydrateProntidaoFeed, 400);
-    html += `<div id="pedidosSlot"></div><div id="convDesSlot"></div><div id="conviteSlot"></div><div id="resumoSlot"></div>`;
+    html += `<div id="fimDesSlot"></div><div id="pedidosSlot"></div><div id="convDesSlot"></div><div id="conviteSlot"></div><div id="resumoSlot"></div>`;
     setTimeout(hydrateConviteFeed, 1500);
     setTimeout(hydratePedidosFeed, 700);
+    setTimeout(hydrateFimDesafioFeed, 800);
     setTimeout(hydrateConvitesDesafioFeed, 900);
     html += `<div id="desafioSlot"></div><div id="foraSlot"></div>`;
 
@@ -12236,7 +12657,7 @@ async function renderChallengeDetail(cid) {
             ${pedidosHTML}
             <div id="chEntrada"></div>
 
-            ${ch.status === 'encerrado' && ch.im_member ? `<button class="ch-ver-fim" data-act="ver-encerramento" data-id="${cid}">🏆 Ver o encerramento do desafio</button>` : ''}
+            ${ch.status === 'encerrado' && ch.im_member ? `<button class="ch-ver-fim" data-act="ver-encerramento" data-id="${cid}">🏆 Ver o encerramento do desafio</button><button class="ch-ver-fim ch-ver-retro" data-act="ver-retro-desafio" data-id="${cid}">✨ Ver a retrospectiva do desafio</button>` : ''}
             <div class="chart-card" id="chRanking">
                 <div class="chart-head"><span class="chart-title">Ranking</span>${Object.keys(ontemPos).length && ch.status === 'ativo' ? '<span class="chart-legend">▲▼ desde ontem</span>' : ''}</div>
                 ${semanaRank.length ? '<div class="rk-abas"><button class="on" data-rk="geral">Geral</button><button data-rk="semana">Esta semana</button></div>' : ''}
@@ -12267,7 +12688,7 @@ async function renderChallengeDetail(cid) {
         rk.querySelectorAll('[data-rk]').forEach(x => x.classList.toggle('on', x === b));
         rk.querySelectorAll('[data-rk-p]').forEach(p => p.classList.toggle('hidden', p.dataset.rkP !== b.dataset.rk)); vibrar(5); });
     // desafio acabou: o encerramento abre sozinho uma vez
-    if (ch.status === 'encerrado' && ch.im_member && !lsGet('pulso-fim-desafio-' + cid)) setTimeout(() => abrirEncerramentoDesafio(cid), 500);
+    if (ch.status === 'encerrado' && ch.im_member && !lsGet('pulso-fim-desafio-' + cid)) setTimeout(() => abrirEncerramentoDesafio(cid, () => proximaRetroDesafio(cid, 600)), 500);
 }
 
 // ===== Ranking do desafio: pódio, do 4º ao 10º, "ver todos" e a sua linha sempre à vista =====
@@ -12412,11 +12833,13 @@ document.addEventListener('visibilitychange', () => {
 });
 // ===== Encerramento do desafio em grupo: campeão, números e destaques (3 telas para deslizar) =====
 const DIAS_SEMANA_NOME = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-async function abrirEncerramentoDesafio(cid) {
+async function abrirEncerramentoDesafio(cid, aoFechar = null) {
     lsSet('pulso-fim-desafio-' + cid, '1');
     const { data: e, error } = await sb.rpc('challenge_encerramento', { cid });
     if (error || !e || !(e.podio || []).length) { if (error) toast('Não consegui abrir o encerramento agora', 'err'); return; }
     const eu = state.session.user.id, pod = e.podio, camp = pod[0];
+    const fem = (state.profile || {}).sexo === 'F', minhaPos = Number(e.minha_pos) || 0;
+    const tituloFim = minhaPos === 1 ? (fem ? 'Você é a campeã!' : 'Você é o campeão!') : minhaPos === 2 ? 'Você ficou no pódio 🥈' : minhaPos === 3 ? 'Você ficou no pódio 🥉' : 'Temos um campeão!';
     const nomeDe = p => p.id === eu ? 'Você' : escapeHTML(String(p.nome || '').split(' ')[0]);
     const avG = (p, cls = '') => `<span class="fd-av ${cls}">${avatarHTML({ id: p.id, display_name: p.nome, avatar_url: p.avatar }, 'lg')}</span>`;
     const podioHTML = () => { const o = pod.length >= 2 ? [pod[1], pod[0], pod[2]].filter(Boolean) : pod;
@@ -12428,8 +12851,8 @@ async function abrirEncerramentoDesafio(cid) {
         e.arrancada && e.arrancada.pts ? ['🚀', 'Arrancada final', `${e.arrancada.id === eu ? 'Você' : escapeHTML(e.arrancada.nome)} · ${e.arrancada.pts} pts nos últimos 3 dias`] : null,
     ].filter(Boolean);
     const telas = [
-        `<div class="fd-t"><small class="fd-k">${escapeHTML(String(e.nome || '').toUpperCase())} · ENCERRADO</small><h2>${camp.id === eu ? 'Você é o campeão!' : 'Temos um campeão!'}</h2>
-            <div class="fd-camp"><i class="rk-coroa">👑</i>${avG(camp)}</div><b class="fd-nome">${camp.id === eu ? 'Você' : escapeHTML(camp.nome)}</b><div class="fd-big">${camp.pts} pts</div>${podioHTML()}${minha}
+        `<div class="fd-t"><small class="fd-k">${escapeHTML(String(e.nome || '').toUpperCase())} · ENCERRADO</small><h2>${tituloFim}</h2>
+            <div class="fd-camp${minhaPos === 1 ? ' fd-eu' : ''}"><i class="rk-coroa">👑</i>${avG(camp)}</div><b class="fd-nome">${camp.id === eu ? 'Você' : escapeHTML(camp.nome)}</b><div class="fd-big">${camp.pts} pts</div>${podioHTML()}${minha}
             <button class="fd-bt-story" data-fd="story">Postar o pódio no story</button></div>`,
         `<div class="fd-t"><small class="fd-k">OS NÚMEROS DA DISPUTA</small><h2>Que desafio!</h2><div class="fd-stats">
             <div><b>${e.treinos || 0}</b><span>treinos no desafio</span></div><div><b>${br(Number(e.km || 0))} km</b><span>somados</span></div>
@@ -12443,12 +12866,20 @@ async function abrirEncerramentoDesafio(cid) {
         <div class="fd-trilho">${telas.map(x => `<section class="fd-sec">${x}</section>`).join('')}</div>`;
     document.body.appendChild(t); document.body.style.overflow = 'hidden';
     requestAnimationFrame(() => t.classList.add('on'));
+    // festa só para os 3 primeiros: confete (maior para quem ganhou) e uma vibração
+    if (minhaPos >= 1 && minhaPos <= 3) {
+        const n = minhaPos === 1 ? 46 : 22, cores = minhaPos === 1 ? ['#FDE047', '#FBBF24', '#35E19B', '#5FB0FF', '#FF7A4D', '#C08BFF'] : ['#E5E7EB', '#9CA3AF', '#35E19B', '#5FB0FF', '#FDE047'];
+        t.insertAdjacentHTML('afterbegin', `<div class="fd-confete">${Array.from({ length: n }, (_, k) => `<i style="left:${(k * 37 + 11) % 100}%;animation-delay:${((k % 11) * 0.12).toFixed(2)}s;animation-duration:${(2.4 + (k % 5) * 0.35).toFixed(2)}s;background:${cores[k % cores.length]}"></i>`).join('')}</div>`);
+        vibrar(minhaPos === 1 ? [30, 60, 30, 60, 120] : [25, 50, 25]);
+        evento('fim_desafio_festa', { pos: minhaPos });
+    }
     const tr = t.querySelector('.fd-trilho');
     tr.addEventListener('scroll', () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); t.querySelectorAll('.fd-barras i').forEach((b, k) => b.classList.toggle('on', k <= i)); }, { passive: true });
-    const fechar = () => { t.classList.remove('on'); setTimeout(() => { t.remove(); document.body.style.overflow = ''; }, 220); };
-    t.querySelector('.fd-x').onclick = fechar;
+    let fechou = false;
+    const fechar = (seguir = true) => { if (fechou) return; fechou = true; t.classList.remove('on'); setTimeout(() => { t.remove(); document.body.style.overflow = ''; if (seguir && aoFechar) aoFechar(); }, 220); };
+    t.querySelector('.fd-x').onclick = () => fechar();
     t.querySelectorAll('[data-fd="story"]').forEach(bt => bt.onclick = () => {
-        fechar();
+        fechar(false);
         abrirEditorComCard({ card: { tipo: 'podio', nome: e.nome, podio: pod.map(p => ({ id: p.id, nome: String(p.nome || '').split(' ')[0], avatar: p.avatar || '', pts: p.pts, pos: p.pos })) }, bg: 'radial-gradient(70% 45% at 50% 35%, rgba(253,224,71,.25), transparent 70%), #07080C' });
     });
 }
@@ -25161,6 +25592,8 @@ async function bootInterno() {
     setTimeout(limparStoriesAntigos, 15000);
     // anuncia desafios que acabaram (uma vez só, para todos os participantes)
     setTimeout(() => sb.rpc('anunciar_fim_desafios').then(() => updateNotifBadge && updateNotifBadge()), 3500);
+    // desafio que acabou: abre o encerramento e depois a retrospectiva do desafio
+    setTimeout(() => checarFimDesafiosAuto(), 5200);
     if (contaOficial()) {}  // conta oficial do Pulso: sem primeiros passos, metas e lembretes
     else if (state.profile && state.profile.onboarding_done === false) setTimeout(() => abrirPrimeirosPassos(0), 900);
     else {

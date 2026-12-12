@@ -7841,3 +7841,65 @@ img.foto-falhou{ opacity:0; }
 .pil-novos{ position:fixed; z-index:60; top:calc(env(safe-area-inset-top, 0px) + 64px); left:50%; transform:translate(-50%, -16px); opacity:0; display:flex; align-items:center; gap:6px; padding:9px 16px; border-radius:999px; border:0; background:#34D399; color:#062016; font-family:inherit; font-size:13.5px; font-weight:700; box-shadow:0 6px 20px rgba(0,0,0,.35); transition:transform .25s, opacity .25s; }
 .pil-novos.on{ transform:translate(-50%, 0); opacity:1; }
 .pil-novos svg{ width:15px; height:15px; }
+/* ===== Retrospectiva do desafio ===== */
+.rs-topo small{ max-width:58%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rs.rd .rs-meio{ padding:0 2px; }
+.rd-emo{ font-size:64px; line-height:1; margin-bottom:14px; }
+.rd-nome{ font-size:34px; max-width:100%; }
+.rd-bora{ margin-top:26px; color:rgba(255,255,255,.6); }
+.rd-tit{ font-size:24px; margin:6px 0 2px; }
+.rd-grade{ display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%; margin-top:16px; }
+.rd-grade div{ padding:12px 6px; border-radius:14px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.07); }
+.rd-grade b{ display:block; font-size:21px; font-weight:800; letter-spacing:-.02em; line-height:1.15; }
+.rd-grade b.rd-longo{ font-size:15px; line-height:1.3; }
+.rd-grade span{ display:block; font-size:10.5px; color:rgba(255,255,255,.62); margin-top:3px; line-height:1.3; }
+.rd-ia{ margin-top:12px; padding:10px 12px; border-radius:14px; background:rgba(52,211,153,.09); border:1px solid rgba(52,211,153,.28); font-size:12.5px; line-height:1.5; text-align:left; color:rgba(255,255,255,.88); }
+.rd-ia i{ display:block; font-style:normal; font-size:11px; font-weight:700; color:#34D399; margin-bottom:2px; }
+.rd-nota{ display:block; margin-top:8px; font-size:10px; color:rgba(255,255,255,.45); }
+.rd-curva{ width:100%; max-width:250px; margin-top:12px; overflow:visible; }
+.rd-pod{ display:flex; justify-content:center; align-items:flex-end; gap:8px; margin-top:20px; }
+.rd-pod > div{ display:flex; flex-direction:column; align-items:center; gap:4px; width:76px; }
+.rd-pod small{ font-size:11.5px; font-weight:600; max-width:76px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rd-pod b{ width:100%; display:flex; justify-content:center; padding-top:6px; border-radius:10px 10px 0 0; font-size:14px; font-weight:800; }
+.rd-pod .p1 b{ height:58px; background:linear-gradient(180deg,#FDE047,#F59E0B); color:#412402; }
+.rd-pod .p2 b{ height:40px; background:#3F4246; }
+.rd-pod .p3 b{ height:28px; background:#6B4423; }
+.rd-pav{ position:relative; }
+.rd-pav i{ position:absolute; top:-20px; left:50%; transform:translateX(-50%); font-style:normal; font-size:18px; }
+.rd-pod .p1 .avatar{ box-shadow:0 0 0 3px #FBBF24; }
+.rd-aw{ display:flex; align-items:center; gap:10px; width:100%; margin-top:8px; padding:9px 12px; border-radius:14px; text-align:left; background:rgba(255,255,255,.06); }
+.rd-aw > span{ font-size:20px; } .rd-aw b{ display:block; font-size:13px; } .rd-aw small{ font-size:11px; color:rgba(255,255,255,.65); }
+.rd-mom{ position:relative; width:100%; height:230px; margin-top:16px; border-radius:18px; overflow:hidden; background:linear-gradient(160deg,#3a2a12,#120d06) center/cover no-repeat; display:flex; align-items:flex-end; text-align:left; }
+.rd-mom::after{ content:''; position:absolute; inset:40% 0 0; background:linear-gradient(transparent, rgba(0,0,0,.7)); }
+.rd-mom > div{ position:relative; z-index:1; padding:14px; }
+.rd-mom small{ display:block; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--rs-c); }
+.rd-mom b{ display:block; font-size:19px; font-weight:800; margin-top:2px; }
+.rd-mom span{ font-size:12px; color:rgba(255,255,255,.8); }
+.rd-pos{ font-size:96px; }
+.rd-frase{ margin-top:14px; padding:10px 12px; border-radius:14px; background:rgba(255,255,255,.06); font-size:13px; line-height:1.45; color:rgba(255,255,255,.88); }
+.card-story.rs-cs .rs.rd{ padding:60px 20px 36px; }
+.rf-item .rs.rd .rd-grade b{ font-size:18px; }
+.rd-mus .rd-mus-x{ margin-left:auto; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.08); font-size:18px; }
+.rd-mus.on .rd-mus-x{ background:rgba(239,68,68,.15); color:#F87171; }
+/* festa do encerramento (só para os 3 primeiros) */
+.fd-confete{ position:absolute; inset:0; pointer-events:none; z-index:3; overflow:hidden; }
+.fd-confete i{ position:absolute; top:-14px; width:8px; height:13px; border-radius:2px; animation:conqCai 2.6s ease-in forwards; }
+.fd-camp.fd-eu .rk-coroa{ animation:fdCoroa .9s cubic-bezier(.2,.9,.3,1.2) .25s both; }
+@keyframes fdCoroa{ from{ transform:translate(-50%, -90px) rotate(-20deg); opacity:0; } to{ transform:translate(-50%, 0) rotate(-10deg); opacity:1; } }
+/* cartão "o desafio acabou" no feed */
+.fdc-card{ position:relative; margin:4px 16px 12px; padding:14px; border-radius:20px; background:var(--bg-card, #0B0B0C); border:1px solid rgba(250,204,21,.4); }
+.fdc-top{ display:flex; gap:12px; align-items:center; padding-right:30px; }
+.fdc-ic{ font-size:28px; flex:none; }
+.fdc-pod{ display:flex; justify-content:center; align-items:flex-end; gap:8px; margin-top:12px; }
+.fdc-pod > div{ display:flex; flex-direction:column; align-items:center; gap:3px; width:64px; }
+.fdc-pod small{ font-size:11px; max-width:64px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.fdc-pod b{ width:100%; display:flex; justify-content:center; padding-top:4px; border-radius:8px 8px 0 0; font-size:12px; font-weight:800; }
+.fdc-pod .p1 b{ height:40px; background:linear-gradient(180deg,#FDE047,#F59E0B); color:#412402; }
+.fdc-pod .p2 b{ height:28px; background:#3F4246; color:#fff; }
+.fdc-pod .p3 b{ height:20px; background:#6B4423; color:#fff; }
+.ch-ver-retro{ margin-top:-4px; }
+/* imagem da retrospectiva do desafio para fora do Pulso: mostra o @, e o número grande sem degradê (o "print" não desenha texto com degradê) */
+.rd-print .card-story.rs-cs .rs-topo .avatar, .rd-print .card-story.rs-cs .rs-topo > span{ display:revert; }
+.rd-print .card-story.rs-cs .rs-topo .avatar{ display:inline-flex; }
+.rd-print .rs-big{ background:none; -webkit-background-clip:border-box; background-clip:border-box; color:var(--rs-c); }
+.rd-ia{ width:100%; }
