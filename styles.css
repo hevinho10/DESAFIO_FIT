@@ -7780,3 +7780,7 @@ img.foto-falhou{ opacity:0; }
 .scf-ck{ margin-left:auto; width:20px; height:20px; border-radius:50%; border:1.5px solid rgba(255,255,255,.4); display:grid; place-items:center; flex:none; }
 .scf-ck.on{ background:#34D399; border-color:#34D399; }
 .scf-ck.on::after{ content:''; width:8px; height:4.5px; border-left:2px solid #062016; border-bottom:2px solid #062016; transform:translateY(-1px) rotate(-45deg); }
+/* "print" do story pra compartilhar fora: o mesmo conteúdo do visualizador, fora da tela */
+.sv-print .story-content{ position:absolute; inset:0; width:100%; height:100%; overflow:hidden; }
+.sv-print .story-nav-zones, .sv-print .sv-musica{ display:none !important; }
+.sv-print .sv-fundo, .sv-print .ref2-ver{ display:none !important; }
