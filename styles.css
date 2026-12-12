@@ -7906,3 +7906,4 @@ img.foto-falhou{ opacity:0; }
 .ch-previa-adm{ border-style:dashed !important; }
 .ch-previa-adm small{ font-size:11px; opacity:.7; margin-left:4px; }
 .rd-previa::before{ content:'Prévia · só o admin vê'; position:absolute; z-index:5; bottom:calc(90px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); padding:4px 10px; border-radius:999px; background:rgba(250,204,21,.18); color:#FDE047; font-size:11px; font-weight:700; }
+.painel-desafio .ch-previa-adm{ margin-top:14px; }

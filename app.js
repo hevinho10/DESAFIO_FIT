@@ -3,7 +3,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', '
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261347';
+const APP_VERSAO = '20261348';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -15442,6 +15442,7 @@ async function renderPainelDesafio(cidEscolhido) {
             <button class="btn-secondary" data-act="go-gerenciar" data-id="${ch.id}">Gerenciar</button>` : ''}
             <button class="btn-secondary" data-act="go-challenges-lista">Outros desafios</button>
         </div>
+        ${state.profile && state.profile.is_admin && !futuro ? `<button class="ch-ver-fim ch-previa-adm" data-act="previa-fim-desafio" data-id="${ch.id}">👀 Prévia do fim do desafio <small>só você vê</small></button>` : ''}
         <div id="chRegrasMembro" class="hidden">${regrasDesafioHTML(ch)}</div>
         </div>
     </div>`;
