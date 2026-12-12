@@ -1,9 +1,9 @@
 // cartões do topo do feed que dependem do momento: não entram na foto salva do feed
-const SLOTS_VIVOS = ['conviteSlot', 'prontSlot'];
+const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot'];
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261341';
+const APP_VERSAO = '20261342';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -5992,6 +5992,7 @@ async function renderNotifications() {
             emo = m.emo ? String(m.emo).slice(0, 4) : '🏆'; texto = `<b>${escapeHTML(m.titulo || 'Pulso')}</b> ${escapeHTML(m.texto || '')}`;
             if (n.challenge_id) act = ` data-act="open-challenge" data-id="${n.challenge_id}"`;
             else if (m.abrir === 'retroano') act = ' data-ra="abrir"';
+            else if (m.abrir === 'pedidos') act = ' data-pdf="ver"';
         } else if (n.kind === 'desafio_convite') {
             emo = '🏆'; texto = `<b>${quem}</b> te convidou para o desafio <b>${escapeHTML(n.challenge_name || '')}</b>`;
             act = ` data-act="open-challenge" data-id="${n.challenge_id}"`;
@@ -8572,8 +8573,9 @@ async function renderFeed() {
     setTimeout(hydrateAoVivo, 500);
     setTimeout(hydrateSemanaFeed, 700);
     setTimeout(hydrateProntidaoFeed, 400);
-    html += `<div id="conviteSlot"></div><div id="resumoSlot"></div>`;
+    html += `<div id="pedidosSlot"></div><div id="conviteSlot"></div><div id="resumoSlot"></div>`;
     setTimeout(hydrateConviteFeed, 1500);
+    setTimeout(hydratePedidosFeed, 700);
     html += `<div id="desafioSlot"></div>`;
 
     // Sugestões de seguir: enquanto a pessoa segue menos de 10, a faixa fica sempre no topo.
@@ -14455,6 +14457,73 @@ document.addEventListener('click', e => {
     abrirConvite('feed');
 });
 // aviso discreto no feed: só num momento bom, no máximo a cada 15 dias, e some para sempre depois de 2 "agora não"
+// ===== Pedidos esperando resposta (seguir e entrar em desafio): cartão no topo do feed =====
+// Fechou no X: some por 15 dias, a não ser que chegue um pedido novo
+const chavePedidosFechou = () => 'pulso-pd-fechou-' + (state.session ? state.session.user.id : '');
+async function hydratePedidosFeed() {
+    const slot = document.getElementById('pedidosSlot');
+    if (!slot || !state.session || contaOficial()) return;
+    const uid = state.session.user.id;
+    let seguir = [], desafios = [];
+    try {
+        const [{ data: fr }, { data: chs }] = await Promise.all([
+            sb.rpc('list_follow_requests'),
+            sb.from('challenges').select('id,name,ends_at').eq('created_by', uid).gt('ends_at', new Date().toISOString()).limit(10),
+        ]);
+        seguir = fr || [];
+        for (const ch of (chs || [])) {
+            const { data: pd } = await sb.rpc('challenge_requests_list', { cid: ch.id }).then(r => r, () => ({ data: [] }));
+            const pend = (pd || []).filter(x => !x.status || !['recusado', 'aprovado'].includes(x.status));
+            if (pend.length) desafios.push({ ch, pedidos: pend });
+        }
+    } catch (_) { return; }
+    const ids = [...seguir.map(u => 's:' + u.id), ...desafios.flatMap(d => d.pedidos.map(x => `d:${d.ch.id}:${x.user_id || x.id}`))];
+    const alvo = document.getElementById('pedidosSlot'); if (!alvo) return;
+    if (!ids.length) { alvo.innerHTML = ''; return; }
+    let fechou = null; try { fechou = JSON.parse(lsGet(chavePedidosFechou()) || 'null'); } catch (_) {}
+    if (fechou && Date.now() - (fechou.em || 0) < 15 * 86400000 && ids.every(i => (fechou.ids || []).includes(i))) { alvo.innerHTML = ''; return; }
+    const nomeCurto = u => String(u.display_name || u.username || '').split(' ')[0];
+    const avs = l => `<span class="pdf-avs">${l.slice(0, 3).map(u => avatarHTML(u, 'sm')).join('')}</span>`;
+    const quando = l => {
+        const t = Math.min(...l.map(u => new Date(u.requested_at || u.created_at || Date.now()).getTime()));
+        const d = Math.floor((Date.now() - t) / 86400000);
+        return d <= 0 ? 'Pedido de hoje' : d === 1 ? 'Pedido de ontem' : `Esperando há ${d} dias`;
+    };
+    let html = '';
+    if (seguir.length) {
+        const n = seguir.length, a = nomeCurto(seguir[0]), b = seguir[1] ? nomeCurto(seguir[1]) : '';
+        const tit = n === 1 ? `${escapeHTML(a)} quer te seguir` : n === 2 ? `${escapeHTML(a)} e ${escapeHTML(b)} querem te seguir` : `${escapeHTML(a)}, ${escapeHTML(b)} e mais ${n - 2} querem te seguir`;
+        html += `<div class="pdf-card"><div class="pdf-top">${avs(seguir)}<span class="pdf-tx"><b>${tit}</b><small>${quando(seguir)}. ${n === 1 ? 'Ainda está esperando.' : 'Ainda estão esperando.'}</small></span></div>
+            <div class="pdf-bts"><button type="button" class="pdf-ok" data-pdf="aceitar">${n === 1 ? 'Aceitar' : n === 2 ? 'Aceitar os dois' : 'Aceitar todos'}</button><button type="button" class="pdf-ver" data-pdf="ver">Ver pedidos</button></div></div>`;
+    }
+    desafios.forEach(d => {
+        const n = d.pedidos.length;
+        html += `<div class="pdf-card pdf-des"><div class="pdf-top">${avs(d.pedidos.map(x => ({ id: x.user_id || x.id, display_name: x.display_name, username: x.username, avatar_url: x.avatar_url })))}<span class="pdf-tx"><b>${n} ${n === 1 ? 'pedido' : 'pedidos'} para entrar no ${escapeHTML(d.ch.name || 'desafio')}</b><small>Você é quem organiza. Aprove para ${n === 1 ? 'a pessoa começar' : 'começarem'}.</small></span></div>
+            <div class="pdf-bts"><button type="button" class="pdf-ver pdf-ver-des" data-act="open-challenge" data-id="${d.ch.id}">Ver pedidos do desafio</button></div></div>`;
+    });
+    alvo.innerHTML = `<div class="pdf-wrap" data-ids="${escapeHTML(ids.join(','))}"><button type="button" class="pdf-x" data-pdf="fechar" aria-label="Fechar">×</button>${html}</div>`;
+    alvo._seguir = seguir.map(u => u.id);
+}
+document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-pdf]'); if (!b || !state.session) return;
+    const wrap = b.closest('.pdf-wrap'), slot = document.getElementById('pedidosSlot');
+    const k = b.dataset.pdf;
+    if (k === 'fechar') {
+        lsSet(chavePedidosFechou(), JSON.stringify({ em: Date.now(), ids: (wrap ? wrap.dataset.ids : '').split(',').filter(Boolean) }));
+        if (slot) slot.innerHTML = ''; evento('pedidos_feed_fechou', {}); return;
+    }
+    if (k === 'ver') { abrirTelaPedidos(() => { updateNotifBadge(); hydratePedidosFeed(); }); return; }
+    if (k === 'aceitar') {
+        const ids = (slot && slot._seguir) || [];
+        if (!ids.length) { hydratePedidosFeed(); return; }
+        if (ids.length > 3 && !(await confirmar(`Aceitar os ${ids.length} pedidos?`, 'Aceitar todos'))) return;
+        b.disabled = true; b.textContent = 'Aceitando...';
+        await responderTodosPedidos(ids, true);
+        toast(ids.length === 1 ? 'Pedido aceito' : 'Pedidos aceitos', 'ok'); vibrar(10);
+        evento('pedidos_feed_aceitou', { n: ids.length });
+        updateNotifBadge(); hydratePedidosFeed();
+    }
+});
 async function hydrateConviteFeed() {
     const slot = document.getElementById('conviteSlot'); if (!slot || !state.session) return;
     const uid = state.session.user.id, agora = Date.now();
@@ -24797,6 +24866,7 @@ async function bootInterno() {
     if (ap && ap.tela === 'treino' && trGet()) setTimeout(() => abrirTreinoVivo(), 300);
     if (ap && ap.tela === 'semana') setTimeout(() => abrirSemana(), 400);
     if (ap && ap.tela === 'retroano') setTimeout(() => abrirRetroAno(), 600);
+    if (ap && ap.tela === 'pedidos') setTimeout(() => abrirTelaPedidos(() => { updateNotifBadge(); hydratePedidosFeed(); }), 600);
     if (ap && ap.tela === 'treinar' && ap.id) setTimeout(() => abrirModoTreino({ a: 'Musculação', g: [ap.id] }), 400);
     if (ap && ap.tela === 'agua') setTimeout(() => { limparComposer(); setComposerKind('water'); abrirComposer(); }, 350);
     state.bootPronto = true;
