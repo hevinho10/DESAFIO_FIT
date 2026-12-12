@@ -7784,3 +7784,6 @@ img.foto-falhou{ opacity:0; }
 .sv-print .story-content{ position:absolute; inset:0; width:100%; height:100%; overflow:hidden; }
 .sv-print .story-nav-zones, .sv-print .sv-musica{ display:none !important; }
 .sv-print .sv-fundo, .sv-print .ref2-ver{ display:none !important; }
+/* retrospectiva: perfis do horário de treino */
+.rs-p.rs-p-forte{ color:#fff; margin-top:10px; }
+.rs-hora.rs-hora-perfis span{ width:132px; white-space:nowrap; font-size:12.5px; }

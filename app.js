@@ -2,8 +2,8 @@
 const SLOTS_VIVOS = ['conviteSlot', 'prontSlot'];
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
-// recarrega uma vez pra pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261338';
+// recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
+const APP_VERSAO = '20261339';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -13,7 +13,7 @@ const APP_VERSAO = '20261338';
         sessionStorage.setItem(chave, '1');
         const u = new URL(location.href); u.searchParams.set('_r', Date.now());
         location.replace(u.toString());
-        throw new Error('pulso: recarregando pra atualizar a versão');
+        throw new Error('pulso: recarregando para atualizar a versão');
     } catch (e) { if (String(e && e.message).startsWith('pulso: recarregando')) throw e; }
 })();
 // Botão que não existe na tela (versão misturada) nunca trava o app
@@ -123,7 +123,7 @@ const msgErro = (e) => {
     }
     if (t.includes('timeout')) return 'A internet está lenta. Tente de novo em instantes.';
     if (t.includes('duplicate') || t.includes('23505')) return 'Isso já foi registrado.';
-    if (t.includes('row-level security') || t.includes('permission')) return 'Você não tem permissão pra isso.';
+    if (t.includes('row-level security') || t.includes('permission')) return 'Você não tem permissão para isso.';
     // Mensagens escritas por nós no banco (em português, sem jargão) aparecem como vieram
     const original = String((e && e.message) || '');
     if (original && original.length < 140 && /[áéíóúãõç]|^[A-ZÁÉÍÓÚ][a-záéíóúãõç ]+/.test(original)
@@ -160,7 +160,7 @@ const toast = (msg, kind='ok') => {
 };
 
 // ============================================================
-// PONTOS (cálculo cliente; depois migra pra edge function)
+// PONTOS (cálculo cliente; depois migra para edge function)
 // ============================================================
 const INTENSITY = {
     'Musculação':1.0,'Corrida':1.0,'Natação':1.0,'Ciclismo':1.0,'HIIT':1.0,
@@ -173,7 +173,7 @@ const INTENSITY = {
     'Outro':0.8
 };
 
-// Distância (e ritmo) ou grupos musculares, pro selo do post
+// Distância (e ritmo) ou grupos musculares, para o selo do post
 const ATIVIDADES_COM_KM = ['Corrida', 'Caminhada', 'Ciclismo', 'Natação', 'Futebol', 'Spinning', 'Remo', 'Trilha'];
 // distância: valor inicial e passo do contador por atividade
 const KM_PADRAO = { 'Corrida': [3, 0.5], 'Caminhada': [2, 0.5], 'Futebol': [5, 0.5], 'Ciclismo': [10, 1], 'Natação': [1, 0.25], 'Spinning': [15, 1], 'Remo': [2, 0.5], 'Trilha': [5, 0.5] };
@@ -195,7 +195,7 @@ const COR_ATIVIDADE = {
     'Jiu-jitsu': '240,110,160', 'Muay thai': '240,110,160', 'Boxe': '240,110,160',
     'Trilha': '132,204,22', 'Skate': '148,163,184', 'Surf': '64,200,230',
 };
-// No tema claro, as cores mais apagadas ganham um tom mais forte pra não sumirem no branco
+// No tema claro, as cores mais apagadas ganham um tom mais forte para não sumirem no branco
 const COR_CLARO = { '53,225,155': '20,165,116', '255,194,75': '206,142,10', '64,200,230': '16,148,186', '95,176,255': '40,118,214',
     '120,214,200': '24,156,140', '255,166,92': '226,116,36', '150,162,155': '96,108,101', '167,139,250': '124,92,220' };
 const temaClaroAtivo = () => document.documentElement.getAttribute('data-theme') === 'light';
@@ -287,7 +287,7 @@ function estiloProporcao(meta) {
 
 // Venceu um desafio (X1 ou em grupo): anel dourado na foto por 7 dias
 const ehDourado = p => !!(p && p.dourado_ate && new Date(p.dourado_ate) > new Date());
-// @nome vira link pro perfil (texto já escapado)
+// @nome vira link para o perfil (texto já escapado)
 const comMencoes = html => String(html).replace(/(^|[\s(])@([a-zA-Z0-9_.]{2,30})/g, '$1<a class="cm-mencao" data-mencao="$2">@$2</a>');
 document.addEventListener('click', async e => {
     const m = e.target.closest('[data-mencao]'); if (!m) return;
@@ -302,7 +302,7 @@ document.addEventListener('click', async e => {
 
 // Reduz a foto antes de subir: economiza dados e deixa o feed leve
 // ---- Fotos HEIC (Samsung com "Imagens de alta eficiência", iPhone): o Android e o computador não abrem.
-// Converte pra JPG no próprio celular antes de usar. O conversor só é baixado se alguém escolher uma foto HEIC.
+// Converte para JPG no próprio celular antes de usar. O conversor só é baixado se alguém escolher uma foto HEIC.
 async function ehHeic(file) {
     if (!file) return false;
     const t = String(file.type || '').toLowerCase(), n = String(file.name || '').toLowerCase();
@@ -423,7 +423,7 @@ async function uploadImage(bucket, file, opts = {}) {
 // No banco a foto aparece como "privado:<caminho>". O app troca por um link temporário na hora de mostrar.
 const BUCKET_PRIVADO = 'private-images';
 const ehPrivada = url => typeof url === 'string' && url.startsWith('privado:');
-// foto "Só eu": vira JPG de verdade (fundo branco, igual à foto que vai pra IA) antes de subir pra pasta privada
+// foto "Só eu": vira JPG de verdade (fundo branco, igual à foto que vai para IA) antes de subir para pasta privada
 function jpegSeguro(file, maxSide = 1200, quality = 0.82) {
     return new Promise((ok, erro) => {
         const img = new Image(), url = URL.createObjectURL(file);
@@ -449,7 +449,7 @@ async function uploadImagemPrivada(file) {
     return 'privado:' + path;
 }
 const cacheLinksPrivados = {};
-// erro de foto privada: grava na hora (e mostra pro admin), pra dar pra saber o motivo
+// erro de foto privada: grava na hora (e mostra para o admin), para dar para saber o motivo
 function avisarFotoPrivada(etapa, erro, path) {
     const msg = String((erro && (erro.message || erro.error || erro.statusCode)) || erro || 'sem detalhe').slice(0, 140);
     if (avisarFotoPrivada.ja && avisarFotoPrivada.ja[etapa]) return;
@@ -468,7 +468,7 @@ async function linkPrivado(ref, validadeSeg = 3600) {
     } catch (e) { avisarFotoPrivada('link', e, path); }
     return '';
 }
-// pra mostrar na tela: baixa a foto com o login da pessoa (não depende do link assinado)
+// para mostrar na tela: baixa a foto com o login da pessoa (não depende do link assinado)
 const cacheBlobsPrivados = {};
 async function fotoPrivadaNaTela(ref) {
     const path = ref.slice('privado:'.length);
@@ -517,7 +517,7 @@ async function fotoPrivadaNaTela(ref) {
     new MutationObserver(() => { if (!agendado) { agendado = true; requestAnimationFrame(processar); } })
         .observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
 })();
-// Mudou de "Só eu" pra público/seguidores: a foto sai da pasta privada
+// Mudou de "Só eu" para público/seguidores: a foto sai da pasta privada
 async function tornarFotoPublica(postId) {
     const { data: p } = await sb.from('posts').select('image_url').eq('id', postId).maybeSingle();
     if (!p || !ehPrivada(p.image_url)) return;
@@ -532,7 +532,7 @@ async function tornarFotoPublica(postId) {
     await sb.storage.from(BUCKET_PRIVADO).remove([path]);
     document.querySelectorAll(`.post[data-post-id="${postId}"] img.post-photo`).forEach(i => { i.src = url; });
 }
-// Miniatura leve pra grade do perfil (a foto grande só carrega ao abrir)
+// Miniatura leve para grade do perfil (a foto grande só carrega ao abrir)
 async function uploadMiniatura(file, secreto = false) {
     try {
         const blob = await compressImage(file, 420, 0.72);
@@ -617,9 +617,9 @@ document.addEventListener('click', e => {
     let next = cur + (step * dir);
     if (!isNaN(min) && next < min) next = min;
     if (!isNaN(max) && next > max) next = max;
-    // Formata pra evitar 78.30000001
+    // Formata para evitar 78.30000001
     input.value = step < 1 ? Number(next).toFixed(String(step).split('.')[1]?.length || 1) : Math.round(next);
-    // Dispara event pra quem escuta
+    // Dispara event para quem escuta
     input.dispatchEvent(new Event('input', { bubbles:true }));
     input.dispatchEvent(new Event('change', { bubbles:true }));
 });
@@ -703,7 +703,7 @@ el$('signinForm').addEventListener('submit', async e => {
 
     let email = loginInput;
 
-    // Se não parece email, trata como username: resolve pra email via RPC
+    // Se não parece email, trata como username: resolve para email via RPC
     if (!loginInput.includes('@')) {
         const { data: resolvedEmail, error: rpcErr } = await sb.rpc('get_email_by_username', { uname: loginInput });
         if (rpcErr || !resolvedEmail) {
@@ -1041,7 +1041,7 @@ async function hydrateAdminErros() {
     const lista = data || [];
     if (!lista.length) { box.innerHTML = `<div class="chart-card"><p class="faixa-nota" style="margin:0">Nenhum erro nos últimos 7 dias. 🎉</p></div>`; return; }
     const versaoAtual = ((document.querySelector('script[src*="app."]') || {}).src || '').split('v=')[1] || '';
-    box.innerHTML = `<p class="faixa-nota" style="margin-top:0">Últimos 7 dias, do que mais aconteceu pro que menos aconteceu.</p>` + lista.map((e, i) => {
+    box.innerHTML = `<p class="faixa-nota" style="margin-top:0">Últimos 7 dias, do que mais aconteceu para o que menos aconteceu.</p>` + lista.map((e, i) => {
         const ap = [e.iphone ? `iPhone ${e.iphone}` : '', e.android ? `Android ${e.android}` : '', e.computador ? `computador ${e.computador}` : ''].filter(Boolean).join(' · ');
         return `<div class="adm-erro" data-i="${i}">
             <div class="adm-erro-top"><b>${escapeHTML(e.mensagem)}</b><span class="adm-erro-n">${e.vezes}x</span></div>
@@ -1055,7 +1055,7 @@ async function hydrateAdminErros() {
         const card = ev.target.closest('.adm-erro'); if (!card) return;
         const e = lista[Number(card.dataset.i)];
         if (ev.target.closest('[data-erro-ok]')) {
-            if (!(await confirmar('Apagar os registros desse erro? Se ele acontecer de novo, volta pra lista.'))) return;
+            if (!(await confirmar('Apagar os registros desse erro? Se ele acontecer de novo, volta para lista.'))) return;
             const { error: er } = await sb.rpc('admin_erros_resolver', { p_mensagem: e.mensagem });
             if (er) { toast(msgErro(er), 'err'); return; }
             card.remove(); toast('Marcado como resolvido', 'ok'); return;
@@ -1065,7 +1065,7 @@ async function hydrateAdminErros() {
         alvo.innerHTML = '<div class="spinner"></div>';
         const frames = [...String(e.pilha).matchAll(/app\.min\.js[^\s:)]*:(\d+):(\d+)/g)].slice(0, 4);
         if (!frames.length) { alvo.innerHTML = `<pre class="adm-pilha">${escapeHTML(e.pilha)}</pre>`; return; }
-        if (e.versao && versaoAtual && e.versao !== versaoAtual) { alvo.innerHTML = `<small>Esse erro é da versão ${escapeHTML(e.versao)}. O mapa só vale pra versão atual (${escapeHTML(versaoAtual)}).</small><pre class="adm-pilha">${escapeHTML(e.pilha)}</pre>`; return; }
+        if (e.versao && versaoAtual && e.versao !== versaoAtual) { alvo.innerHTML = `<small>Esse erro é da versão ${escapeHTML(e.versao)}. O mapa só vale para versão atual (${escapeHTML(versaoAtual)}).</small><pre class="adm-pilha">${escapeHTML(e.pilha)}</pre>`; return; }
         try {
             const mapa = await carregarMapaApp();
             const locais = frames.map(f => ondeNoApp(mapa, Number(f[1]), Number(f[2]))).filter(Boolean);
@@ -1122,14 +1122,14 @@ function ligaSituacao(d) {
     const prox = LIGA_NIVEIS[d.nivel + 1], atual = LIGA_NIVEIS[d.nivel];
     const pn = x => String((x && x.nome) || '').split(' ')[0];
     if (!lista.some(x => Number(x.pts) > 0)) return { pos, n, zerada: true, titulo: 'A semana começou!', sub: 'Todo mundo em 0. O primeiro registro já te coloca na frente.' };
-    if (z.sobe.has(eu.id)) return { pos, n, titulo: `Você está subindo pra ${prox.nome} 🔥`, sub: 'Segura essa posição até sábado.' };
+    if (z.sobe.has(eu.id)) return { pos, n, titulo: `Você está subindo para ${prox.nome} 🔥`, sub: 'Segura essa posição até sábado.' };
     if (pos === 1) return { pos, n, titulo: d.nivel === 4 ? 'Você está no topo 💎' : 'Você lidera a liga 👑', sub: 'Segura essa posição até sábado.' };
     const frente = lista[i - 1];
     const f = Math.max(1, Number(frente.pts) - meu + 1);
     const titulo = `Mais ${f} ${f === 1 ? 'pt' : 'pts'} e você passa ${frente.eu ? 'a próxima pessoa' : pn(frente)} 💪`;
     let sub = '';
     if (z.cai.has(eu.id)) sub = `Assim você sai da zona de queda e fica na ${atual.nome}.`;
-    else if (z.sobe.has(frente.id) && prox) sub = `${pn(frente)} está na zona de subida pra ${prox.nome}.`;
+    else if (z.sobe.has(frente.id) && prox) sub = `${pn(frente)} está na zona de subida para ${prox.nome}.`;
     else if (prox && d.sobem) sub = `Cada posição te deixa mais perto da ${prox.nome}.`;
     return { pos, n, titulo, sub };
 }
@@ -1180,7 +1180,7 @@ async function abrirLiga() {
             <div class="lg-hero" style="--c:${nv.c}"><span class="liga-med grande" style="--a:${nv.a};--b:${nv.b}">${nv.emo}</span><b>${ligaNome(d)}</b>${zerada ? '' : `<small>Você está em ${sit.pos}º de ${n}</small>`}</div>
             <div class="lg-st"><div class="lg-st-tx"><b>${escapeHTML(sit.titulo)}</b>${sit.sub ? `<p>${escapeHTML(sit.sub)}</p>` : ''}</div></div>
             <div class="lg-lista">${lista.map(linha).join('')}</div>
-            ${z.sobe.size || z.cai.size ? `<div class="lg-leg">${z.sobe.size ? `<span class="a">sobe pra ${LIGA_NIVEIS[d.nivel + 1].nome}</span>` : ''}${z.cai.size ? `<span class="b">cai pra ${LIGA_NIVEIS[d.nivel - 1].nome}</span>` : ''}</div>` : ''}
+            ${z.sobe.size || z.cai.size ? `<div class="lg-leg">${z.sobe.size ? `<span class="a">sobe para ${LIGA_NIVEIS[d.nivel + 1].nome}</span>` : ''}${z.cai.size ? `<span class="b">cai para ${LIGA_NIVEIS[d.nivel - 1].nome}</span>` : ''}</div>` : ''}
         </div>`);
     t.addEventListener('click', e => { if (e.target.closest('[data-lg="fechar"]')) x1FecharTela('ligaTela'); });
     evento('liga_abriu', { nivel: d.nivel });
@@ -1205,9 +1205,9 @@ async function talvezResultadoLiga() {
     if (document.querySelector('.sheet.on, .x1-tela, .sc.on, .story-viewer.on')) { setTimeout(talvezResultadoLiga, 20000); return; }
     const novo = a.resultado === 'subiu' ? a.nivel + 1 : a.resultado === 'caiu' ? a.nivel - 1 : a.nivel;
     const nv = LIGA_NIVEIS[novo] || LIGA_NIVEIS[1], antes = LIGA_NIVEIS[a.nivel] || LIGA_NIVEIS[1];
-    const titulo = a.resultado === 'subiu' ? `Você subiu pra Liga ${nv.nome}!` : a.resultado === 'caiu' ? `Semana nova na Liga ${nv.nome}` : `Você continua na Liga ${nv.nome}`;
+    const titulo = a.resultado === 'subiu' ? `Você subiu para Liga ${nv.nome}!` : a.resultado === 'caiu' ? `Semana nova na Liga ${nv.nome}` : `Você continua na Liga ${nv.nome}`;
     const sub = a.resultado === 'subiu' ? `Terminou em ${a.pos}º na Liga ${antes.nome} com ${a.pts} pts. Liga nova, rivais novos: mostra o que trouxe da ${antes.nome}! 💪`
-        : a.resultado === 'caiu' ? `Semana passada foi mais puxada (${a.pts} pts). Semana nova, bora voltar pra ${antes.nome}!`
+        : a.resultado === 'caiu' ? `Semana passada foi mais puxada (${a.pts} pts). Semana nova, bora voltar para ${antes.nome}!`
         : `Terminou em ${a.pos}º com ${a.pts} pts. Essa semana é a vez de subir!`;
     const t = x1Tela('ligaRes', `<div class="lg-res" style="--c:${nv.c}"><span class="liga-med enorme" style="--a:${nv.a};--b:${nv.b}">${nv.emo}</span>
         <b>${titulo}</b><p>${escapeHTML(sub)}</p><button class="bt-min lg-res-bt" data-lg="ver">Ver minha liga</button><button class="lg-res-x" data-lg="ok">Fechar</button></div>`);
@@ -1221,7 +1221,7 @@ async function talvezResultadoLiga() {
     });
 }
 
-// ---- Saúde dos desafios: quem registrou algo nos últimos 3 dias (pra ver desafio esfriando antes de morrer) ----
+// ---- Saúde dos desafios: quem registrou algo nos últimos 3 dias (para ver desafio esfriando antes de morrer) ----
 async function hydrateSaudeDesafios() {
     const box = document.getElementById('admSaude'); if (!box) return;
     const { data, error } = await sb.rpc('admin_saude_desafios');
@@ -1285,13 +1285,13 @@ async function hydrateAdminFunil() {
     const st = f.story || {};
     if (st.abriu) html += funil('Criar story', [['Abriu', st.abriu], ['Publicou', st.publicou]]);
     const x1 = f.x1 || {};
-    if (x1.abriu) html += funil('Chamar pro X1', [['Abriu', x1.abriu], ['Enviou', x1.enviou]]);
+    if (x1.abriu) html += funil('Chamar para o X1', [['Abriu', x1.abriu], ['Enviou', x1.enviou]]);
     const se = f.semana || {};
     if (se.perguntou) html += funil('"Como é sua semana?" (depois do 1º treino)', [['Perguntou', se.perguntou], ['Montou', se.montou]], se.depois ? `${se.depois} tocaram em "Depois".` : '');
     const ab = f.abertura || [];
     if (ab.length) {
         const linha = (et, cache) => { const x = ab.find(a => a.etapa === et && a.cache === cache); return x ? `${br(x.ms / 1000, 1)}s <small>(${x.vezes}x)</small>` : '-'; };
-        html += `<div class="chart-card fn-card"><b class="fn-t">Tempo pra abrir (mediana)</b>
+        html += `<div class="chart-card fn-card"><b class="fn-t">Tempo para abrir (mediana)</b>
             <div class="fn-tab"><span></span><span>1ª vez</span><span>Com feed salvo</span>
             <span>Perfil</span><b>${linha('perfil', false)}</b><b>${linha('perfil', true)}</b>
             <span>Tela pronta</span><b>${linha('tela', false)}</b><b>${linha('tela', true)}</b></div></div>`;
@@ -1419,7 +1419,7 @@ async function renderAdmin() {
             </div>
             <h3 class="edit-section-title" style="margin-top:22px">Retrospectiva do ano</h3>
             <div class="chart-card">
-                <p class="faixa-txt" style="margin-top:0">Aparece pra todo mundo de 20 a 31 de dezembro. Aqui você vê a sua antes, e pode ligar o cartão no seu feed pra conferir como fica.</p>
+                <p class="faixa-txt" style="margin-top:0">Aparece para todo mundo de 20 a 31 de dezembro. Aqui você vê a sua antes, e pode ligar o cartão no seu feed para conferir como fica.</p>
                 <button class="btn-mini" data-ra="previa" style="margin-top:12px">${lsGet('pulso-retroano-previa') === '1' ? 'Desligar prévia no meu feed' : 'Ver prévia agora'}</button>
             </div>
             <h3 class="edit-section-title" style="margin-top:22px">Backup</h3>
@@ -1509,7 +1509,7 @@ async function renderAdmin() {
             <span class="ret-pct" style="color:${cor}">${r.pct}%</span>
             <span class="ret-n">${r.ainda_ativos}/${r.novos}</span>
         </div>`;
-    }).join('') || '<div class="log-empty">Ainda sem gente suficiente pra medir.</div>';
+    }).join('') || '<div class="log-empty">Ainda sem gente suficiente para medir.</div>';
 
     const sumidosHTML = (sumidos || []).slice(0, 8).map(u => `
         <div class="admin-user-row" data-act="view-user" data-uid="${u.id}">
@@ -1569,7 +1569,7 @@ function openOnboarding() {
     sheet.innerHTML = `<div class="sheet-card">
         <div class="sheet-handle"></div>
         <h3 class="sheet-title">Bem-vindo ao Pulso 👋</h3>
-        <p class="sheet-sub">Três informações rápidas pro app calcular sua evolução e o coach te conhecer. Dá pra mudar depois.</p>
+        <p class="sheet-sub">Três informações rápidas para o app calcular sua evolução e o coach te conhecer. Dá para mudar depois.</p>
 
         <div class="field-row">
             <div class="field"><label>Altura (m)</label>
@@ -1585,7 +1585,7 @@ function openOnboarding() {
                     <input type="number" id="obPeso" step="0.5" inputmode="decimal">
                     <button type="button" class="step-btn" data-dir="+">+</button>
                 </div>
-                <p class="field-hint">Necessário pra entrar em desafios. Só você vê.</p>
+                <p class="field-hint">Necessário para entrar em desafios. Só você vê.</p>
             </div>
         </div>
 
@@ -1823,7 +1823,7 @@ function openTermsSheet() {
     sheet.innerHTML = `<div class="sheet-card">
         <div class="sheet-handle"></div>
         <h3 class="sheet-title">${nova ? 'Atualizamos nossos termos' : 'Antes de começar'}</h3>
-        <p class="sheet-sub">${nova ? 'Leia e aceite a nova versão pra continuar.' : 'Duas coisas rápidas e importantes.'}</p>
+        <p class="sheet-sub">${nova ? 'Leia e aceite a nova versão para continuar.' : 'Duas coisas rápidas e importantes.'}</p>
         <div class="terms-block">
             <p class="priv-text"><b>Seus dados de saúde são privados.</b> Peso, medidas, sono e objetivos só você vê. Nos desafios, os outros veem só seus pontos no período, nunca o peso.</p>
             <p class="priv-text"><b>O coach não é médico.</b> As orientações da IA são gerais e não substituem profissional de saúde.</p>
@@ -1855,7 +1855,7 @@ function openTermsSheet() {
     };
 }
 
-// ---- Registro de erros: o que quebrar no celular de alguém vai pra tabela app_erros (você vê no Supabase) ----
+// ---- Registro de erros: o que quebrar no celular de alguém vai para tabela app_erros (você vê no Supabase) ----
 (function registrarErros() {
     const vistos = new Set(); let enviados = 0;
     const IGNORAR = /ResizeObserver loop|Script error\.?$|AbortError|The operation was aborted|Load failed|Failed to fetch|NetworkError|cancel/i;
@@ -1881,7 +1881,7 @@ function openTermsSheet() {
     window.addEventListener('unhandledrejection', e => { const r = e && e.reason; mandar(r && (r.message || r), r && r.stack); });
 })();
 
-// ---- Eventos de uso: passos simples pra saber onde as pessoas desistem (painel no admin) ----
+// ---- Eventos de uso: passos simples para saber onde as pessoas desistem (painel no admin) ----
 // Junta em lote e manda a cada 15s, ao sair do app, ou quando juntar 20. Sem internet, espera.
 const filaEventos = [];
 let eventosDesligados = false, timerEventos = null;
@@ -1957,7 +1957,7 @@ function atualizarPilulaFila() {
         document.body.appendChild(el);
     }
     el.innerHTML = `<span class="fp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg></span><span>${n === 1 ? '1 registro' : n + ' registros'} esperando internet</span>`;
-    el.setAttribute('aria-label', `${n} registros esperando internet. Toque pra tentar enviar agora.`);
+    el.setAttribute('aria-label', `${n} registros esperando internet. Toque para tentar enviar agora.`);
     ligarRetryFila();
 }
 let retryFilaId = null;
@@ -1990,7 +1990,7 @@ async function enviarFilaOffline(manual = false) {
                     }
                     if (dims) item.post.meta = { ...(item.post.meta || {}), ...dims };
                 } else { item.post.in_feed = false; if (item.post.meta) delete item.post.meta.analise_pendente; }
-                // a foto já subiu: daqui pra frente o item vale sem ela
+                // a foto já subiu: daqui para frente o item vale sem ela
                 const idFoto = item.fotoId; delete item.fotoId; apagarFotoFila(idFoto);
             }
             if (item.tipo === 'sleep') {
@@ -2022,7 +2022,7 @@ async function enviarFilaOffline(manual = false) {
         await loadScore();
         toast(`${plural(enviados, 'registro enviado', 'registros enviados')} agora que a internet voltou`, 'ok');
         if (state.view === 'progress') renderProgress(); else if (state.view === 'feed') renderFeed();
-    } else if (manual && sobraram.length) toast('O sinal ainda tá fraco. Tento de novo daqui a pouco.', 'err');
+    } else if (manual && sobraram.length) toast('O sinal ainda está fraco. Tento de novo daqui a pouco.', 'err');
 }
 
 window.addEventListener('online', () => { if (state.session) { enviarFilaOffline(); enviarRascunhos(); } });
@@ -2172,7 +2172,7 @@ const CONCEITOS = {
     ranking: {
         titulo: 'Ranking',
         corpo: [
-            'Sua posição entre quem pontuou nesta semana, considerando só os pontos ganhos de segunda pra cá.',
+            'Sua posição entre quem pontuou nesta semana, considerando só os pontos ganhos de segunda para cá.',
             'Dentro de um desafio, vale só o que foi ganho durante o período dele.',
         ],
     },
@@ -2203,8 +2203,8 @@ function explicarConceito(tema) {
     document.getElementById('exRegras').onclick = () => { close(); switchView('rules'); };
 }
 
-// ---- Peso inicial obrigatório pra entrar em desafio ----
-function pedirPesoInicial(titulo = 'Pra entrar no desafio, informe seu peso de hoje') {
+// ---- Peso inicial obrigatório para entrar em desafio ----
+function pedirPesoInicial(titulo = 'Para entrar no desafio, informe seu peso de hoje') {
     return new Promise(resolve => {
         const old = document.getElementById('pesoIniSheet'); if (old) old.remove();
         let v = Number(state.profile && state.profile.target_weight) || 75;
@@ -2358,7 +2358,7 @@ function fecharTopo() {
     if (!el) return false;
     el.dataset.fechando = '1';
     try { fecharCamada(el); } catch (_) { el.remove(); }
-    // se a camada não saiu (o fechar dela não fez nada), libera pra tentar de novo
+    // se a camada não saiu (o fechar dela não fez nada), libera para tentar de novo
     setTimeout(() => { if (el.isConnected && el.classList.contains('on') !== false) delete el.dataset.fechando; }, 400);
     setTimeout(() => { if (!camadaDoTopo() && !document.getElementById('onbTela')) document.body.style.overflow = ''; }, 300);
     evento('voltar', { de: el.id || el.className.split(' ')[0] });
@@ -2391,7 +2391,7 @@ function voltarUmPasso() {
     window.addEventListener('popstate', () => {
         if (voltarUmPasso()) { try { history.pushState({ pulso: 'app' }, ''); } catch (_) {} }
     });
-    // iPhone com o app instalado: arrastar da borda esquerda pra direita volta
+    // iPhone com o app instalado: arrastar da borda esquerda para direita volta
     let x0 = null, y0 = 0;
     document.addEventListener('touchstart', e => {
         const t = e.touches[0];
@@ -2440,7 +2440,7 @@ function convsFixadas() {
             menu.querySelector('button').onclick = ev => {
                 ev.stopPropagation();
                 let lista = convsFixadas().filter(x => x !== id);
-                if (!ja) { if (lista.length >= 3) { toast('Dá pra fixar até 3 conversas', 'err'); hidePostMenu(); return; } lista = [id, ...lista]; }
+                if (!ja) { if (lista.length >= 3) { toast('Dá para fixar até 3 conversas', 'err'); hidePostMenu(); return; } lista = [id, ...lista]; }
                 try { localStorage.setItem('pulso-conv-fix-' + state.session.user.id, JSON.stringify(lista)); } catch (_) {}
                 hidePostMenu();
                 if (state.view === 'messages') renderMessages();
@@ -2545,7 +2545,7 @@ function htmlAudioChat(au, mid) {
     const barras = Array.from({ length: 26 }, (_, i) => { h = (h * 1103515245 + 12345) >>> 0; const v = 28 + (h % 72); return `<i style="height:${Math.round(i < 2 || i > 23 ? v * .5 : v)}%"></i>`; }).join('');
     return `<button class="au-play" data-au="${escapeHTML(mid)}" data-src="${escapeHTML(au.url)}" data-seg="${au.seg}" aria-label="Ouvir áudio"><svg class="au-i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><svg class="au-i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button><span class="au-onda" data-au-onda="${escapeHTML(mid)}">${barras}</span><span class="au-dur" data-au-dur="${escapeHTML(mid)}">${fmtSeg(au.seg)}</span><button class="au-vel" data-au-vel aria-label="Velocidade">${txtVel(audioChat.vel)}</button>`;
 }
-// Áudio fica em pasta privada: o app pede um link temporário (1h) pra tocar.
+// Áudio fica em pasta privada: o app pede um link temporário (1h) para tocar.
 // Se o link temporário falhar (pasta ainda pública, por exemplo), usa o endereço normal. Assim nenhum áudio deixa de tocar.
 const audioUrls = new Map();
 const caminhoAudio = src => { const s = String(src || ''); const i = s.indexOf('/chat-audio/'); return i < 0 ? null : decodeURIComponent(s.slice(i + 12).split('?')[0]); };
@@ -2589,7 +2589,7 @@ function playerAudio() {
     if (audioChat.player) return audioChat.player;
     const a = new Audio(); a.preload = 'auto';
     a.onended = () => { if (audioChat.el === a) pararAudioChat(); };
-    a.onerror = () => { if (audioChat.el === a && a.getAttribute('src')) { pararAudioChat(); toast('Não deu pra tocar esse áudio', 'err'); } };
+    a.onerror = () => { if (audioChat.el === a && a.getAttribute('src')) { pararAudioChat(); toast('Não deu para tocar esse áudio', 'err'); } };
     a.onplay = a.onpause = () => sincronizarAudioChat();
     a.onplaying = () => { audioChat.carregando = false; sincronizarAudioChat(); };
     a.onloadedmetadata = () => { a.playbackRate = audioChat.vel; };
@@ -2631,7 +2631,7 @@ function tocarAudioChat(btn) {
         el.play().then(() => { el.playbackRate = audioChat.vel; }).catch(err => {
             if (audioChat.mid !== mid) return;
             pararAudioChat();
-            toast(err && err.name === 'NotAllowedError' ? 'Toque de novo pra ouvir' : 'Não deu pra tocar esse áudio', err && err.name === 'NotAllowedError' ? '' : 'err');
+            toast(err && err.name === 'NotAllowedError' ? 'Toque de novo para ouvir' : 'Não deu para tocar esse áudio', err && err.name === 'NotAllowedError' ? '' : 'err');
         });
     };
     const pronta = urlAudioPronta(btn.dataset.src);
@@ -2706,7 +2706,7 @@ function comecarGravacao(conv) {
     ctl.enviar = () => {
         ctl.soltou = true;
         if (!rec) return; // ainda pedindo permissão
-        if (Date.now() - inicio < 1000) { ctl.cancelado = true; toast('Segure pra gravar o áudio'); }
+        if (Date.now() - inicio < 1000) { ctl.cancelado = true; toast('Segure para gravar o áudio'); }
         if (rec.state !== 'inactive') rec.stop();
     };
     if (!navigator.mediaDevices || !window.MediaRecorder) { toast('Seu aparelho não grava áudio aqui', 'err'); return ctl; }
@@ -2714,7 +2714,7 @@ function comecarGravacao(conv) {
     navigator.mediaDevices.getUserMedia({ audio: true }).then(s => {
         stream = s;
         // se soltou enquanto o sistema pedia permissão, não grava nada
-        if (ctl.soltou || ctl.cancelado) { limpar(); if (ctl.soltou) toast('Agora é só segurar o microfone pra gravar'); return; }
+        if (ctl.soltou || ctl.cancelado) { limpar(); if (ctl.soltou) toast('Agora é só segurar o microfone para gravar'); return; }
         const tipo = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
         rec = new MediaRecorder(stream, tipo ? { mimeType: tipo } : undefined);
         rec.ondataavailable = ev => { if (ev.data && ev.data.size) pedacos.push(ev.data); };
@@ -2730,7 +2730,7 @@ function comecarGravacao(conv) {
             comp.classList.add('gravando');
             const b = document.createElement('div');
             b.id = 'ccGravando'; b.className = 'cc-gravando';
-            b.innerHTML = `<span class="ccg-ponto"></span><span class="ccg-tempo">0:00</span><span class="ccg-dica">‹ Deslize pra cancelar</span>`;
+            b.innerHTML = `<span class="ccg-ponto"></span><span class="ccg-tempo">0:00</span><span class="ccg-dica">‹ Deslize para cancelar</span>`;
             comp.appendChild(b);
         }
         tick = setInterval(() => {
@@ -2738,7 +2738,7 @@ function comecarGravacao(conv) {
             const t = document.querySelector('#ccGravando .ccg-tempo'); if (t) t.textContent = fmtSeg(s2);
             if (s2 >= MAX_AUDIO_SEG) { clearInterval(tick); vibrar(20); if (rec.state !== 'inactive') rec.stop(); }
         }, 250);
-    }).catch(() => { limpar(); toast('Libere o microfone pra mandar áudio', 'err'); });
+    }).catch(() => { limpar(); toast('Libere o microfone para mandar áudio', 'err'); });
     return ctl;
 }
 async function enviarAudioNoChat(conv, blob, seg) {
@@ -2758,7 +2758,7 @@ async function enviarAudioNoChat(conv, blob, seg) {
         if (data && !state.chatMessages.some(m => m.id === data.id)) { state.chatMessages.push(data); paintChatMessages(); }
     } catch (err) {
         if (aviso) aviso.remove();
-        // o áudio continua guardado aqui: dá pra tentar de novo sem gravar outra vez
+        // o áudio continua guardado aqui: dá para tentar de novo sem gravar outra vez
         toastComAcao(!navigator.onLine || ehErroDeRede(err) ? 'Sem internet. Áudio não enviado' : 'O áudio não foi enviado', 'Tentar de novo', () => enviarAudioNoChat(conv, blob, seg));
         return;
     }
@@ -2772,7 +2772,7 @@ function verFotoChat(url) {
     document.body.appendChild(v);
 }
 
-// Voltou pro app com os avisos abertos: recarrega (nada de pedido já respondido aparecendo de novo)
+// Voltou para o app com os avisos abertos: recarrega (nada de pedido já respondido aparecendo de novo)
 document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible' || !state.session) return;
     if (typeof updateNotifBadge === 'function') updateNotifBadge();
@@ -2824,12 +2824,12 @@ async function fraseRetrospecto(r) {
     const pct = r.treinos / metaMes;
     const prox = NOME_MES[(r.mes + 1) % 12];
     const tom = pct >= 1 ? 'BATEU a meta: elogie de verdade, com orgulho, sem exagero.'
-        : pct >= 0.6 ? 'ficou PERTO da meta: reconheça o esforço e puxe pra fechar a meta no mês seguinte.'
+        : pct >= 0.6 ? 'ficou PERTO da meta: reconheça o esforço e puxe para fechar a meta no mês seguinte.'
         : pct >= 0.3 ? 'ficou BEM ABAIXO da meta: seja honesto (não diga que foi bom nem que brilhou) e incentive a voltar com força.'
-        : 'quase NÃO treinou: seja direto e motivador, sem elogio e sem culpa, chamando pra recomeçar hoje.';
+        : 'quase NÃO treinou: seja direto e motivador, sem elogio e sem culpa, chamando para recomeçar hoje.';
     let frase = pct >= 1 ? `Meta batida: ${r.treinos} treinos. Esse é o ritmo que transforma.`
-        : pct >= 0.6 ? `${r.treinos} de ${metaMes} treinos. Faltou pouco, em ${prox} dá pra fechar.`
-        : pct >= 0.3 ? `${r.treinos} de ${metaMes} treinos. Dá pra mais: bora dobrar em ${prox}?`
+        : pct >= 0.6 ? `${r.treinos} de ${metaMes} treinos. Faltou pouco, em ${prox} dá para fechar.`
+        : pct >= 0.3 ? `${r.treinos} de ${metaMes} treinos. Dá para mais: bora dobrar em ${prox}?`
         : `${NOME_MES[r.mes].replace(/^./, x => x.toUpperCase())} foi fraco, mas um treino hoje já muda o placar.`;
     try {
         const j = await iaJSON(`Você é o Coach Pulso. Escreva UMA frase curta (até 18 palavras) sobre o mês de ${NOME_MES[r.mes]} desta pessoa, sem travessão e sem emoji.
@@ -2974,9 +2974,9 @@ function abrirAoVivo(uid, temStory) {
         b.classList.add('on');
         let r = null;
         try { const { data } = await sb.rpc('aovivo_forca', { alvo: uid, emo: b.dataset.avEmo }); r = data; } catch (_) {}
-        if (r === 'ok' || r === 'ja_mandou') { v.ja_mandei = true; toast(`${b.dataset.avEmo} Força enviada pra ${nome}!`); fechar(); }
+        if (r === 'ok' || r === 'ja_mandou') { v.ja_mandei = true; toast(`${b.dataset.avEmo} Força enviada para ${nome}!`); fechar(); }
         else if (r === 'acabou') { toast(`${nome} já terminou o treino`); fechar(); hydrateAoVivo(); }
-        else { toast('Não deu pra enviar agora', 'erro'); f.querySelectorAll('[data-av-emo]').forEach(x => x.disabled = false); }
+        else { toast('Não deu para enviar agora', 'erro'); f.querySelectorAll('[data-av-emo]').forEach(x => x.disabled = false); }
     });
 }
 document.addEventListener('click', e => {
@@ -2990,7 +2990,7 @@ document.addEventListener('click', e => {
 const PAUSA_OPC = {
     tempo: { t: 'Sem tempo', s: 'Treinos de 15 min até a rotina voltar', ic: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>' },
     dor: { t: 'Lesão ou dor', s: 'Mobilidade e caminhada leve, sem forçar', ic: '<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/>' },
-    desanimo: { t: 'Desanimei', s: 'Uma meta pequena por dia pra pegar o ritmo', ic: '<path d="M4 18l5-5 4 3 7-8M15 8h5v5"/>' },
+    desanimo: { t: 'Desanimei', s: 'Uma meta pequena por dia para pegar o ritmo', ic: '<path d="M4 18l5-5 4 3 7-8M15 8h5v5"/>' },
     viagem: { t: 'Viagem', s: 'Treinos sem equipamento, onde você estiver', ic: '<path d="M10.5 17.5L3 13l1.5-1.5 6 1.5 4-4-7-4.5L9 3l9 3 2.5-2.5a1.4 1.4 0 0 1 2 2L20 8l3 9-1.5 1.5-4.5-7-4 4 1.5 6L13 23z"/>' },
 };
 const chavePausa = () => 'pulso-pausa-' + state.session.user.id;
@@ -3021,7 +3021,7 @@ function pausaTreinoBase(p) {
         blocos: [{ nome: 'Circuito (3 voltas)', itens: ['Agachamento · 15', 'Flexão (pode ser no joelho) · 10', 'Polichinelo · 30 s', 'Prancha · 30 s'] }] };
     if (p.motivo === 'dor') return { base: true, leve: true, tipo: tipo('Caminhada'), minutos: 20, titulo: 'Mobilidade e caminhada · 20 min', porque: 'Você contou que está com dor: hoje é só movimento leve, sem forçar. Se a dor continuar, procure um profissional.',
         blocos: [{ nome: 'Mobilidade', itens: ['Círculos de ombro e quadril · 1 min cada', 'Gato e vaca · 10', 'Alongamento leve · 5 min'] }, { nome: 'Caminhada', itens: ['Caminhada leve · 10 min, no seu ritmo'] }] };
-    if (p.motivo === 'viagem') return { base: true, tipo: tipo('Funcional'), minutos: 20, titulo: 'Sem equipamento · 20 min', porque: 'Você está viajando: dá pra fazer no quarto, sem nada.',
+    if (p.motivo === 'viagem') return { base: true, tipo: tipo('Funcional'), minutos: 20, titulo: 'Sem equipamento · 20 min', porque: 'Você está viajando: dá para fazer no quarto, sem nada.',
         blocos: [{ nome: 'Circuito (4 voltas)', itens: ['Agachamento · 15', 'Flexão · 10', 'Afundo alternado · 12', 'Prancha · 40 s', 'Abdominal · 15'] }] };
     return { base: true, tipo: tipo(gosto), minutos: 10, titulo: `Só 10 min de ${String(gosto).toLowerCase()}`, porque: 'Meta pequena de propósito: hoje vale só voltar. O resto vem.',
         blocos: [{ nome: 'Hoje', itens: [`${gosto} leve · 10 min`, 'Se quiser mais, continue. Se não, já valeu.'] }] };
@@ -3047,7 +3047,7 @@ async function talvezPerguntarPausa() {
     const nome = String(state.profile.display_name || state.profile.username || '').split(' ')[0];
     const { f, fechar } = x1Folha(`<div class="pz-folha">
         <b class="pz-tit">Sentimos sua falta${nome ? ', ' + escapeHTML(nome) : ''}</b>
-        <p class="pz-sub">Faz ${dias} dias sem registro. O que aconteceu? O coach ajusta o treino pra você.</p>
+        <p class="pz-sub">Faz ${dias} dias sem registro. O que aconteceu? O coach ajusta o treino para você.</p>
         <div class="pz-ops">${Object.entries(PAUSA_OPC).map(([k, o]) => `<button type="button" class="pz-op" data-pz="${k}">
             <span class="pz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${o.ic}</svg></span>
             <span><b>${o.t}</b><small>${o.s}</small></span></button>`).join('')}</div>
@@ -3070,14 +3070,14 @@ async function talvezPerguntarPausa() {
 const retroAnoAtual = () => new Date().getFullYear();
 function retroAnoLiberada() {
     const h = new Date();
-    if (h.getMonth() === 11 && h.getDate() >= 20) return true;   // aparece pra todo mundo de 20 a 31/12
+    if (h.getMonth() === 11 && h.getDate() >= 20) return true;   // aparece para todo mundo de 20 a 31/12
     return !!(state.profile && state.profile.is_admin && lsGet('pulso-retroano-previa') === '1');
 }
 function retroAnoAvisoHTML(onde) {
     const ano = retroAnoAtual();
     return `<button type="button" class="ra-aviso${onde === 'evo' ? ' evo' : ''}" data-ra="abrir">
         <span class="ra-ano">${ano}</span>
-        <span class="ra-tx"><b>Retrospectiva ${ano}</b><small>Seu ano no Pulso em stories. Toque pra ver</small></span>
+        <span class="ra-tx"><b>Retrospectiva ${ano}</b><small>Seu ano no Pulso em stories. Toque para ver</small></span>
         <span class="ra-seta">›</span></button>`;
 }
 function hydrateRetroAno() {
@@ -3085,7 +3085,7 @@ function hydrateRetroAno() {
     // fora do período (ou prévia desligada): apaga, mesmo se veio na cópia salva do feed
     if (!retroAnoLiberada() || !state.session) { limpar(); return; }
     if (lsGet(`pulso-retroano-x-${state.session.user.id}-${retroAnoAtual()}`) === hojeISO()) return;
-    // depois de postar o card some do feed (o admin continua vendo, pra testar)
+    // depois de postar o card some do feed (o admin continua vendo, para testar)
     const postou = !(state.profile && state.profile.is_admin) && lsGet(`pulso-retroano-postou-${state.session.user.id}-${retroAnoAtual()}`) === '1';
     const sl = document.getElementById('retroAnoSlot'); if (sl) sl.innerHTML = postou ? '' : retroAnoAvisoHTML('feed');
     const ev = document.getElementById('retroAnoEvo'); if (ev) ev.innerHTML = retroAnoAvisoHTML('evo');
@@ -3094,6 +3094,26 @@ const fmtHoras = min => { const h = Math.floor(min / 60), m = min % 60; return h
 // cada slide da retrospectiva é um story de verdade: o mesmo desenho na tela e no story postado
 const RS_COR = { treinos: 'g1', modalidade: 'g2', ofensiva: 'g3', forca: 'g4', ranking: 'g5', corpo: 'g6', desafio: 'g7', x1: 'g8', foto: 'g9', ftreino: 'g10', fprato: 'g2', horario: 'g11' };
 const RS_NOME = { treinos: 'Treinos', modalidade: 'Modalidade', ofensiva: 'Ofensiva', forca: 'Força', ranking: 'Ranking', corpo: 'Água e sono', desafio: 'Desafio', x1: 'X1', foto: 'Foto', ftreino: 'Treinos', fprato: 'Pratos', horario: 'Horário' };
+// perfis do horário de treino (cada faixa de horas vira um "título" divertido)
+const PERFIS_HORA = [
+    { de: 0, ate: 4, nome: 'Coruja', frase: 'Treinando enquanto o mundo dorme.' },
+    { de: 4, ate: 6, nome: 'Disciplinado', frase: 'Acordando de madrugada, antes de o dia raiar.' },
+    { de: 6, ate: 9, nome: 'Trabalhador', frase: 'O clássico: treino antes de bater o ponto.' },
+    { de: 9, ate: 12, nome: 'Aposentado', frase: 'Sem pressa, curtindo a manhã tranquila.' },
+    { de: 12, ate: 14, nome: 'CLT Fitness', frase: 'Encaixando o treino no horário de almoço.' },
+    { de: 14, ate: 18, nome: 'Herdeiro', frase: 'Academia vazia no meio da tarde, sem preocupação com expediente.' },
+    { de: 18, ate: 21, nome: 'Rei do Revezamento', frase: 'Horário de pico: fila nos aparelhos e muita gente cansada.' },
+    { de: 21, ate: 24, nome: 'Guerreiro', frase: 'Fechando o dia na raça, com a energia que sobrou.' },
+];
+const faixaHoraTxt = p => `entre ${p.de === 0 ? 'meia-noite' : p.de + 'h'} e ${p.ate === 24 ? 'meia-noite' : p.ate + 'h'}`;
+// a partir das 24 contagens (uma por hora): os perfis em ordem, com a porcentagem de cada um
+function perfisDoHorario(horas) {
+    const h = Array.isArray(horas) ? horas.map(v => Number(v) || 0) : [];
+    const tot = h.reduce((a, b) => a + b, 0);
+    if (tot < 5) return null;
+    return PERFIS_HORA.map(p => { let n = 0; for (let k = p.de; k < p.ate; k++) n += h[k] || 0; return { ...p, n, pc: Math.round(100 * n / tot) }; })
+        .filter(p => p.n > 0).sort((a, b) => b.n - a.n);
+}
 function retroCardsDoAno(r) {
     const p = state.profile || {};
     const eu = { id: p.id, username: p.username || '', nome: p.display_name || p.username || '', avatar: p.avatar_url || null };
@@ -3106,8 +3126,8 @@ function retroCardsDoAno(r) {
     const ft = fotosOk(r.fotos_treino), fp = fotosOk(r.fotos_prato);
     if (ft.length >= 4) cs.push({ ...base, s: 'ftreino', fotos: ft, treinos: r.treinos });
     if (fp.length >= 4) cs.push({ ...base, s: 'fprato', fotos: fp, refeicoes: r.refeicoes || fp.length, nota: r.nota_media != null ? Number(r.nota_media) : null });
-    const hr = r.horario || {}, hTot = (Number(hr.manha) || 0) + (Number(hr.tarde) || 0) + (Number(hr.noite) || 0);
-    if (hTot >= 5) cs.push({ ...base, s: 'horario', manha: Number(hr.manha) || 0, tarde: Number(hr.tarde) || 0, noite: Number(hr.noite) || 0 });
+    const pfs = perfisDoHorario(r.horas);
+    if (pfs && pfs.length) cs.push({ ...base, s: 'horario', perfis: pfs.slice(0, 3).map(p => ({ nome: p.nome, frase: p.frase, faixa: faixaHoraTxt(p), pc: p.pc })) });
     if (r.forca) cs.push({ ...base, s: 'forca', forca: { id: r.forca.id, nome: String(r.forca.nome || '').split(' ')[0], avatar: r.forca.avatar || null, n: r.forca.n }, curtidas: r.curtidas || 0 });
     if (Array.isArray(r.desafios) && r.desafios.length) cs.push({ ...base, s: 'desafio', desafios: r.desafios.slice(0, 3).map(d => ({ nome: d.nome, pos: d.pos, total: d.total })), fem: p.sexo === 'F' });
     if (r.x1 && r.x1.jogos) cs.push({ ...base, s: 'x1', jogos: r.x1.jogos, vitorias: r.x1.vitorias || 0, fregues: r.x1.fregues ? { id: r.x1.fregues.id, nome: String(r.x1.fregues.nome || '').split(' ')[0], avatar: r.x1.fregues.avatar || null, n: r.x1.fregues.n } : null });
@@ -3134,6 +3154,12 @@ function htmlRetroSlide(c) {
         meio = c.s === 'ftreino'
             ? `<span class="rs-rot">Meu ano em treinos</span><b class="rs-mos-t">${c.fotos.length} momentos</b><span class="rs-mos-sub">de ${c.treinos} ${c.treinos === 1 ? 'treino' : 'treinos'} 💪</span>${mos}`
             : `<span class="rs-rot">Meus pratos do ano</span><b class="rs-mos-t">${c.refeicoes} ${c.refeicoes === 1 ? 'refeição' : 'refeições'}</b><span class="rs-mos-sub">${c.nota != null ? `nota média ${br(c.nota, 1)} 🥗` : 'registradas no Pulso 🥗'}</span>${mos}`;
+    }
+    else if (c.s === 'horario' && Array.isArray(c.perfis) && c.perfis.length) {
+        const p0 = c.perfis[0];
+        meio = `<span class="rs-rot">Meu horário de treino</span><b class="rs-mid">${escapeHTML(p0.nome)}</b><p class="rs-p">${escapeHTML(p0.frase)}</p>
+            <p class="rs-p rs-p-forte"><b>${p0.pc}%</b> dos meus treinos foram ${escapeHTML(p0.faixa)}</p>
+            <div class="rs-hora rs-hora-perfis">${c.perfis.map(p => `<div><span>${escapeHTML(p.nome)}</span><i><b style="width:${p.pc}%"></b></i><em>${p.pc}%</em></div>`).join('')}</div>`;
     }
     else if (c.s === 'horario') {
         const tot = Math.max(1, c.manha + c.tarde + c.noite), pc = v => Math.round(100 * v / tot);
@@ -3167,6 +3193,7 @@ function htmlRetroSlide(c) {
 }
 function htmlRetroMini(c) {
     if (c.s === 'ftreino' || c.s === 'fprato') return `<span class="rs-mini-img" style="background-image:url('${escapeHTML(c.fotos[0])}')"></span><span class="rs-mini-r">${RS_NOME[c.s]}</span><span class="rs-mini-n">${c.s === 'ftreino' ? '📸' : '🍽️'}</span>`;
+    if (c.s === 'horario' && Array.isArray(c.perfis) && c.perfis.length) return `<span class="rs-mini-r">${RS_NOME[c.s]}</span><span class="rs-mini-n longo">${escapeHTML(c.perfis[0].nome)}</span>`;
     if (c.s === 'horario') { const t = c.manha >= c.tarde && c.manha >= c.noite ? '☀️' : c.noite >= c.tarde ? '🌙' : '🌤️'; return `<span class="rs-mini-r">${RS_NOME[c.s]}</span><span class="rs-mini-n">${t}</span>`; }
     if (c.s === 'foto') return `<span class="rs-mini-img" style="background-image:url('${escapeHTML(c.foto.url)}')"></span><span class="rs-mini-r">${RS_NOME[c.s]}</span><span class="rs-mini-n longo">${c.foto.n} ❤️</span>`;
     const v = c.s === 'treinos' ? c.treinos : c.s === 'modalidade' ? c.modalidade : c.s === 'ofensiva' ? c.ofensiva : c.s === 'forca' ? (c.forca && c.forca.nome)
@@ -3178,7 +3205,7 @@ function htmlRetroMini(c) {
 // publica os stories escolhidos em sequência, sem abrir o editor
 async function publicarRetroStories(cards, musica = null, silencioso = false) {
     let ok = 0;
-    // música de fundo: sem adesivo, e continua de um story pro outro (como um vídeo só)
+    // música de fundo: sem adesivo, e continua de um story para o outro (como um vídeo só)
     const mus = musica && musica.id ? { id: musica.id, titulo: musica.titulo, artista: musica.artista, capa: musica.capa || '', ini: Math.round((Number(musica.ini) || 0) * 2) / 2, dur: 30, estilo: 'mini', x: 50, y: 84, s: 1, r: 0, oculto: 1, continua: 1 } : null;
     for (let k = 0; k < cards.length; k++) {
         if (!silencioso) toast(cards.length > 1 ? `Postando ${k + 1} de ${cards.length}...` : 'Postando...');
@@ -3237,12 +3264,12 @@ function escolherRetroStories(r, cards, aoFechar, musica = null) {
         f.querySelector('#rsLegenda').classList.toggle('hidden', !onde.feed);
         f.querySelector('.rs-esc-dica').textContent = onde.fora ? 'Instagram vai em vídeo; WhatsApp, em imagens. A música fica só no Pulso.'
             : onde.feed ? 'No feed vira um post só, em carrossel. Um por ano: se postar de novo, troca o anterior.'
-            : 'O Resumo é o card com tudo junto. Sozinho, ele abre o editor pra você personalizar.';
+            : 'O Resumo é o card com tudo junto. Sozinho, ele abre o editor para você personalizar.';
     };
     pintar();
     let postou = false;
     const fecharTudo = () => { postou = true; fechar(); if (aoFechar) aoFechar(true); };
-    // fechou sem postar (tocou fora ou puxou pra baixo): a retrospectiva volta a passar
+    // fechou sem postar (tocou fora ou puxou para baixo): a retrospectiva volta a passar
     new MutationObserver((_, ob) => { if (!document.body.contains(f)) { ob.disconnect(); if (!postou && aoFechar) aoFechar(false); } }).observe(document.body, { childList: true });
     f.addEventListener('click', e => {
         const od = e.target.closest('[data-onde]');
@@ -3400,6 +3427,16 @@ async function desenharRetroSlide(c) {
         const linhas = pos.length ? Math.max(...pos.map(p => p[1])) + 1 : 0;
         B.push({ h: 40 + linhas * (ch + gap), d: y => pos.forEach(([cc, ll, sp], k) => rvCobrir(g, imgs[k], cx - larg / 2 + cc * (cw + gap), y + 40 + ll * (ch + gap), cw * sp + gap * (sp - 1), ch, 26)) });
     }
+    else if (c.s === 'horario' && Array.isArray(c.perfis) && c.perfis.length) {
+        const p0 = c.perfis[0];
+        rot('Meu horário de treino'); mid(p0.nome, 120); par(p0.frase); par(`**${p0.pc}%** dos meus treinos foram ${p0.faixa}`);
+        B.push({ h: 60 + c.perfis.length * 90, d: y => c.perfis.forEach((p, k) => { const yy = y + 60 + k * 90;
+            g.font = `400 36px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.75)'; g.textAlign = 'left'; g.fillText(p.nome, 120, yy + 30);
+            rvRet(g, 470, yy + 6, 360, 30, 15); g.fillStyle = 'rgba(255,255,255,.08)'; g.fill();
+            const w = Math.max(30, 360 * p.pc / 100); const gr = g.createLinearGradient(470, 0, 470 + w, 0); grad.forEach((cc, i) => gr.addColorStop(i / Math.max(1, grad.length - 1), cc));
+            rvRet(g, 470, yy + 6, w, 30, 15); g.fillStyle = gr; g.fill();
+            g.font = `700 36px ${RV_FONTE}`; g.fillStyle = '#fff'; g.textAlign = 'right'; g.fillText(`${p.pc}%`, 960, yy + 32); }) });
+    }
     else if (c.s === 'horario') {
         const tot = Math.max(1, c.manha + c.tarde + c.noite), pc = v => Math.round(100 * v / tot);
         const top = c.manha >= c.tarde && c.manha >= c.noite ? 'manha' : c.noite >= c.tarde ? 'noite' : 'tarde';
@@ -3474,15 +3511,15 @@ async function gerarVideoRetro(telas, progresso) {
     if (!blob.size) return null;
     return new File([blob], `pulso-retrospectiva.${mime.includes('mp4') ? 'mp4' : 'webm'}`, { type: mime });
 }
-// painel "Agora leve pra fora": Instagram (vídeo) e WhatsApp (imagens), cada um com seu toque
+// painel "Agora leve para fora": Instagram (vídeo) e WhatsApp (imagens), cada um com seu toque
 async function painelForaRetro(corpo, lista, r, txtFeito) {
     const est = { insta: false, whats: false };
     let imagens = null, video = null, videoPct = 0, videoFalhou = false, resumoImg = null;
     const pintar = () => {
         const tudo = est.insta && est.whats;
         corpo.innerHTML = `${txtFeito ? `<div class="rf-feito">✓ ${txtFeito}</div>` : ''}
-            <h4>${tudo ? 'Tudo certo! 🎉' : 'Agora leve pra fora'}</h4>
-            <p class="rf-sub">${tudo ? 'Sua retrospectiva foi pro Instagram e pro WhatsApp.' : 'Toque em cada um. Abre o compartilhar do seu celular.'}</p>
+            <h4>${tudo ? 'Tudo certo! 🎉' : 'Agora leve para fora'}</h4>
+            <p class="rf-sub">${tudo ? 'Sua retrospectiva foi para o Instagram e para o WhatsApp.' : 'Toque em cada um. Abre o compartilhar do seu celular.'}</p>
             <button type="button" class="rf-bt${est.insta ? ' feito' : ''}" data-rf="insta"${!imagens || (!video && !videoFalhou) ? ' disabled' : ''}>
                 <span class="rf-ic rf-ig">▶</span><span><b>Instagram</b><small>${est.insta ? '✓ Enviado' : !imagens ? 'Preparando...' : video ? `Vídeo com ${lista.length} ${lista.length === 1 ? 'slide' : 'slides'} · ${Math.round(lista.length * 3)} s` : videoFalhou ? 'Imagem com o seu resumo' : `Gerando o vídeo... ${Math.round(videoPct * 100)}%`}</small></span><span class="rf-seta">›</span></button>
             <button type="button" class="rf-bt${est.whats ? ' feito' : ''}" data-rf="whats"${!imagens ? ' disabled' : ''}>
@@ -3514,7 +3551,7 @@ async function painelForaRetro(corpo, lista, r, txtFeito) {
         if (document.body.contains(corpo)) pintar();
     } catch (err) {
         console.error(err);
-        corpo.innerHTML = `<h4>Não deu pra preparar</h4><p class="rf-sub">Seu celular não conseguiu gerar as imagens. Tente de novo em instantes.</p>`;
+        corpo.innerHTML = `<h4>Não deu para preparar</h4><p class="rf-sub">Seu celular não conseguiu gerar as imagens. Tente de novo em instantes.</p>`;
     }
 }
 async function compartilharArquivosRetro(arquivos, salvar) {
@@ -3523,10 +3560,10 @@ async function compartilharArquivosRetro(arquivos, salvar) {
     } catch (e) { if (e && e.name === 'AbortError') return 'cancelou'; }
     // sem o compartilhar do celular: baixa os arquivos
     arquivos.forEach((a, k) => setTimeout(() => salvarImagem(a, a.name), k * 350));
-    toast(salvar ? 'Salvando na galeria...' : 'Seu celular não abriu o compartilhar. Salvei os arquivos pra você postar.', 'ok');
+    toast(salvar ? 'Salvando na galeria...' : 'Seu celular não abriu o compartilhar. Salvei os arquivos para você postar.', 'ok');
     return salvar ? 'ok' : 'baixou';
 }
-// ===== Story de treino/refeição levado pra fora do Pulso (Instagram e WhatsApp) =====
+// ===== Story de treino/refeição levado para fora do Pulso (Instagram e WhatsApp) =====
 // a imagem é o próprio story, do jeito que aparece no Pulso (foto, card, textos e adesivos), sem nada a mais por cima
 let h2cCarregando = null;
 function carregarH2C() {
@@ -3536,7 +3573,7 @@ function carregarH2C() {
 }
 async function fotografarStory(item) {
     const W = 1080, H = 1920, w = 405, h = 720;
-    // a imagem da foto vem do armazenamento; baixa antes pra não sair em branco
+    // a imagem da foto vem do armazenamento; baixa antes para não sair em branco
     const esperarImgs = el => Promise.all([...el.querySelectorAll('img')].map(im => im.complete && im.naturalWidth ? null : new Promise(ok => { im.onload = im.onerror = ok; setTimeout(ok, 8000); })));
     try {
         await carregarH2C();
@@ -3585,7 +3622,7 @@ async function gerarArquivoStory(item, arquivoLocal) {
     const cv = await fotografarStory(it);
     return new File([await blobDoCanvas(cv)], 'pulso-story.jpg', { type: 'image/jpeg' });
 }
-// monta o conteúdo do story (foto, card, textos, adesivos): usado no visualizador e na imagem pra compartilhar fora
+// monta o conteúdo do story (foto, card, textos, adesivos): usado no visualizador e na imagem para compartilhar fora
 function montarConteudoStory(content, item) {
     const st = item.style || {};
     const adesivoHTML = st.sticker
@@ -3621,7 +3658,7 @@ function montarConteudoStory(content, item) {
     }
 
 }
-// abre o painel "Agora leve pra fora" pra um story (só os destinos escolhidos)
+// abre o painel "Agora leve para fora" para um story (só os destinos escolhidos)
 async function abrirForaStory(o, destinos = { insta: true, whats: true }, txtFeito = '', aoFechar = null) {
     const pv = document.createElement('div');
     pv.className = 'rf-painel-fundo'; pv.id = 'rfPainel';
@@ -3635,14 +3672,14 @@ async function abrirForaStory(o, destinos = { insta: true, whats: true }, txtFei
     let arq = null;
     try {
         arq = await prepararArquivoStory(o.item, o.arquivo || null);
-    } catch (err) { console.error(err); corpo.innerHTML = '<h4>Não deu pra preparar</h4><p class="rf-sub">Tente de novo em instantes.</p>'; return; }
+    } catch (err) { console.error(err); corpo.innerHTML = '<h4>Não deu para preparar</h4><p class="rf-sub">Tente de novo em instantes.</p>'; return; }
     const est = { insta: false, whats: false };
     const lista = ['insta', 'whats'].filter(k => destinos[k]);
     const pintar = () => {
         const tudo = lista.every(k => est[k]);
         corpo.innerHTML = `${txtFeito ? `<div class="rf-feito">✓ ${txtFeito}</div>` : ''}
-            <h4>${tudo ? 'Tudo certo! 🎉' : 'Agora leve pra fora'}</h4>
-            <p class="rf-sub">${tudo ? 'Seu story foi compartilhado.' : 'Toque pra abrir o compartilhar do seu celular.'}</p>
+            <h4>${tudo ? 'Tudo certo! 🎉' : 'Agora leve para fora'}</h4>
+            <p class="rf-sub">${tudo ? 'Seu story foi compartilhado.' : 'Toque para abrir o compartilhar do seu celular.'}</p>
             ${destinos.insta ? `<button type="button" class="rf-bt${est.insta ? ' feito' : ''}" data-rf="insta"><span class="rf-ic rf-ig">▶</span><span><b>Instagram</b><small>${est.insta ? '✓ Enviado' : 'Seu story, igual ao do Pulso'}</small></span><span class="rf-seta">›</span></button>` : ''}
             ${destinos.whats ? `<button type="button" class="rf-bt${est.whats ? ' feito' : ''}" data-rf="whats"><span class="rf-ic rf-wa">💬</span><span><b>WhatsApp Status</b><small>${est.whats ? '✓ Enviado' : 'Seu story, igual ao do Pulso'}</small></span><span class="rf-seta">›</span></button>` : ''}
             <button type="button" class="rf-salvar" data-rf="salvar">Salvar na galeria para publicar depois</button>`;
@@ -3705,7 +3742,7 @@ async function executarRetro(o) {
             if (!ok) { falhou = true; break; }
             feitos.push(ps.k); pintar(null);
         }
-        if (falhou) { pv.querySelector('.rf-x').classList.remove('hidden'); corpo.insertAdjacentHTML('beforeend', '<p class="rf-erro">Não deu pra terminar. Confira sua internet e tente de novo.</p>'); return; }
+        if (falhou) { pv.querySelector('.rf-x').classList.remove('hidden'); corpo.insertAdjacentHTML('beforeend', '<p class="rf-erro">Não deu para terminar. Confira sua internet e tente de novo.</p>'); return; }
         lsSet(`pulso-retroano-postou-${state.session.user.id}-${retroAnoAtual()}`, '1');
         if (!(state.profile && state.profile.is_admin)) { const sl = document.getElementById('retroAnoSlot'); if (sl) sl.innerHTML = ''; }
     }
@@ -3738,6 +3775,8 @@ async function retroMusica(r) {
 }
 // o Resumo (um card com o ano inteiro): último slide da apresentação e opção na hora de postar
 function horarioRetro(r) {
+    const pfs = r && perfisDoHorario(r.horas);
+    if (pfs && pfs.length) return pfs[0].nome;
     const h = r && r.horario; if (!h) return null;
     const m = Number(h.manha) || 0, t = Number(h.tarde) || 0, n = Number(h.noite) || 0;
     if (m + t + n < 5) return null;
@@ -3814,7 +3853,7 @@ async function abrirRetroAno() {
         tocarTrilha(m);
     };
     retroMusica(r).then(m => { if (m && document.body.contains(tela)) usarMusica(m); });
-    // segurar = pausa (o slide e a barrinha param); arrastar pra baixo = fecha
+    // segurar = pausa (o slide e a barrinha param); arrastar para baixo = fecha
     let toque = null, ignorarClique = false;
     palco.addEventListener('pointerdown', e => {
         if (e.button > 0) return;
@@ -3910,7 +3949,7 @@ document.addEventListener('click', e => {
     abrirRetroAno();
 });
 
-// ---- IA com foto: cardápio, geladeira e foto pro Coach ----
+// ---- IA com foto: cardápio, geladeira e foto para o Coach ----
 function contextoCurtoIA() {
     const p = state.profile || {};
     const obj = (OBJETIVOS.find(o => o[0] === p.goal) || [])[1];
@@ -3933,7 +3972,7 @@ async function abrirAjudaRefeicao(task, file) {
     const sheet = document.createElement('div');
     sheet.id = 'iaRefSheet';
     sheet.className = 'sheet on ia-ref-sheet';
-    const titulo = task === 'cardapio' ? 'Melhores escolhas do cardápio' : 'O que dá pra fazer';
+    const titulo = task === 'cardapio' ? 'Melhores escolhas do cardápio' : 'O que dá para fazer';
     sheet.innerHTML = `<div class="sheet-card"><div class="sheet-handle"></div><h3 class="sheet-title">${titulo}</h3>
         <div class="ia-carregando-txt"><div class="spinner"></div><span>${task === 'cardapio' ? 'Lendo o cardápio...' : 'Olhando o que você tem...'}</span></div></div>`;
     document.body.appendChild(sheet);
@@ -3949,7 +3988,7 @@ async function abrirAjudaRefeicao(task, file) {
                 <div><b>${escapeHTML(x.prato || x.nome || '')}</b>${x.tempo_min ? `<small class="iar-tempo">${Number(x.tempo_min)} min</small>` : ''}<p>${escapeHTML(x.porque || x.como || '')}</p></div>
             </div>`).join('')}</div>` : `<p class="faixa-nota">${task === 'cardapio' ? 'Não consegui ler esse cardápio. Tenta uma foto mais de perto e com luz.' : 'Não consegui ver os alimentos. Tenta uma foto mais aberta e com luz.'}</p>`}
             ${r.dica ? `<p class="iar-dica">💡 ${escapeHTML(r.dica)}</p>` : ''}
-            <p class="iar-nota">Depois de comer, tire a foto do prato pra a IA dar a nota e valer ponto.</p>
+            <p class="iar-nota">Depois de comer, tire a foto do prato para a IA dar a nota e valer ponto.</p>
             <div class="sheet-footer"><button class="btn-primary" data-iar-fechar>Entendi</button></div>`;
     } catch (e) {
         console.warn('vision-tools', e);
@@ -3996,7 +4035,7 @@ async function enviarFotoAoCoach(file) {
 // ---- Toque com vibração leve (Android; no iPhone o navegador ignora) ----
 function vibrar(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (_) {} }
 
-// ---- Puxar pra baixo pra atualizar (feed, notificações, mensagens, evolução) ----
+// ---- Puxar para baixo para atualizar (feed, notificações, mensagens, evolução) ----
 (function puxarPraAtualizar() {
     const TELAS = { feed: () => renderFeed(), notifications: () => renderNotifications(), messages: () => renderMessages(), progress: () => renderProgress(), profile: () => renderProfile() };
     let y0 = null, puxou = 0, ind = null, ativo = false;
@@ -4047,7 +4086,7 @@ async function alternarSilenciar(uid, nome) {
     state.profile.silenciados = [...lista];
     const { error } = await sb.from('profiles').update({ silenciados: state.profile.silenciados }).eq('id', state.session.user.id);
     if (error) { toast('Não consegui agora. Tente de novo.', 'err'); return; }
-    toast(silenciar ? `${nome || 'Pessoa'} silenciada. Os posts e stories somem do seu feed.` : `${nome || 'Pessoa'} voltou pro seu feed.`, 'ok');
+    toast(silenciar ? `${nome || 'Pessoa'} silenciada. Os posts e stories somem do seu feed.` : `${nome || 'Pessoa'} voltou para o seu feed.`, 'ok');
 }
 
 // ---- Carrossel de fotos no post ----
@@ -4062,7 +4101,7 @@ async function alternarSilenciar(uid, nome) {
     }, true);
 })();
 
-// ---- Enviar post pra alguém no chat ----
+// ---- Enviar post para alguém no chat ----
 // Qualquer post seu (até os antigos) vira story: abre o editor com a foto e o card
 // fundo do story: a própria foto do post bem desfocada e escurecida (1080x1920)
 async function fundoDesfocado(file) {
@@ -4076,16 +4115,16 @@ async function fundoDesfocado(file) {
     const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.86));
     return blob ? new File([blob], 'fundo.jpg', { type: 'image/jpeg' }) : null;
 }
-// "Adicionar ao story": card do post (foto, @, legenda e música) que leva pro post quando tocado
+// "Adicionar ao story": card do post (foto, @, legenda e música) que leva para o post quando tocado
 async function adicionarPostAoStory(id) {
     const { data: post } = await sb.from('posts').select('*, user:profiles!user_id (id, username, display_name, avatar_url)').eq('id', id).maybeSingle();
     if (!post) { toast('Não achei esse post', 'err'); return; }
     const eu = state.session.user.id, meu = post.user_id === eu;
-    if (!meu && (post.visibility || 'public') !== 'public') { toast('Só dá pra compartilhar post público', 'err'); return; }
+    if (!meu && (post.visibility || 'public') !== 'public') { toast('Só dá para compartilhar post público', 'err'); return; }
     if (meu && post.kind === 'workout') { await publicarStoryTreino(post); return; }
     const foto = post.image_url && !ehPrivada(post.image_url) ? post.image_url : null;
     if (!foto) {
-        if (!meu) { toast('Esse post não tem foto pra compartilhar', 'err'); return; }
+        if (!meu) { toast('Esse post não tem foto para compartilhar', 'err'); return; }
         await abrirEditorComCard({ card: null });
         const t = $('#scText'); if (t && post.caption) { t.value = post.caption; ajustarAlturaTextoStory(); atualizarBotaoPublicarStory(); }
         return;
@@ -4215,7 +4254,7 @@ function contarUsoAba(v) {
     try {
         const k = 'pulso-uso-' + state.session.user.id;
         const u = JSON.parse(localStorage.getItem(k) || '{}');
-        // peso maior pro uso recente: o histórico vai "esfriando"
+        // peso maior para o uso recente: o histórico vai "esfriando"
         Object.keys(u).forEach(x => { u[x] = Math.round(u[x] * 0.97 * 100) / 100; });
         u[v] = (u[v] || 0) + 1;
         localStorage.setItem(k, JSON.stringify(u));
@@ -4305,7 +4344,7 @@ async function renderCompare() {
                     <button class="topbar-back" data-act="go-progress">←</button>
                     <div class="topbar-title">Antes e depois</div><div style="width:28px"></div>
                 </div>
-                <div class="grid-empty">Você precisa de pelo menos duas fotos registradas pra montar a comparação.</div>
+                <div class="grid-empty">Você precisa de pelo menos duas fotos registradas para montar a comparação.</div>
             </div>`;
         return;
     }
@@ -4375,7 +4414,7 @@ async function renderCompare() {
             </div>
 
             <h3 class="edit-section-title">Escolha as fotos</h3>
-            <p class="chart-foot" style="text-align:left">Toque numa foto pra usar como "antes", toque de novo pra usar como "depois".</p>
+            <p class="chart-foot" style="text-align:left">Toque numa foto para usar como "antes", toque de novo para usar como "depois".</p>
             <div class="ig-grid cmp-grid">
                 ${fotos.map(f => `<div class="grid-item${f.id === state.cmpA ? ' sel-a' : ''}${f.id === state.cmpB ? ' sel-b' : ''}" data-act="cmp-pick" data-id="${f.id}">
                     <img src="${f.image_url}" loading="lazy">
@@ -4453,7 +4492,7 @@ async function manterPushAtivo() {
 const NOTIF_TIPOS = [
     ['curtidas', 'Curtidas', 'Quando curtirem seus posts'],
     ['comentarios', 'Comentários e menções', 'Comentários, respostas e quando te marcarem'],
-    ['seguidores', 'Seguidores', 'Novos seguidores e pedidos pra seguir'],
+    ['seguidores', 'Seguidores', 'Novos seguidores e pedidos para seguir'],
     ['mensagens', 'Mensagens', 'Conversas no chat'],
     ['desafios', 'Desafios', 'Convites, placar e reta final'],
     ['lembretes', 'Lembrete da ofensiva', 'No seu horário, se ainda não registrou nada'],
@@ -4542,7 +4581,7 @@ async function checkDailyReminder() {
             if (feitos < meta && meta - feitos >= restam - 1) {
                 const dia = nomeDia.charAt(0).toUpperCase() + nomeDia.slice(1);
                 corpo = meta - feitos >= restam
-                    ? `${dia} e ${feitos} de ${meta} treinos da semana. Dá pra fechar se treinar todo dia até domingo, bora hoje?`
+                    ? `${dia} e ${feitos} de ${meta} treinos da semana. Dá para fechar se treinar todo dia até domingo, bora hoje?`
                     : `${dia} e ${feitos} de ${meta} treinos da semana. Um hoje deixa a meta bem encaminhada.`;
             }
         }
@@ -4550,7 +4589,7 @@ async function checkDailyReminder() {
             // já definido
         } else if (janela === 'tarde') {
             if ((w.total_ml || 0) === 0) corpo = 'Registre quanto de água você bebeu hoje, leva 5 segundos.';
-            else if ((w.pct || 0) < 100) corpo = `Faltam ${formatLitros(Math.max(0, w.goal_ml - w.total_ml))} pra sua meta de água.`;
+            else if ((w.pct || 0) < 100) corpo = `Faltam ${formatLitros(Math.max(0, w.goal_ml - w.total_ml))} para sua meta de água.`;
             else if (!treinos) corpo = 'Água em dia. Ainda dá tempo de registrar um treino.';
         } else if (janela === 'noite') {
             if (!treinos) corpo = 'Fechando o dia: registre o que você fez hoje.';
@@ -4565,7 +4604,7 @@ async function checkDailyReminder() {
     }
 }
 
-// ---- Convite pra ativar os lembretes (o celular exige um toque da pessoa) ----
+// ---- Convite para ativar os lembretes (o celular exige um toque da pessoa) ----
 function talvezConvidarLembretes() {
     const p = state.profile;
     if (!p) return;
@@ -4582,7 +4621,7 @@ function talvezConvidarLembretes() {
     sheet.innerHTML = `<div class="sheet-card">
         <div class="sheet-handle"></div>
         <h3 class="sheet-title">Quer que eu te avise?</h3>
-        <p class="sheet-sub">Pra não perder a ofensiva, e saber na hora quando curtirem, comentarem ou te mandarem mensagem. Você escolhe o que recebe em Configurações.</p>
+        <p class="sheet-sub">Para não perder a ofensiva, e saber na hora quando curtirem, comentarem ou te mandarem mensagem. Você escolhe o que recebe em Configurações.</p>
         <div class="sheet-footer">
             <button class="btn-ghost" id="lbNao">Agora não</button>
             <button class="btn-primary" id="lbSim">Ativar</button>
@@ -4594,7 +4633,7 @@ function talvezConvidarLembretes() {
         let perm = Notification.permission;
         if (perm === 'default') perm = await Notification.requestPermission();
         sheet.remove();
-        if (perm !== 'granted') { toast('O celular não liberou os avisos. Dá pra ativar depois em Configurações.', 'err'); return; }
+        if (perm !== 'granted') { toast('O celular não liberou os avisos. Dá para ativar depois em Configurações.', 'err'); return; }
         try { await ligarPush(); } catch (_) {}
         localStorage.setItem('pulso-reminder', 'on');
         sb.from('profiles').update({ reminders_on: true }).eq('id', state.session.user.id).then(() => {});
@@ -4678,7 +4717,7 @@ async function hydrateLembretes() {
     }
 }
 
-// Botão de tela vazia dentro de uma folha: fecha a folha ao seguir pro próximo passo
+// Botão de tela vazia dentro de uma folha: fecha a folha ao seguir para o próximo passo
 document.addEventListener('click', e => {
     const b = e.target.closest('.vazio-acao [data-act]'); if (!b) return;
     const sh = b.closest('.sheet'); if (sh && sh.id !== 'composerSheet') setTimeout(() => { sh.remove(); document.body.style.overflow = ''; }, 0);
@@ -4879,7 +4918,7 @@ function agruparNiveis(lista) {
     lista.forEach(a => { if (!usados.has(a.code)) saida.push({ ...a, codeAtual: a.code, okTotal: a.ok }); });
     return saida;
 }
-// Quando cada conquista foi ganha (pra mostrar o selo "nova" por 7 dias)
+// Quando cada conquista foi ganha (para mostrar o selo "nova" por 7 dias)
 function datasConquistas() {
     try { return JSON.parse(localStorage.getItem('pulso-conq-datas-' + state.session.user.id) || '{}'); } catch (_) { return {}; }
 }
@@ -4982,7 +5021,7 @@ function openReportSheet(uid, nome, postId) {
     sheet.innerHTML = `<div class="sheet-card">
         <div class="sheet-handle"></div>
         <h3 class="sheet-title">Denunciar</h3>
-        <p class="sheet-sub">A denúncia vai só pra administração do app. ${escapeHTML(nome || '')} não fica sabendo.</p>
+        <p class="sheet-sub">A denúncia vai só para administração do app. ${escapeHTML(nome || '')} não fica sabendo.</p>
         <div class="report-list">
             ${motivos.map(([v, t]) => `<button type="button" class="report-opt" data-reason="${v}">${t}</button>`).join('')}
         </div>
@@ -5126,7 +5165,7 @@ function mostrarConquista(conq, extras) {
 }
 
 // ---- Ler print de treino ----
-// Pra IA: sempre reconverte em JPEG (PNG, WEBP e HEIC davam leitura falha)
+// Para IA: sempre reconverte em JPEG (PNG, WEBP e HEIC davam leitura falha)
 function imagemJpegParaIA(file, maxSide = 1280, quality = 0.88) {
     return new Promise((resolve, reject) => {
         const img = new Image();
@@ -5204,12 +5243,12 @@ async function refreshReportCard() {
     const prontas = Number(semanas || 0);
     if (!relatorio && prontas < 3) { box.innerHTML = ''; box.style.display = 'none'; return; }
     box.style.display = '';
-    const explica = '<p class="pd-explica">A IA cruza seu sono, água, treinos e refeições das últimas 10 semanas pra achar o que funciona pra você.</p>';
+    const explica = '<p class="pd-explica">A IA cruza seu sono, água, treinos e refeições das últimas 10 semanas para achar o que funciona para você.</p>';
     const cab = '<div class="chart-head"><span class="chart-title">Seus padrões</span><span class="chart-legend">últimas 10 semanas</span></div>';
     if (!relatorio) {
         if (lsGet('pulso-relatorio-avisado') !== 'sim') {
             lsSet('pulso-relatorio-avisado', 'sim');
-            setTimeout(() => toast('Você já tem dados pra IA achar seus padrões. Role até o fim do Resumo.', 'ok'), 800);
+            setTimeout(() => toast('Você já tem dados para IA achar seus padrões. Role até o fim do Resumo.', 'ok'), 800);
         }
         box.innerHTML = `${cab}${explica}<div class="pd-rod"><small></small><button class="bt-min" data-act="gerar-relatorio">Gerar meus padrões</button></div>`;
         return;
@@ -5269,7 +5308,7 @@ REGRAS DA RESPOSTA:
 - Português do Brasil, jeito simples e direto. Cada campo com UMA frase curta (até 25 palavras).
 - "funciona": o padrão bom mais forte, citando números reais das semanas.
 - "atencao": o que atrapalha ou caiu, também com números reais.
-- "tente": UMA sugestão prática pra próxima semana, ligada ao objetivo da pessoa.
+- "tente": UMA sugestão prática para próxima semana, ligada ao objetivo da pessoa.
 - Só afirme uma relação se ela aparecer em pelo menos 3 semanas. Se não houver relação clara, diga isso com honestidade.
 - Não fale de emagrecer se o objetivo dela não for esse.
 Formato do JSON: {"funciona": "...", "atencao": "...", "tente": "..."}`;
@@ -5385,7 +5424,7 @@ async function prepararSono() {
     campoData.value = ontem;
     mostrarDataSono();
     campoData.max = hojeISO();                                   // nunca no futuro
-    campoData.min = isoDe(new Date(Date.now() - 7 * 86400000));  // até 7 dias pra trás
+    campoData.min = isoDe(new Date(Date.now() - 7 * 86400000));  // até 7 dias para trás
 
     const { data } = await sb.rpc('sleep_summary');
     const s = (data && data[0]) || {};
@@ -5515,7 +5554,7 @@ function openSleepSheet() {
     sheet.innerHTML = `<div class="sheet-card">
         <div class="sheet-handle"></div>
         <h3 class="sheet-title">Quanto você dormiu?</h3>
-        <p class="sheet-sub">A noite que já passou. Só você vê, e dá pra ajustar depois.</p>
+        <p class="sheet-sub">A noite que já passou. Só você vê, e dá para ajustar depois.</p>
         <div class="field">
             <label>Horas de sono</label>
             <div class="stepper" data-target="slHours" data-min="0" data-max="16" data-step="0.5" data-default="7.5">
@@ -5527,7 +5566,7 @@ function openSleepSheet() {
         <div class="field">
             <label>Dia</label>
             <input type="date" id="slDate" value="${ontem}" max="${ontem}">
-            <p class="field-hint">Por padrão vem o dia de ontem, a noite que você acabou de dormir. Dá pra escolher dias anteriores.</p>
+            <p class="field-hint">Por padrão vem o dia de ontem, a noite que você acabou de dormir. Dá para escolher dias anteriores.</p>
         </div>
         <div class="sheet-footer">
             <button class="btn-ghost" id="slCancel">Cancelar</button>
@@ -5582,7 +5621,7 @@ async function refreshWaterProgress() {
             <span class="wtr-goal">de ${formatLitros(w.goal_ml)} hoje</span>
         </div>
         <div class="wtr-track"><div class="wtr-fill" style="width:${w.pct}%"></div></div>
-        <div class="wtr-hint">${falta > 0 ? `Faltam ${formatLitros(falta)} pra bater a meta de hoje.` : 'Meta do dia batida! 🎉'}</div>
+        <div class="wtr-hint">${falta > 0 ? `Faltam ${formatLitros(falta)} para bater a meta de hoje.` : 'Meta do dia batida! 🎉'}</div>
     `;
 }
 
@@ -5641,8 +5680,8 @@ function mostrarHistBusca() {
     carregarSugestoes(15).then(sug => {
         const s = document.getElementById('buscaSugestoes');
         if (!s) return;
-        s.innerHTML = sug.length ? `<div class="busca-topo"><span>Sugestões pra você</span></div>${sug.map(linhaSugestao).join('')}`
-            : (lista.length ? '' : '<div class="log-empty">Digite pra encontrar gente no Pulso.</div>');
+        s.innerHTML = sug.length ? `<div class="busca-topo"><span>Sugestões para você</span></div>${sug.map(linhaSugestao).join('')}`
+            : (lista.length ? '' : '<div class="log-empty">Digite para encontrar gente no Pulso.</div>');
     });
 }
 function renderSearch() {
@@ -5780,7 +5819,7 @@ async function renderNotifications() {
     if (!box) return;
     if (error) { box.innerHTML = `<p style="color:var(--danger)">Erro: ${error.message}</p>`; return; }
     const pedidosHTML = (pedidos && pedidos.length) ? `<div class="freq-box">
-        <div class="freq-titulo"><span>Pedidos pra seguir você</span>${pedidos.length > 1 ? `<button class="btn-mini" data-act="aprovar-todos">Aprovar todos</button>` : ''}</div>
+        <div class="freq-titulo"><span>Pedidos para seguir você</span>${pedidos.length > 1 ? `<button class="btn-mini" data-act="aprovar-todos">Aprovar todos</button>` : ''}</div>
         ${pedidos.map(u => `<div class="freq-row" data-act="view-user" data-uid="${u.id}">
             ${avatarHTML(u, 'sm')}
             <div class="freq-info">
@@ -5800,7 +5839,7 @@ async function renderNotifications() {
         return;
     }
     if (!data || data.length === 0) {
-        box.innerHTML = vazioAcao('sino', 'Nenhum aviso por enquanto', 'Quando alguém curtir, comentar, seguir você ou te chamar pra um desafio, aparece aqui.', 'Encontrar pessoas', 'data-act="m-go" data-view="search"');
+        box.innerHTML = vazioAcao('sino', 'Nenhum aviso por enquanto', 'Quando alguém curtir, comentar, seguir você ou te chamar para um desafio, aparece aqui.', 'Encontrar pessoas', 'data-act="m-go" data-view="search"');
         await sb.rpc('mark_notifications_read');
         updateNotifBadge();
         return;
@@ -5824,7 +5863,7 @@ async function renderNotifications() {
             emo = '❤️'; texto = `${nomesGrupo(n)} ${n.outros > 0 ? 'curtiram' : 'curtiu'} ${oQueFoi(n.post_id)}`;
             act = ` data-act="view-post" data-id="${n.post_id}"`; n._mini = miniPost(n.post_id);
         } else if (n.kind === 'follow' && n.outros > 0) {
-            emo = '👤'; texto = `${nomesGrupo(n)} começaram a te seguir<span class="nt-sub">Toque pra ver e seguir de volta</span>`;
+            emo = '👤'; texto = `${nomesGrupo(n)} começaram a te seguir<span class="nt-sub">Toque para ver e seguir de volta</span>`;
             act = ' data-act="nt-expandir"';
             n._lista = (n.atores || []).map(a => `<div class="nt-pessoa" data-act="view-user" data-uid="${a.id}">${avatarHTML(a, 'sm')}<b class="nt-nm">${escapeHTML(a.display_name || a.username || '')}</b>${!jaSigo.has(a.id) ? (jaPedi.has(a.id) ? `<button class="btn-mini feito" data-act="cancelar-pedido-notif" data-uid="${a.id}" data-nome="${escapeHTML(a.display_name || '')}">Solicitado</button>` : `<button class="btn-mini" data-act="seguir-de-volta" data-uid="${a.id}">Seguir de volta</button>`) : '<small>seguindo</small>'}</div>`).join('');
         } else if (n.kind === 'follow') {
@@ -5834,7 +5873,7 @@ async function renderNotifications() {
                     : `<button class="btn-mini" data-act="seguir-de-volta" data-uid="${n.actor_id}">Seguir de volta</button>`}</span>` : '');
             act = ` data-act="view-user" data-uid="${n.actor_id}"`;
         } else if (n.kind === 'follow_aceito') {
-            emo = '✅'; texto = `<b>${quem}</b> aceitou seu pedido pra seguir`;
+            emo = '✅'; texto = `<b>${quem}</b> aceitou seu pedido para seguir`;
             act = ` data-act="view-user" data-uid="${n.actor_id}"`;
         } else if (n.kind === 'convite_bonus') {
             emo = '🎁'; texto = `Você ganhou <b>10 pontos</b> por entrar pelo convite de <b>${quem}</b>`;
@@ -5858,7 +5897,7 @@ async function renderNotifications() {
             emo = '@'; texto = `<b>${quem}</b> mencionou você num comentário`;
             act = ` data-act="abrir-comentarios" data-id="${n.post_id}"`;
         } else if (n.kind === 'depoimento') {
-            emo = '✍️'; texto = `<b>${quem}</b> deixou um depoimento pra você`;
+            emo = '✍️'; texto = `<b>${quem}</b> deixou um depoimento para você`;
             act = ` data-act="abrir-depoimentos"`;
         } else if (n.kind === 'post_no_story') {
             emo = '↻'; texto = `<b>${quem}</b> compartilhou seu post no story`;
@@ -5897,7 +5936,7 @@ async function renderNotifications() {
             emo = '🟢'; texto = `Os times do desafio <b>${escapeHTML(n.challenge_name || '')}</b> foram montados! Veja em qual você está.`;
             act = ` data-act="open-painel-desafio" data-id="${n.challenge_id}"`;
         } else if (n.kind === 'organizacao_recebida') {
-            emo = '🗝️'; texto = `<b>${quem}</b> passou pra você a organização do desafio <b>${escapeHTML(n.challenge_name || '')}</b>`;
+            emo = '🗝️'; texto = `<b>${quem}</b> passou para você a organização do desafio <b>${escapeHTML(n.challenge_name || '')}</b>`;
             act = ` data-act="open-painel-desafio" data-id="${n.challenge_id}"`;
         } else if (n.kind === 'time_passou') {
             emo = '🟢'; texto = `Seu time passou na frente no desafio <b>${escapeHTML(n.challenge_name || '')}</b>! Bora segurar.`;
@@ -5913,7 +5952,7 @@ async function renderNotifications() {
             emo = '⚡';
             act = ` data-act="x1-abrir" data-id="${m.x1 || ''}"`;
             const ate = m.ate ? new Date(m.ate + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long' }).split('-')[0] : '';
-            texto = n.kind === 'x1_convite' ? `<b>${quem}</b> te desafiou pro X1`
+            texto = n.kind === 'x1_convite' ? `<b>${quem}</b> te desafiou para o X1`
                 : n.kind === 'x1_aceito' ? `<b>${quem}</b> aceitou seu X1. Valendo${ate ? ' até ' + escapeHTML(ate) : ''}!`
                 : n.kind === 'x1_passou' ? `<b>${quem}</b> te passou no X1${m.placar ? '. ' + escapeHTML(m.placar) : ''}`
                 : m.empate ? `Seu X1 com <b>${quem}</b> acabou empatado${m.placar ? ': ' + escapeHTML(m.placar) : ''}`
@@ -5933,16 +5972,16 @@ async function renderNotifications() {
             if (n.challenge_id) act = ` data-act="open-challenge" data-id="${n.challenge_id}"`;
             else if (m.abrir === 'retroano') act = ' data-ra="abrir"';
         } else if (n.kind === 'desafio_convite') {
-            emo = '🏆'; texto = `<b>${quem}</b> te convidou pro desafio <b>${escapeHTML(n.challenge_name || '')}</b>`;
+            emo = '🏆'; texto = `<b>${quem}</b> te convidou para o desafio <b>${escapeHTML(n.challenge_name || '')}</b>`;
             act = ` data-act="open-challenge" data-id="${n.challenge_id}"`;
         } else if (n.kind === 'desafio_aceito') {
-            emo = '🏆'; texto = `Seu pedido pra entrar no desafio <b>${escapeHTML(n.challenge_name || '')}</b> foi aceito`;
+            emo = '🏆'; texto = `Seu pedido para entrar no desafio <b>${escapeHTML(n.challenge_name || '')}</b> foi aceito`;
             act = ` data-act="open-challenge" data-id="${n.challenge_id}"`;
         } else if (n.body === 'incentivo') {
-            emo = '💪'; texto = `<b>${quem}</b> mandou força pra você no desafio <b>${escapeHTML(n.challenge_name || '')}</b>`;
+            emo = '💪'; texto = `<b>${quem}</b> mandou força para você no desafio <b>${escapeHTML(n.challenge_name || '')}</b>`;
             act = ` data-act="open-challenge" data-id="${n.challenge_id}"`;
-        } else if (n.body === 'pediu pra entrar') {
-            emo = '🙋'; texto = `<b>${quem}</b> pediu pra entrar no desafio <b>${escapeHTML(n.challenge_name || '')}</b>`;
+        } else if (n.body === 'pediu para entrar') {
+            emo = '🙋'; texto = `<b>${quem}</b> pediu para entrar no desafio <b>${escapeHTML(n.challenge_name || '')}</b>`;
             act = ` data-act="open-challenge" data-id="${n.challenge_id}"`;
         } else {
             emo = '🏆'; texto = `<b>${quem}</b> te adicionou no desafio <b>${escapeHTML(n.challenge_name || '')}</b>`;
@@ -6002,8 +6041,8 @@ function renderRules() {
 
             <div class="rule-card destaque">
                 <div class="rule-head"><span class="rule-emo">📉</span><div><h4>Perda de peso</h4><span class="rule-pts">25 pontos por 1%</span></div></div>
-                <p class="rule-text">A conta é proporcional ao seu peso inicial, então é justa pra qualquer ponto de partida. Cada 1% perdido vale <b>25 pontos</b>, pagos uma única vez por marco.</p>
-                <p class="rule-text">Pra cuidar da sua saúde, a pontuação acompanha um ritmo seguro: no máximo <b>1% por semana</b>. Se você perder mais rápido, nada se perde: o restante é pago nas semanas seguintes, conforme você registra o peso.</p>
+                <p class="rule-text">A conta é proporcional ao seu peso inicial, então é justa para qualquer ponto de partida. Cada 1% perdido vale <b>25 pontos</b>, pagos uma única vez por marco.</p>
+                <p class="rule-text">Para cuidar da sua saúde, a pontuação acompanha um ritmo seguro: no máximo <b>1% por semana</b>. Se você perder mais rápido, nada se perde: o restante é pago nas semanas seguintes, conforme você registra o peso.</p>
                 <p class="rule-note">Se o peso subir e descer de novo, você não perde o que já conquistou.</p>
             </div>
 
@@ -6037,9 +6076,9 @@ function renderPrivacy() {
             <div class="install-card">
                 <h4>Quem vê o quê</h4>
                 <p class="priv-text">Peso, medidas e histórico de saúde são <b>só seus</b>. Ninguém mais vê, nem o administrador pelo app.</p>
-                <p class="priv-text">Refeições ficam privadas por padrão. Só vão pro feed se você escolher publicar.</p>
+                <p class="priv-text">Refeições ficam privadas por padrão. Só vão para o feed se você escolher publicar.</p>
                 <p class="priv-text">Dentro de um desafio, e só enquanto ele durar, os participantes veem o peso atual, a cintura e o percentual perdido uns dos outros. Quando o desafio acaba ou você sai, esse acesso some.</p>
-                <p class="priv-text">Treinos aparecem no seu perfil pra quem visitar. Posts seguem a privacidade que você escolher em cada um.</p>
+                <p class="priv-text">Treinos aparecem no seu perfil para quem visitar. Posts seguem a privacidade que você escolher em cada um.</p>
             </div>
             <div class="install-card">
                 <h4>Inteligência artificial</h4>
@@ -6101,7 +6140,7 @@ function convidarParaInstalar(forcar = false) {
     const somarIco = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
     let corpo;
     if (navegadorDeApp()) {
-        corpo = `<p class="sheet-sub">Você abriu o Pulso de dentro de outro app, e por aqui não dá pra instalar. Copie o link e abra no ${ap === 'iphone' ? '<b>Safari</b>' : '<b>Chrome</b>'}.</p>
+        corpo = `<p class="sheet-sub">Você abriu o Pulso de dentro de outro app, e por aqui não dá para instalar. Copie o link e abra no ${ap === 'iphone' ? '<b>Safari</b>' : '<b>Chrome</b>'}.</p>
             <button class="btn-primary inst-ok" id="instCopiar">Copiar link do Pulso</button>`;
     } else if (state.deferredPrompt) {
         corpo = `<p class="sheet-sub">Fica com ícone próprio, abre em tela cheia e mais rápido, e recebe os lembretes do dia.</p>
@@ -6169,7 +6208,7 @@ function renderInstall() {
                 <p class="install-note">Precisa ser pelo navegador <b>Safari</b>. Pelo Chrome do iPhone não funciona.</p>
                 <ol class="install-steps">
                     <li>Abra o Pulso no <b>Safari</b>.</li>
-                    <li>Toque no botão <b>Compartilhar</b>, o quadrado com a seta pra cima, na barra de baixo.</li>
+                    <li>Toque no botão <b>Compartilhar</b>, o quadrado com a seta para cima, na barra de baixo.</li>
                     <li>Role as opções e toque em <b>Adicionar à Tela de Início</b>.</li>
                     <li>Se quiser, mude o nome que vai aparecer embaixo do ícone.</li>
                     <li>Toque em <b>Adicionar</b>, no canto superior direito.</li>
@@ -6282,7 +6321,7 @@ function renderSettings() {
             <div class="cfg-grupo">
                 <div class="cfg-titulo">App</div>
                 ${linhaConfig('cfg-page', 'tema', 'Aparência', tema, ' data-page="set-appearance"')}
-                ${linhaSwitch('toggle-prontidao', 'ajustes', 'Prontidão do dia', 'De manhã, 3 toques pro coach ajustar seu treino', prontidaoLigada())}
+                ${linhaSwitch('toggle-prontidao', 'ajustes', 'Prontidão do dia', 'De manhã, 3 toques para o coach ajustar seu treino', prontidaoLigada())}
                 ${linhaConfig('go-install', 'instalar', 'Instalar na tela inicial')}
                 ${p.is_admin ? linhaConfig('export-data', 'baixar', 'Baixar meus dados') : ''}
             </div>
@@ -6336,7 +6375,7 @@ async function renderPaginaConfig(page) {
             'Numa conta privada, só quem você aprovar vê seus posts, treinos e stories, mesmo os marcados como públicos.',
             'is_private', p.is_private ? '1' : '0', [
                 ['0', 'Pública', 'Qualquer pessoa vê o que você posta como público. Seguir é na hora.'],
-                ['1', 'Privada', 'Cada pedido pra seguir passa por você.'],
+                ['1', 'Privada', 'Cada pedido para seguir passa por você.'],
             ]);
     } else if (page === 'set-messages') {
         c.innerHTML = paginaOpcoes('Mensagens',
@@ -6353,7 +6392,7 @@ async function renderPaginaConfig(page) {
     } else if (page === 'set-notifs') {
         const todasOff = NOTIF_TIPOS.every(([k]) => !prefNotif(k));
         c.innerHTML = `<div class="view cfg-view">${cabecalhoConfig('Notificações')}
-            <p class="cfg-sub">Escolha o que chega no seu celular. Vale pra todos os seus aparelhos.</p>
+            <p class="cfg-sub">Escolha o que chega no seu celular. Vale para todos os seus aparelhos.</p>
             <div class="cfg-grupo">
                 ${NOTIF_TIPOS.map(([k, nome, sub]) => linhaSwitch('notif-pref', '', nome, sub, prefNotif(k), ` data-k="${k}"`)).join('')}
             </div>
@@ -6363,11 +6402,11 @@ async function renderPaginaConfig(page) {
             <button class="cfg-todas" data-act="notif-todas" data-on="${todasOff ? '1' : '0'}">${todasOff ? 'Ativar todas' : 'Desativar todas'}</button>
         </div>`;
     } else if (page === 'set-appearance') {
-        c.innerHTML = paginaOpcoes('Aparência', 'Vale só pra este aparelho.', 'tema', temaEscolhido(), [
+        c.innerHTML = paginaOpcoes('Aparência', 'Vale só para este aparelho.', 'tema', temaEscolhido(), [
             ['auto', 'Igual ao celular', 'Fica escuro ou claro junto com o seu aparelho'], ['dark', 'Escuro', ''], ['light', 'Claro', ''],
         ]);
     } else if (page === 'set-requests') {
-        c.innerHTML = `<div class="view cfg-view">${cabecalhoConfig('Pedidos pra seguir')}<div id="cfgBody"><div class="spinner"></div></div></div>`;
+        c.innerHTML = `<div class="view cfg-view">${cabecalhoConfig('Pedidos para seguir')}<div id="cfgBody"><div class="spinner"></div></div></div>`;
         const { data } = await sb.rpc('list_follow_requests');
         const body = document.getElementById('cfgBody');
         if (!body) return;
@@ -6420,8 +6459,8 @@ async function renderMealHistory(uid, filtro = 'todas') {
     if (!$('#profileTabBody')) return;
     if (error) { body.innerHTML = `<p style="color:var(--danger)">Erro: ${error.message}</p>`; return; }
     if (!data || data.length === 0) {
-        body.innerHTML = isMe ? vazioAcao('alvo', 'Nenhuma refeição ainda', 'Com foto, a IA dá nota pro prato e vale ponto.', 'Registrar refeição', 'data-act="quick-kind" data-kind="meal"')
-            : '<div class="grid-empty">Nenhuma refeição pra mostrar.</div>';
+        body.innerHTML = isMe ? vazioAcao('alvo', 'Nenhuma refeição ainda', 'Com foto, a IA dá nota para o prato e vale ponto.', 'Registrar refeição', 'data-act="quick-kind" data-kind="meal"')
+            : '<div class="grid-empty">Nenhuma refeição para mostrar.</div>';
         return;
     }
     const notas = data.filter(m => m.meal_score != null).map(m => Number(m.meal_score));
@@ -6580,7 +6619,7 @@ function abrirEditarRegistro(id, tipo) {
     document.body.appendChild(sheet);
 }
 
-// ---- Histórico de treinos no perfil (visível pra quem visita) ----
+// ---- Histórico de treinos no perfil (visível para quem visita) ----
 const WORKOUT_EMOJI = {
     'Musculação':'🏋️', 'Corrida':'🏃', 'Caminhada':'🚶', 'Natação':'🏊', 'Ciclismo':'🚴',
     'Yoga':'🧘', 'Pilates':'🧘', 'Dança':'💃', 'HIIT':'⚡', 'Alongamento':'🤸', 'Futebol':'⚽', 'Outro':'💪',
@@ -6813,14 +6852,14 @@ async function abrirTelaConexoes(uid, aba = 'seguidores') {
         if (minha && tipo === 'seguidores' && pedidos.length && !t) {
             const p0 = pedidos[0];
             html += `<button type="button" class="tc-pedidos" data-tc-pedidos><span class="tc-ped-avs">${pedidos.slice(0, 2).map(u => avatarHTML(u, 'sm')).join('')}</span>
-                <span class="pd-nome"><b>Pedidos pra seguir</b><small>${escapeHTML(p0.username || p0.display_name || '')}${pedidos.length > 1 ? ` e mais ${pedidos.length - 1} ${pedidos.length - 1 === 1 ? 'pessoa' : 'pessoas'}` : ''}</small></span>
+                <span class="pd-nome"><b>Pedidos para seguir</b><small>${escapeHTML(p0.username || p0.display_name || '')}${pedidos.length > 1 ? ` e mais ${pedidos.length - 1} ${pedidos.length - 1 === 1 ? 'pessoa' : 'pessoas'}` : ''}</small></span>
                 <span class="tc-ped-n">${pedidos.length}</span>${SVG_C('<path d="M9 6l6 6-6 6"/>')}</button>`;
         }
         if (!filtrada.length) {
             html += t ? '<p class="pd-vazio">Ninguém com esse nome.</p>'
                 : (!minha ? `<div class="log-empty">${tipo === 'seguidores' ? 'Ninguém segue ainda.' : 'Não segue ninguém ainda.'}</div>`
-                : tipo === 'seguidores' ? vazioAcao('pessoaMais', 'Ninguém te segue ainda', 'Chame seus amigos pra treinar junto.', 'Convidar amigos', 'data-act="convidar-amigo"')
-                : vazioAcao('perfil', 'Você ainda não segue ninguém', 'Siga pessoas pra ver os treinos delas no feed.', 'Ver sugestões', 'data-act="m-go" data-view="search"'));
+                : tipo === 'seguidores' ? vazioAcao('pessoaMais', 'Ninguém te segue ainda', 'Chame seus amigos para treinar junto.', 'Convidar amigos', 'data-act="convidar-amigo"')
+                : vazioAcao('perfil', 'Você ainda não segue ninguém', 'Siga pessoas para ver os treinos delas no feed.', 'Ver sugestões', 'data-act="m-go" data-view="search"'));
         } else {
             html += filtrada.map(u => linha(u, tipo)).join('');
         }
@@ -6836,7 +6875,7 @@ async function abrirTelaConexoes(uid, aba = 'seguidores') {
     pintar();
     v.querySelector('#tcAbas').addEventListener('click', e => { const b = e.target.closest('[data-tc]'); if (!b || b.dataset.tc === aba) return; aba = b.dataset.tc; busca.value = ''; corpo.innerHTML = esqueletoAba('depoimentos'); pintar(); vibrar(5); });
     busca.addEventListener('input', () => pintar());
-    // deslizar pro lado troca a aba
+    // deslizar para o lado troca a aba
     { let x0 = null, y0 = 0;
       corpo.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
       corpo.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
@@ -6864,7 +6903,7 @@ async function abrirTelaConexoes(uid, aba = 'seguidores') {
         const cn = e.target.closest('[data-tc-cancelar]');
         if (cn) {
             e.stopPropagation();
-            if (!(await confirmar(`Cancelar o pedido pra seguir ${cn.dataset.nome || 'essa pessoa'}?`, 'Cancelar pedido', true))) return;
+            if (!(await confirmar(`Cancelar o pedido para seguir ${cn.dataset.nome || 'essa pessoa'}?`, 'Cancelar pedido', true))) return;
             const id = cn.dataset.tcCancelar;
             await sb.rpc('unfollow_user', { target_id: id });
             pedidosFeitos.delete(id);
@@ -6912,7 +6951,7 @@ function abrirPerfilDaLista(uid) {
     state.manterConexoes = true;
     switchView('user-profile', { uid });
 }
-// voltar de um perfil aberto pela lista: mostra a lista de novo e devolve a tela de baixo pro perfil de origem
+// voltar de um perfil aberto pela lista: mostra a lista de novo e devolve a tela de baixo para o perfil de origem
 function voltarPraLista() {
     const tc = document.getElementById('telaConexoes');
     if (!tc || !tc.classList.contains('oculta')) return false;
@@ -6931,12 +6970,12 @@ async function abrirSeguidoPor(uid) {
     box.innerHTML = (data || []).map(u => `<div class="pd-item" data-act="view-user" data-uid="${u.id}">${avatarHTML(u, 'sm')}<div class="pd-nome"><b>${escapeHTML(u.display_name || u.username || '')}</b><small>@${escapeHTML(u.username || '')}</small></div></div>`).join('') || '<p class="pd-vazio">Ninguém em comum.</p>';
     box.addEventListener('click', () => { const v = document.getElementById('seguidoPorSheet'); if (v) v.remove(); });
 }
-// pedidos pra seguir: tela própria, um por um ou todos
+// pedidos para seguir: tela própria, um por um ou todos
 async function abrirTelaPedidos(aoFechar) {
     const ant = document.getElementById('telaPedidos'); if (ant) ant.remove();
     const v = document.createElement('div'); v.id = 'telaPedidos'; v.className = 'posts-viewer tc-tela';
     const seta = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
-    v.innerHTML = `<div class="pv-topo tc-topo"><button class="topbar-back pv-voltar" aria-label="Voltar">${seta}</button><div class="topbar-title">Pedidos pra seguir</div><div style="width:40px"></div></div><div class="tc-corpo" id="tpCorpo">${esqueletoAba('depoimentos')}</div>`;
+    v.innerHTML = `<div class="pv-topo tc-topo"><button class="topbar-back pv-voltar" aria-label="Voltar">${seta}</button><div class="topbar-title">Pedidos para seguir</div><div style="width:40px"></div></div><div class="tc-corpo" id="tpCorpo">${esqueletoAba('depoimentos')}</div>`;
     document.body.appendChild(v);
     const fechar = () => { v.remove(); if (aoFechar) aoFechar(); };
     v.querySelector('.pv-voltar').onclick = fechar;
@@ -6991,8 +7030,8 @@ async function pintarSugestoes(box, titulo = 'Pessoas que você talvez conheça'
         if (!box.isConnected) return;
     }
     if (!lista.length && !comConvite) { box.innerHTML = ''; return; }
-    const cartaoConvite = comConvite ? `<div class="sug-card sug-convite"><span class="sug-cv-ic">${svgIc('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>', 26)}</span><b>Convidar amigos</b><small>+10 pts pra cada um</small><button type="button" class="bt-min" data-cvt="sugestoes">Convidar</button></div>` : '';
-    const nenhum = comConvite && !lista.length ? `<div class="sug-card sug-nada"><span class="sug-cv-ic cinza">${svgIc(IC_CONQ.estrela, 24)}</span><b>Você já segue todo mundo por aqui</b><small>Convide alguém pra treinar junto!</small></div>` : '';
+    const cartaoConvite = comConvite ? `<div class="sug-card sug-convite"><span class="sug-cv-ic">${svgIc('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>', 26)}</span><b>Convidar amigos</b><small>+10 pts para cada um</small><button type="button" class="bt-min" data-cvt="sugestoes">Convidar</button></div>` : '';
+    const nenhum = comConvite && !lista.length ? `<div class="sug-card sug-nada"><span class="sug-cv-ic cinza">${svgIc(IC_CONQ.estrela, 24)}</span><b>Você já segue todo mundo por aqui</b><small>Convide alguém para treinar junto!</small></div>` : '';
     box.innerHTML = `<div class="sug-box"><div class="mus-sec"><span>${titulo}</span></div><div class="sug-trilho">${cartaoConvite}${nenhum}${lista.map(u => `<div class="sug-card" data-sug="${u.id}">
         <button type="button" class="sgc-x" data-sug-x="${u.id}" aria-label="Dispensar">${SVG_C('<path d="M6 6l12 12M18 6 6 18"/>')}</button>
         <span data-act="view-user" data-uid="${u.id}">${avatarHTML(u, 'md')}</span>
@@ -7034,7 +7073,7 @@ async function openPostSheet(id) {
     sheet.onclick = e => { if (e.target === sheet) fechar(); };
     document.getElementById('pvBack').onclick = fechar;
 
-    // Arrastar pra baixo ou pro lado fecha, igual ao gesto do celular
+    // Arrastar para baixo ou para o lado fecha, igual ao gesto do celular
     const card = sheet.querySelector('.sheet-card');
     let x0 = 0, y0 = 0, arrastando = false;
     card.addEventListener('touchstart', ev => {
@@ -7074,8 +7113,8 @@ function showChatMenu(anchor) {
     menu.innerHTML = `
         <button class="post-menu-item" data-act="chat-tema" data-id="${anchor.dataset.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18c1.7 0 2-1.2 1.2-2.2-.9-1.1-.3-2.8 1.3-2.8H17a4 4 0 0 0 4-4c0-5-4-9-9-9z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>Tema da conversa</button>
         ${anchor.dataset.grupo ? `<button class="post-menu-item" data-grupo-mudo="${anchor.dataset.id}">${state.chatGrupo && state.chatGrupo.silenciado ? '🔔 Ativar avisos do grupo' : '🔕 Silenciar o grupo'}</button>
-        <button class="post-menu-item" data-grupo-limpar="${anchor.dataset.id}">${icon('lixo')}Limpar conversa (só pra você)</button>
-        ${state.chatGrupo && state.chatGrupo.gestor ? `<button class="post-menu-item danger" data-grupo-apagar="${anchor.dataset.id}">${icon('lixo')}Apagar grupo pra todos</button>` : ''}`
+        <button class="post-menu-item" data-grupo-limpar="${anchor.dataset.id}">${icon('lixo')}Limpar conversa (só para você)</button>
+        ${state.chatGrupo && state.chatGrupo.gestor ? `<button class="post-menu-item danger" data-grupo-apagar="${anchor.dataset.id}">${icon('lixo')}Apagar grupo para todos</button>` : ''}`
         : `<button class="post-menu-item danger" data-act="clear-chat" data-id="${anchor.dataset.id}">${icon('lixo')}Apagar conversa</button>`}
     `;
     mostrarMenuFolha(menu);
@@ -7140,7 +7179,7 @@ async function renderMessages() {
         <span class="conv-coach-avatar">🤖</span>
         <div class="conv-info">
             <div class="conv-name">Coach Pulso <span class="conv-tag">IA</span></div>
-            <div class="conv-preview">${coachNovo ? 'Mandou uma mensagem pra você' : 'Pergunte sobre treino, alimentação e constância'}</div>
+            <div class="conv-preview">${coachNovo ? 'Mandou uma mensagem para você' : 'Pergunte sobre treino, alimentação e constância'}</div>
         </div>
         ${coachNovo ? '<span class="conv-bolinha"></span>' : '<div class="conv-chevron">›</div>'}
     </div>`;
@@ -7156,7 +7195,7 @@ async function renderMessages() {
         if (grupos.length) {
             html += `<div class="conv-section-label">Grupos dos desafios</div>` + grupos.map(cv => {
                 const capa = { id: cv.desafio_id, name: cv.other_name, capa_ic: cv.capa_ic, capa_cor: cv.capa_cor, capa_url: cv.capa_url };
-                const ult = cv.last_message ? previaMensagem(cv.last_message) : 'Diga oi pro grupo 👋';
+                const ult = cv.last_message ? previaMensagem(cv.last_message) : 'Diga oi para o grupo 👋';
                 const autor = cv.last_message && !String(cv.last_message).startsWith('⟦sis⟧') && cv.ultimo_autor ? `<b>${escapeHTML(cv.ultimo_autor)}:</b> ` : '';
                 return `<div class="conv-item conv-grupo${cv.unread_count > 0 ? ' nao-lida' : ''}" data-grupo-conv="${cv.conversation_id}" data-cid="${cv.desafio_id || ''}">
                     ${capaQuadroHTML(capa, 'conv')}
@@ -7259,7 +7298,7 @@ async function renderChat(conversationId, otherUser) {
                 <div class="cc-campo">
                 <textarea id="chatInput" placeholder="Mensagem..." maxlength="2000" rows="1"></textarea>
                 <label class="mic-btn chat-foto-btn" aria-label="Mandar foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 15.5l-4.5-4.5-8 8"/></svg><input type="file" id="chatFoto" accept="image/*" hidden></label>
-                <button class="mic-btn" id="chatMic" aria-label="Toque pra ditar, segure pra gravar áudio">
+                <button class="mic-btn" id="chatMic" aria-label="Toque para ditar, segure para gravar áudio">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
                 </button>
                 </div>
@@ -7399,7 +7438,7 @@ function paintChatMessages(opts = {}) {
     if (lista.length === 0) {
         box.innerHTML = `<div class="coach-empty"><span class="ce-emo">👋</span><p>Comece a conversa!</p></div>`;
     } else {
-        // só as últimas mensagens vão pra tela; as antigas aparecem quando a pessoa pede
+        // só as últimas mensagens vão para tela; as antigas aparecem quando a pessoa pede
         const ini = Math.max(0, lista.length - (state.chatLimite || CHAT_JANELA));
         const eu = state.session.user.id;
         const reac = state.chatReacoes || {};
@@ -7476,7 +7515,7 @@ function paintChatMessages(opts = {}) {
 const CHAT_JANELA = 60;
 const CORES_AUTOR = ['#C084FC', '#F472B6', '#60A5FA', '#FBBF24', '#34D399', '#FB923C', '#22D3EE', '#A3E635'];
 const corAutor = id => CORES_AUTOR[Math.abs([...String(id || '')].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7)) % CORES_AUTOR.length];
-// ---- Quanto falta pro desafio acabar (pelo dia do calendário; no último dia vira relógio até 23:59) ----
+// ---- Quanto falta para o desafio acabar (pelo dia do calendário; no último dia vira relógio até 23:59) ----
 function tempoDesafio(ch) {
     const fim = new Date(ch.ends_at), agora = new Date();
     if (agora >= fim) return { fim: true, txt: `Encerrado em ${fim.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} às ${fim.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` };
@@ -7496,7 +7535,7 @@ setInterval(() => {
         put('h', h); put('m', m); put('s', sg);
     });
 }, 1000);
-// ---- Saúde do grupo no desafio: números reais do grupo + o que os estudos dizem (só o que for verdade pra esse grupo) ----
+// ---- Saúde do grupo no desafio: números reais do grupo + o que os estudos dizem (só o que for verdade para esse grupo) ----
 function htmlSaudeGrupo(sg) {
     if (!sg) return '';
     const n = x => x != null && !isNaN(Number(x)) ? Number(x) : null;
@@ -7516,22 +7555,22 @@ function htmlSaudeGrupo(sg) {
             <div class="sg2-leg">${[['abaixo', '#5FB0FF'], ['normal', '#34D399'], ['sobrepeso', '#FFC24B'], ['obesidade', '#FF7A4D']].map(([f, c]) => `<span${f === nomeF(i1) ? ` class="on" style="color:${c}"` : ''}>${f}</span>`).join('')}</div>
         </div>`);
     }
-    // Treino por semana: quanto falta pros 150 min da OMS
+    // Treino por semana: quanto falta para os 150 min da OMS
     if (min != null && min > 0) {
         const falta = Math.max(0, 150 - min);
         blocos.push(`<div class="sg2-bl">
             <div class="sg2-bt"><span class="dc2-lb" style="--c:16,185,129"><i>⏱️</i>Treino por semana</span><em>média por pessoa</em></div>
             <div class="sg2-num">${Math.round(min)}<small>de 150 min</small></div>
             <div class="gj2-bar" style="--c:16,185,129"><i style="width:${Math.min(100, min / 150 * 100)}%"></i><u style="left:calc(100% - 2px)"></u></div>
-            <p class="sg2-dica">${falta > 0 ? `Faltam <b>${Math.round(falta)} min</b> por semana pra chegar no que a OMS recomenda. Uns <b>${Math.max(1, Math.round(falta / 30))} ${Math.round(falta / 30) > 1 ? 'treinos' : 'treino'} de 30 min</b> a mais.` : 'O grupo já treina o que a OMS recomenda <b>✓</b>. Isso está ligado, em média, a 20 a 30% menos risco de infarto e AVC.'}</p>
+            <p class="sg2-dica">${falta > 0 ? `Faltam <b>${Math.round(falta)} min</b> por semana para chegar no que a OMS recomenda. Uns <b>${Math.max(1, Math.round(falta / 30))} ${Math.round(falta / 30) > 1 ? 'treinos' : 'treino'} de 30 min</b> a mais.` : 'O grupo já treina o que a OMS recomenda <b>✓</b>. Isso está ligado, em média, a 20 a 30% menos risco de infarto e AVC.'}</p>
         </div>`);
     }
     const frases = [];
     if (faixa > 0) {
         const partes = [];
-        if (sg.obes_para_sobre) partes.push(`${sg.obes_para_sobre} ${sg.obes_para_sobre === 1 ? 'saiu' : 'saíram'} da obesidade pro sobrepeso`);
-        if (sg.obes_para_normal) partes.push(`${sg.obes_para_normal} ${sg.obes_para_normal === 1 ? 'saiu' : 'saíram'} da obesidade pro peso saudável`);
-        if (sg.sobre_para_normal) partes.push(`${sg.sobre_para_normal} ${sg.sobre_para_normal === 1 ? 'saiu' : 'saíram'} do sobrepeso pro peso saudável`);
+        if (sg.obes_para_sobre) partes.push(`${sg.obes_para_sobre} ${sg.obes_para_sobre === 1 ? 'saiu' : 'saíram'} da obesidade para o sobrepeso`);
+        if (sg.obes_para_normal) partes.push(`${sg.obes_para_normal} ${sg.obes_para_normal === 1 ? 'saiu' : 'saíram'} da obesidade para o peso saudável`);
+        if (sg.sobre_para_normal) partes.push(`${sg.sobre_para_normal} ${sg.sobre_para_normal === 1 ? 'saiu' : 'saíram'} do sobrepeso para o peso saudável`);
         frases.push(`<b>${faixa} ${faixa === 1 ? 'pessoa mudou' : 'pessoas mudaram'}</b> de faixa de peso: ${partes.join(', ')}.`);
     }
     if (p5 != null && p5 > 0 && cp) frases.push(`<b>${p5} de ${cp}</b> já perderam 5% do peso ou mais, o que melhora pressão, glicose e colesterol.`);
@@ -7577,7 +7616,7 @@ document.addEventListener('click', async e => {
     const ga = e.target.closest('[data-grupo-apagar]');
     if (ga) {
         hidePostMenu();
-        if (!(await confirmar('Apagar o grupo e todas as mensagens pra todos? O resultado do desafio continua em Encerrados. Não dá pra desfazer.'))) return;
+        if (!(await confirmar('Apagar o grupo e todas as mensagens para todos? O resultado do desafio continua em Encerrados. Não dá para desfazer.'))) return;
         const { error } = await sb.rpc('apagar_grupo_desafio', { conv: ga.dataset.grupoApagar });
         if (error) { toast(msgErro(error), 'err'); return; }
         toast('Grupo apagado', 'ok');
@@ -7587,7 +7626,7 @@ document.addEventListener('click', async e => {
     const lp = e.target.closest('[data-grupo-limpar]');
     if (lp) {
         hidePostMenu();
-        if (!(await confirmar('Limpar as mensagens só pra você? O grupo continua pros outros.'))) return;
+        if (!(await confirmar('Limpar as mensagens só para você? O grupo continua para os outros.'))) return;
         await sb.rpc('clear_conversation', { conv_id: lp.dataset.grupoLimpar });
         state.chatMessages = []; paintChatMessages();
     }
@@ -7607,7 +7646,7 @@ function reconciliarChat(box, itens) {
     nos.forEach((n, i) => { if (box.children[i] !== n) box.insertBefore(n, box.children[i] || null); });
 }
 
-// ---- Reações, respostas, excluir pra você e cancelar envio ----
+// ---- Reações, respostas, excluir para você e cancelar envio ----
 const MARCA_RESP = '⟦resp⟧';
 const REACOES_CHAT = ['❤️', '😂', '😮', '👏', '🔥', '👍'];
 function lerRespostaDaMensagem(body) {
@@ -7644,7 +7683,7 @@ function ligarGestosDoChat(conv) {
         if (!alvo) return;
         const dx = e.clientX - x0, dy = e.clientY - y0;
         if (Math.abs(dx) > 8 || Math.abs(dy) > 8) { moveu = true; clearTimeout(timer); }
-        // arrastar pro lado direito: responder (como no WhatsApp)
+        // arrastar para o lado direito: responder (como no WhatsApp)
         if (dx > 10 && Math.abs(dx) > Math.abs(dy) * 1.4) {
             linha = linha || alvo.closest('.cmsg');
             puxou = Math.min(80, dx);
@@ -7738,7 +7777,7 @@ function abrirMenuMensagem(mid, conv) {
             ${quando ? `<div class="msg-quando">${quando}</div>` : ''}
             <button data-op="responder">${ic.resp}<span>Responder</span></button>
             <button data-op="copiar">${ic.copiar}<span>Copiar</span></button>
-            <button data-op="excluir">${ic.excluir}<span>Excluir pra você</span></button>
+            <button data-op="excluir">${ic.excluir}<span>Excluir para você</span></button>
             ${minha ? `<button data-op="cancelar" class="perigo">${ic.cancelar}<span>Cancelar envio</span></button>` : ''}
         </div>`;
     document.body.appendChild(camada);
@@ -7948,12 +7987,12 @@ function metaCardHTML(proj) {
             partes.push(`Faltam ${kgTxt(pe.falta)} kg`);
             if (pe.semanasPrazo != null) partes.push(`${Math.ceil(pe.semanasPrazo)} semanas de prazo`);
             if (pe.semanasNoRitmo != null) partes.push(`no seu ritmo atual, chega em ${Math.ceil(pe.semanasNoRitmo)}`);
-            else if (pe.ritmo != null) partes.push('no ritmo atual, o peso está indo pro lado contrário');
-            else partes.push('registre o peso toda semana pra calcular seu ritmo');
+            else if (pe.ritmo != null) partes.push('no ritmo atual, o peso está indo para o lado contrário');
+            else partes.push('registre o peso toda semana para calcular seu ritmo');
             sub = partes.join(' · ');
         }
         const precisa = pe.precisa != null && !pe.chegou
-            ? `<div class="meta-dica">Pra chegar no prazo: ~${kgTxt(pe.precisa)} kg por semana${pe.ritmo != null ? ` (hoje: ${kgTxt(pe.ritmo)} kg)` : ''}</div>` : '';
+            ? `<div class="meta-dica">Para chegar no prazo: ~${kgTxt(pe.precisa)} kg por semana${pe.ritmo != null ? ` (hoje: ${kgTxt(pe.ritmo)} kg)` : ''}</div>` : '';
         const atrasado = pe.semanasPrazo != null && pe.semanasNoRitmo != null && pe.semanasNoRitmo > pe.semanasPrazo;
         linhas += `<div class="meta-linha${atrasado ? ' atrasado' : ''}"><b>${titulo}</b><span>${sub}</span>${precisa}</div>`;
     }
@@ -7997,11 +8036,11 @@ function formatCoachContext(ctx) {
     add('Meta de sono por noite', p.sleep_goal_h, ' h');
     const pj = state.projecao || {};
     if (pj.peso && !pj.peso.chegou) {
-        add('Faltam pra meta de peso', kgTxt(pj.peso.falta), ' kg');
+        add('Faltam para meta de peso', kgTxt(pj.peso.falta), ' kg');
         if (pj.peso.semanasPrazo != null) add('Semanas até o prazo', Math.ceil(pj.peso.semanasPrazo));
         if (pj.peso.ritmo != null) add('Ritmo real nas últimas semanas', (pj.peso.ritmo > 0 ? '+' : '-') + kgTxt(pj.peso.ritmo), ' kg por semana');
-        if (pj.peso.semanasNoRitmo != null) add('Semanas pra chegar na meta nesse ritmo', Math.ceil(pj.peso.semanasNoRitmo));
-        if (pj.peso.precisa != null) add('Ritmo necessário pra cumprir o prazo', kgTxt(pj.peso.precisa), ' kg por semana');
+        if (pj.peso.semanasNoRitmo != null) add('Semanas para chegar na meta nesse ritmo', Math.ceil(pj.peso.semanasNoRitmo));
+        if (pj.peso.precisa != null) add('Ritmo necessário para cumprir o prazo', kgTxt(pj.peso.precisa), ' kg por semana');
     }
     if (pj.treino) add('Média de treinos por semana (últimas 4)', String(pj.treino.media).replace('.', ','));
     add('Nome', ctx.nome);
@@ -8075,7 +8114,7 @@ PERGUNTA DA PESSOA:
 ${question}
 
 Responda como o Coach Pulso.
-Se nesta mensagem a pessoa contou algo NOVO e duradouro sobre ela (rotina, horário, limitação física, preferência, agenda, meta), acrescente no fim, em linhas separadas, até 2 linhas exatamente assim: [LEMBRAR] fato curto em terceira pessoa. Não repita o que você já sabe e não use isso pra coisas passageiras.`;
+Se nesta mensagem a pessoa contou algo NOVO e duradouro sobre ela (rotina, horário, limitação física, preferência, agenda, meta), acrescente no fim, em linhas separadas, até 2 linhas exatamente assim: [LEMBRAR] fato curto em terceira pessoa. Não repita o que você já sabe e não use isso para coisas passageiras.`;
 
     const bruto = await callAI(prompt);
     const novos = [];
@@ -8087,7 +8126,7 @@ Se nesta mensagem a pessoa contou algo NOVO e duradouro sobre ela (rotina, horá
     if (novos.length) guardarMemoriaCoach(novos);
     return limpo;
 }
-// ---- Memória do Coach: fatos que a pessoa contou e valem pras próximas conversas ----
+// ---- Memória do Coach: fatos que a pessoa contou e valem para as próximas conversas ----
 function memoriaCoach() {
     const m = state.profile && state.profile.coach_memoria;
     return Array.isArray(m) ? m.filter(Boolean) : [];
@@ -8112,9 +8151,9 @@ function abrirMemoriaCoach() {
         sheet.innerHTML = `<div class="sheet-card">
             <div class="sheet-handle"></div>
             <h3 class="sheet-title">O que o Coach lembra</h3>
-            <p class="sheet-sub">Coisas que você contou e que ele usa nas próximas conversas. Toque no × pra ele esquecer.</p>
+            <p class="sheet-sub">Coisas que você contou e que ele usa nas próximas conversas. Toque no × para ele esquecer.</p>
             ${mem.length ? `<div class="mem-lista">${mem.map((m, i) => `<div class="mem-item"><span>${escapeHTML(m)}</span><button type="button" class="ah-x" data-mem="${i}" aria-label="Esquecer">×</button></div>`).join('')}</div>`
-                : vazioAcao('coach', 'Nada guardado ainda', 'Conte pro Coach sua rotina, horários ou alguma limitação, e ele vai lembrando.')}
+                : vazioAcao('coach', 'Nada guardado ainda', 'Conte para o Coach sua rotina, horários ou alguma limitação, e ele vai lembrando.')}
         </div>`;
     };
     pintar();
@@ -8168,11 +8207,11 @@ async function checarQuedaCoach() {
             : `treinou ${estaSemana} vez(es) nesta semana, quando costuma treinar umas ${Math.round(mediaSemanal)} por semana`;
         const prompt = `${COACH_PERSONA}
 
-Escreva UMA mensagem curta (2 ou 3 frases, no máximo 60 palavras) pro chat, em português do Brasil, pra ${String(p.display_name || '').split(' ')[0]}.
+Escreva UMA mensagem curta (2 ou 3 frases, no máximo 60 palavras) para o chat, em português do Brasil, para ${String(p.display_name || '').split(' ')[0]}.
 Situação: a pessoa ${situacao}.
 ${objetivo ? `Objetivo dela: ${objetivo}${meta ? ', ' + meta : ''}.` : ''}
 ${gosta ? `Ela costuma fazer: ${gosta}.` : ''}
-Regras: tom acolhedor, sem bronca e sem culpa; cite o objetivo dela de forma natural; termine propondo UM passo pequeno e fácil pra hoje (até 20 minutos). No máximo 1 emoji. Não use travessão. Não use lista.`;
+Regras: tom acolhedor, sem bronca e sem culpa; cite o objetivo dela de forma natural; termine propondo UM passo pequeno e fácil para hoje (até 20 minutos). No máximo 1 emoji. Não use travessão. Não use lista.`;
         const texto = (await callAI(prompt)).trim();
         if (!texto) return;
         await sb.from('ai_messages').insert({ user_id: uid, role: 'coach', body: texto });
@@ -8186,7 +8225,7 @@ const INSIGHT_SPECS = {
     weekly_plan: {
         title: 'Plano da semana',
         cta: 'Conversar com o coach',
-        ask: (ctx) => `Hoje é ${new Date().toLocaleDateString('pt-BR', { weekday:'long' })}, começo de semana. Olhe a semana passada da pessoa e monte um plano curto e realista para esta semana. Cite o que ela fez na semana passada e o que dá pra ajustar. Termine com uma ação concreta para os próximos 2 dias.`
+        ask: (ctx) => `Hoje é ${new Date().toLocaleDateString('pt-BR', { weekday:'long' })}, começo de semana. Olhe a semana passada da pessoa e monte um plano curto e realista para esta semana. Cite o que ela fez na semana passada e o que dá para ajustar. Termine com uma ação concreta para os próximos 2 dias.`
     },
     celebration: {
         title: 'Meta batida',
@@ -8386,7 +8425,7 @@ async function renderFeed() {
     const jaTemFeed = c.querySelector('.feed-view:not(.esq-wrap)');
     const snap = !jaTemFeed && !state.cacheAtivo && !state.feedSnapUsado && snapObj ? snapObj.full : null;
     state.feedSnapUsado = true;
-    // atualizando (puxar pra baixo ou voltar pro feed): mantém o que está na tela até o novo chegar
+    // atualizando (puxar para baixo ou voltar para o feed): mantém o que está na tela até o novo chegar
     if (!jaTemFeed) { c.innerHTML = snap || esqueleto('feed'); if (snap) limparSlotsVivos(c); }
     // coisas que não dependem dos posts já saem junto
     const anivP = carregarAniversariantes();
@@ -8408,7 +8447,7 @@ async function renderFeed() {
             reactions (id, user_id),
             comments (id)
         `)
-        .neq('kind', 'story')  // stories vão pra barra separada
+        .neq('kind', 'story')  // stories vão para barra separada
         .neq('kind', 'weight')  // peso é sempre privado, nunca aparece em feed nem mural
         .neq('kind', 'meal')    // refeição fica só na aba de comida do perfil
         .eq('in_feed', true)    // só o que a pessoa escolheu publicar
@@ -8425,7 +8464,7 @@ async function renderFeed() {
         if (snap || ehErroDeRede(error) || !navigator.onLine) {
             if (!snap) { const s2 = lsGet(chaveSnap); if (s2) { let h = s2; try { if (s2.charAt(0) === '{') h = JSON.parse(s2).full || ''; } catch (_) { h = ''; } if (h) { c.innerHTML = h; limparSlotsVivos(c); } } }
             if (c.querySelector('.feed-view') && !c.querySelector('.feed-offline')) c.querySelector('.feed-view').insertAdjacentHTML('afterbegin', '<div class="feed-offline">Sem internet. Mostrando o último feed salvo.</div>');
-            else if (!c.querySelector('.feed-view')) c.innerHTML = '<div class="view"><div class="feed-offline">Sem internet agora. Puxe pra baixo pra tentar de novo.</div></div>';
+            else if (!c.querySelector('.feed-view')) c.innerHTML = '<div class="view"><div class="feed-offline">Sem internet agora. Puxe para baixo para tentar de novo.</div></div>';
             return;
         }
         c.innerHTML = `<div class="view"><p style="color:var(--danger)">Erro ao carregar: ${error.message}</p></div>`; return;
@@ -8448,7 +8487,7 @@ async function renderFeed() {
         if (!storiesByUser[uid]) storiesByUser[uid] = { user: autor, items: [] };
         storiesByUser[uid].items.push(s);
     });
-    // Dentro de cada pessoa: do mais antigo pro mais novo (igual ao Instagram)
+    // Dentro de cada pessoa: do mais antigo para o mais novo (igual ao Instagram)
     const passoCard = it => Number((it.style && it.style.card && it.style.card.i) || 0);
     Object.values(storiesByUser).forEach(g => g.items.sort((a, b) => (new Date(a.created_at) - new Date(b.created_at)) || (passoCard(a) - passoCard(b))));
     await carregarVistosStory((stories || []).map(s => s.id));
@@ -8465,7 +8504,7 @@ async function renderFeed() {
 
     // aniversariantes do dia (anel colorido + 🎂). Quem não tem story também aparece: tocar abre o parabéns
     const anivTodos = await anivP;
-    // já mandou mensagem pra pessoa hoje: parabéns dado, sai a bolinha e o 🎂
+    // já mandou mensagem para pessoa hoje: parabéns dado, sai a bolinha e o 🎂
     const falei = anivTodos.length ? await faleiHoje() : new Set();
     const aniv = anivTodos.filter(p => !falei.has(p.id));
     const anivIds = new Set(aniv.map(p => p.id));
@@ -8496,7 +8535,7 @@ async function renderFeed() {
             <span class="story-name">${escapeHTML(group.user.display_name || group.user.username)}${seloOficial(group.user.id)}</span>
         </div>`;
     });
-    // Se eu tenho meus stories, adiciona também um item pra ver (além do botão +)
+    // Se eu tenho meus stories, adiciona também um item para ver (além do botão +)
     if (mine) {
         storiesHTML = storiesHTML.replace('data-add-story="1"', `data-add-story="1" data-story-idx="0"`);
     }
@@ -8525,7 +8564,7 @@ async function renderFeed() {
     const suggestions = poucos ? await carregarSugestoesComeco(10) : jaViuHoje ? [] : await carregarSugestoes(6);
     if (suggestions && suggestions.length > 0) {
         if (!poucos) lsSet(chaveDesc, hojeISO());
-        let sugHTML = `<div class="suggestions-section"><div class="suggestions-cab"><h3 class="suggestions-title">${poucos ? 'Pessoas pra seguir' : 'Descobrir pessoas'}</h3>${poucos ? '<button class="sug-ver" data-act="go-search">ver todas</button>' : '<button class="sug-x" data-act="fechar-descobrir" aria-label="Fechar">✕</button>'}</div><div class="suggestions-row">`;
+        let sugHTML = `<div class="suggestions-section"><div class="suggestions-cab"><h3 class="suggestions-title">${poucos ? 'Pessoas para seguir' : 'Descobrir pessoas'}</h3>${poucos ? '<button class="sug-ver" data-act="go-search">ver todas</button>' : '<button class="sug-x" data-act="fechar-descobrir" aria-label="Fechar">✕</button>'}</div><div class="suggestions-row">`;
         suggestions.forEach(u => {
             const rot = u.grupo === 'segue' ? 'Seguir de volta' : u.privado ? 'Solicitar' : 'Seguir';
             sugHTML += `<div class="suggestion-card" data-act="view-user" data-uid="${u.id}">
@@ -8538,18 +8577,18 @@ async function renderFeed() {
         sugHTML += '</div></div>';
         html += sugHTML;
     }
-    // feed vazio de gente: convite pra seguir
+    // feed vazio de gente: convite para seguir
     const deOutros = (posts || []).filter(p => p.user_id !== state.session.user.id).length;
     if (poucos && !deOutros) {
         const faltam = Math.max(0, 5 - (sigo || 0));
-        html += `<div class="feed-quieto"><span>👋</span><b>Seu feed tá quietinho</b><small>${faltam ? `Siga ${faltam === 1 ? 'mais 1 pessoa' : faltam + ' pessoas'} pra ver os treinos da galera aqui.` : 'Assim que quem você segue postar, aparece aqui.'}</small></div>`;
+        html += `<div class="feed-quieto"><span>👋</span><b>Seu feed está quietinho</b><small>${faltam ? `Siga ${faltam === 1 ? 'mais 1 pessoa' : faltam + ' pessoas'} para ver os treinos da galera aqui.` : 'Assim que quem você segue postar, aparece aqui.'}</small></div>`;
     }
 
     const visiveis = filtrarBloqueados(posts);
     if (!visiveis || visiveis.length === 0) {
         html += `<div class="primeiro-dia">
             <h3>Bem-vindo ao Pulso</h3>
-            <p class="pd-sub">Três coisas pra começar hoje:</p>
+            <p class="pd-sub">Três coisas para começar hoje:</p>
             <button class="pd-passo" data-act="quick-kind" data-kind="workout">
                 <span class="pd-n">1</span>
                 <span class="pd-txt"><b>Registre um treino</b><small>vale até 15 pontos, com ou sem foto</small></span>
@@ -8579,7 +8618,7 @@ async function renderFeed() {
         const antigos = {};
         if (naTela) naTela.querySelectorAll('[id$="Slot"]').forEach(el => { if (!SLOTS_VIVOS.includes(el.id) && el.innerHTML.trim()) antigos[el.id] = el.innerHTML; });
         const y = window.scrollY;
-        // os cartões vivos passam inteiros (com os botões funcionando) pra tela nova
+        // os cartões vivos passam inteiros (com os botões funcionando) para tela nova
         const vivos = naTela ? SLOTS_VIVOS.map(id => naTela.querySelector('#' + id)).filter(Boolean) : [];
         c.innerHTML = html;
         vivos.forEach(el => { const novo = c.querySelector('#' + el.id); if (novo) novo.replaceWith(el); });
@@ -8587,7 +8626,7 @@ async function renderFeed() {
         if (naTela) window.scrollTo(0, y);
     }
     state.feedBaseHtml = html;
-    // guarda o feed já com os cartões de cima preenchidos, pra próxima abertura sair igualzinha
+    // guarda o feed já com os cartões de cima preenchidos, para próxima abertura sair igualzinha
     setTimeout(() => {
         const fv = state.view === 'feed' && c.querySelector('.feed-view:not(.esq-wrap)');
         if (!fv) return;
@@ -8931,7 +8970,7 @@ function abrirEscolhaResumo(res, nomeArquivo) {
             const id = b.dataset.id;
             if (marcados.has(id)) marcados.delete(id);
             else if (marcados.size < 4) marcados.add(id);
-            else { toast('Até 4 itens. Desmarque um pra trocar.', 'err'); return; }
+            else { toast('Até 4 itens. Desmarque um para trocar.', 'err'); return; }
             pintar();
         });
         sheet.querySelector('#rsCancelar').onclick = () => sheet.remove();
@@ -9035,7 +9074,7 @@ async function dadosPostSemana(ini, fimX = null, tipo = 'semana') {
     const periodo = tipo === 'mes' ? `${ini.getDate()} a ${ateHoje.getDate()} de ${mes}`
         : ini.getMonth() === ult.getMonth() ? `${ini.getDate()} a ${ult.getDate()} de ${mes}` : `${x1DM(ini)} a ${x1DM(ult)}`;
     const meta = state.profile.weekly_goal || 3;
-    // a semana atual (domingo a sábado) pra faixa da chama, mesmo no post do mês
+    // a semana atual (domingo a sábado) para faixa da chama, mesmo no post do mês
     let semanaAtual = dias;
     if (!semanaAtual) {
         const s0 = inicioDaSemana(new Date()); s0.setHours(0, 0, 0, 0);
@@ -9213,7 +9252,7 @@ const PS_MODELOS = {
         const bateu = d.diasTreino >= d.metaPeriodo;
         const faixas = [
             ['#10B981', '#04140D', `${d.diasTreino} ${d.tipo === 'mes' ? (d.diasTreino === 1 ? 'DIA' : 'DIAS') : (d.diasTreino === 1 ? 'TREINO' : 'TREINOS')}`, d.tipo === 'mes' ? 'treinando no mês' : bateu ? `meta de ${d.meta} batida ✓` : `meta da semana: ${d.meta}`, -2],
-            ['#F5F3EE', '#111', `${psTempo(d.minutos).toUpperCase()} SUANDO`, d.maisFeito ? `${d.maisFeito.toLowerCase()} foi o que mais fiz` : 'bora pra próxima', 1.5],
+            ['#F5F3EE', '#111', `${psTempo(d.minutos).toUpperCase()} SUANDO`, d.maisFeito ? `${d.maisFeito.toLowerCase()} foi o que mais fiz` : 'bora para próxima', 1.5],
             d.km > 0 ? ['#FF7A4D', '#1A0A03', `${psNum(d.km)} KM`, d.tipoKm ? `de ${d.tipoKm.toLowerCase()}` : 'percorridos', -1] : ['#FF7A4D', '#1A0A03', `+${d.pontos} PONTOS`, d.tipo === 'mes' ? 'no mês' : 'na semana', -1],
             d.ofensiva >= 2 ? ['#A78BFA', '#120A2A', `🔥 ${d.ofensiva} DIAS`, 'sem deixar a ofensiva cair', 2] : ['#60A5FA', '#06142B', `${psNum(d.agua)} L DE ÁGUA`, 'por dia, em média', 2],
         ];
@@ -9256,13 +9295,13 @@ async function desenharPostSemana(modelo, d) {
     await PS_MODELOS[modelo](g, d);
     return await new Promise(r => cv.toBlob(b => r(b), 'image/jpeg', 0.92));
 }
-// escolha do modelo (miniaturas de verdade) e depois a prévia, com voltar e arrastar pro lado
+// escolha do modelo (miniaturas de verdade) e depois a prévia, com voltar e arrastar para o lado
 async function abrirModelosSemana(ini, fim = null, tipo = 'semana', pronto = null) {
     const old = document.getElementById('psSheet'); if (old) old.remove();
     const sheet = document.createElement('div');
     sheet.id = 'psSheet'; sheet.className = 'sheet on';
     sheet.innerHTML = `<div class="sheet-card"><div class="sheet-handle"></div><h3 class="sheet-title">Escolha o modelo</h3>
-        <p class="sheet-sub">${tipo === 'mes' ? 'Seu mês' : 'Sua semana'} em imagem pro story.</p><div class="ps-grade" id="psGrade"><div class="spinner"></div></div>
+        <p class="sheet-sub">${tipo === 'mes' ? 'Seu mês' : 'Sua semana'} em imagem para o story.</p><div class="ps-grade" id="psGrade"><div class="spinner"></div></div>
         <button class="btn x1-btn min" id="psOk" disabled>Ver prévia</button></div>`;
     document.body.appendChild(sheet);
     sheet.addEventListener('click', e => { if (e.target === sheet) sheet.remove(); });
@@ -9301,7 +9340,7 @@ async function abrirModelosSemana(ini, fim = null, tipo = 'semana', pronto = nul
             idx => abrirModelosSemana(ini, fim, tipo, { lista, d, sel: lista[idx].m }));
     };
 }
-// prévia com os modelos: arrasta pro lado pra trocar, "Trocar modelo" volta pra grade
+// prévia com os modelos: arrasta para o lado para trocar, "Trocar modelo" volta para grade
 function abrirPreviaModelos(lista, idx, nomeArquivo, semanaResumo, voltar) {
     const old = document.getElementById('previaSheet'); if (old) old.remove();
     const sheet = document.createElement('div');
@@ -9426,7 +9465,7 @@ function abrirPreviaImagem(blob, nomeArquivo, semanaResumo = null) {
     document.getElementById('pvCompartilhar').onclick = () => compartilharImagem(arquivo);
     document.getElementById('pvSalvar').onclick = () => salvarImagem(blob, nomeArquivo);
 }
-// ===== Meu QR code: leva pro perfil (e conta como convite pra quem ainda não tem conta) =====
+// ===== Meu QR code: leva para o perfil (e conta como convite para quem ainda não tem conta) =====
 let qrCarregando = null;
 function carregarQR() {
     if (window.qrcode) return Promise.resolve();
@@ -9454,7 +9493,7 @@ async function abrirMeuQR() {
         <div class="qr-card"><div class="qr-av">${avatarHTML(p, 'lg')}</div>
             <b>${escapeHTML(p.display_name || p.username || '')}</b><small>@${escapeHTML(p.username || '')}</small>
             <div class="qr-cod">${svgQR(link)}</div><div class="qr-marca">Pulso<i>.</i></div></div>
-        <p class="qr-dica">Aponte a câmera pra me seguir no Pulso</p>
+        <p class="qr-dica">Aponte a câmera para me seguir no Pulso</p>
         <div class="qr-bts"><button type="button" class="qr-g" id="qrSalvar">Salvar imagem</button><button type="button" class="qr-p" id="qrComp">Compartilhar</button></div>`;
     document.body.appendChild(t);
     requestAnimationFrame(() => t.classList.add('on'));
@@ -9464,7 +9503,7 @@ async function abrirMeuQR() {
     t.querySelector('#qrSalvar').onclick = async () => { const f = await gerar(); salvarImagem(f, f.name); };
     t.querySelector('#qrComp').onclick = async () => { const f = await gerar(); compartilharImagem(f); };
 }
-// a imagem pra salvar/compartilhar (tamanho de story)
+// a imagem para salvar/compartilhar (tamanho de story)
 async function imagemMeuQR(p, link) {
     const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const g = cv.getContext('2d');
@@ -9497,7 +9536,7 @@ async function imagemMeuQR(p, link) {
     });
     g.font = '800 40px "Plus Jakarta Sans", sans-serif'; g.fillStyle = '#0A0C0B';
     const mw = g.measureText('Pulso').width; g.fillText('Pulso', W / 2 - 8, cy + ch - 60); g.fillStyle = '#10B981'; g.fillText('.', W / 2 + mw / 2 - 2, cy + ch - 60);
-    g.fillStyle = 'rgba(255,255,255,.75)'; g.font = '500 40px "Plus Jakarta Sans", sans-serif'; g.fillText('Aponte a câmera pra me seguir no Pulso', W / 2, cy + ch + 110);
+    g.fillStyle = 'rgba(255,255,255,.75)'; g.font = '500 40px "Plus Jakarta Sans", sans-serif'; g.fillText('Aponte a câmera para me seguir no Pulso', W / 2, cy + ch + 110);
     return new Promise(ok => cv.toBlob(ok, 'image/png'));
 }
 async function compartilharImagem(arquivo) {
@@ -9509,7 +9548,7 @@ async function compartilharImagem(arquivo) {
     } catch (e) {
         if (e && e.name === 'AbortError') return; // a pessoa fechou o menu
     }
-    toast('Seu celular não abriu o compartilhar. Salvei a imagem pra você postar.', 'ok');
+    toast('Seu celular não abriu o compartilhar. Salvei a imagem para você postar.', 'ok');
     salvarImagem(arquivo, arquivo.name);
 }
 function salvarImagem(blob, nome) {
@@ -9631,7 +9670,7 @@ function prontidaoDoDia(l) {
     }
     n = Math.max(15, Math.min(98, Math.round(n)));
     const nivel = n >= 75 ? 'forte' : n >= 55 ? 'moderado' : 'leve';
-    const frase = nivel === 'forte' ? 'Dia bom pra treino forte' : nivel === 'moderado' ? 'Bom pra um treino moderado' : 'Dia de pegar leve';
+    const frase = nivel === 'forte' ? 'Dia bom para treino forte' : nivel === 'moderado' ? 'Bom para um treino moderado' : 'Dia de pegar leve';
     return { n, nivel, frase, motivos };
 }
 function prontidaoHTML(pr, treinouHoje, temSono = true) {
@@ -9639,7 +9678,7 @@ function prontidaoHTML(pr, treinouHoje, temSono = true) {
     if (!temSono && !treinouHoje) {
         return `<div class="chart-card pront-card pront-sono">
             <span class="pront-lua"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span>
-            <div class="pront-txt"><small>Prontidão de hoje</small><b>Como você dormiu?</b><span>Registre a noite pra ver sua prontidão real</span></div>
+            <div class="pront-txt"><small>Prontidão de hoje</small><b>Como você dormiu?</b><span>Registre a noite para ver sua prontidão real</span></div>
             <button class="btn-mini" data-act="quick-kind" data-kind="sleep">Registrar</button>
         </div>`;
     }
@@ -9647,7 +9686,7 @@ function prontidaoHTML(pr, treinouHoje, temSono = true) {
     const C = 2 * Math.PI * 22;
     return `<div class="chart-card pront-card">
         <svg class="pront-anel" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="27" cy="27" r="22" fill="none" stroke="${cor}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(pr.n / 100) * C} ${C}" transform="rotate(-90 27 27)"/><text x="27" y="32" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700">${pr.n}</text></svg>
-        <div class="pront-txt"><small>Prontidão de hoje</small><b>${treinouHoje ? 'Treino de hoje feito ✓' : pr.frase}</b>${pr.motivos.length ? `<span>${escapeHTML(pr.motivos.slice(0, 2).join(' · '))}</span>` : '<span>Registre seu sono pra a leitura ficar mais precisa</span>'}</div>
+        <div class="pront-txt"><small>Prontidão de hoje</small><b>${treinouHoje ? 'Treino de hoje feito ✓' : pr.frase}</b>${pr.motivos.length ? `<span>${escapeHTML(pr.motivos.slice(0, 2).join(' · '))}</span>` : '<span>Registre seu sono para a leitura ficar mais precisa</span>'}</div>
     </div>`;
 }
 function precisaDescanso(l) {
@@ -9696,7 +9735,7 @@ async function obterTreinoDoDia(forcar = false, trocarDe = null) {
     const pr = prontidaoDoDia(l);
     const leve = precisaDescanso(l) || pr.nivel === 'leve';
     const trocas = atual ? (atual.trocas || 0) : 0;
-    const prompt = `Você é o coach do app Pulso. Monte o treino de HOJE (${NOME_DIA[new Date().getDay()]}) pra esta pessoa.
+    const prompt = `Você é o coach do app Pulso. Monte o treino de HOJE (${NOME_DIA[new Date().getDay()]}) para esta pessoa.
 
 PERFIL:
 ${perfilTreinoTexto(p)}
@@ -9706,17 +9745,17 @@ ${lacunasTexto(l)}
 
 COMO DECIDIR:
 - ${(() => { const h = planoDeHoje(); return h ? `HOJE ela costuma fazer: ${textoItemSemana(h)}. O treino do dia é ISSO; se for um esporte (ex: futebol), o "treino" é o próprio jogo, e você sugere só aquecimento e recuperação curtos em volta.` : 'Hoje não é dia de treino no costume dela: sugira algo leve ou descanso ativo, a não ser que a semana esteja atrasada.'; })()}
-- Use o que a pessoa gosta como base, mas encaixe o que está faltando no jeito mais próximo do gosto dela. Ex: quem gosta de correr e está sem força recebe força pensada pra corredor; quem só treina pernas recebe superior.
+- Use o que a pessoa gosta como base, mas encaixe o que está faltando no jeito mais próximo do gosto dela. Ex: quem gosta de correr e está sem força recebe força pensada para corredor; quem só treina pernas recebe superior.
 - Referência de equilíbrio: força pelo menos 2x por semana, todos os grupos musculares ao longo da semana, cardio regular.
 - PRONTIDÃO DE HOJE: ${pr.n}/100 (${pr.motivos.join(', ') || 'sem sinais fortes'}). ${pr.nivel === 'forte' ? 'Pode puxar mais hoje.' : pr.nivel === 'moderado' ? 'Intensidade moderada.' : ''}
 - ${leve ? 'HOJE É DIA LEVE: sequência longa, sono curto ou esforço alto recente. Sugira mobilidade, alongamento ou cardio bem leve, curto.' : 'Pode ser um treino normal, na duração que a pessoa tem disponível.'}
 - Ajuste ao nível, ao local e ao equipamento. Sem equipamento, use peso do corpo.
 ${pausaPrompt()}
-${trocarDe ? `- A pessoa pediu pra TROCAR a sugestão "${trocarDe}". Proponha algo diferente, mantendo o equilíbrio.` : ''}
+${trocarDe ? `- A pessoa pediu para TROCAR a sugestão "${trocarDe}". Proponha algo diferente, mantendo o equilíbrio.` : ''}
 ${REGRAS_SEGURAS}
 
 Formato do JSON:
-{"titulo": "curto, ex: Corrida leve + força pra corredor", "tipo": "um destes: ${TIPOS_TREINO.join(', ')}", "minutos": número, "porque": "uma frase explicando a escolha, citando o gosto e a lacuna", "leve": ${leve}, "blocos": [{"nome": "ex: Aquecimento", "itens": ["exercício com séries e repetições ou tempo"]}]}`;
+{"titulo": "curto, ex: Corrida leve + força para corredor", "tipo": "um destes: ${TIPOS_TREINO.join(', ')}", "minutos": número, "porque": "uma frase explicando a escolha, citando o gosto e a lacuna", "leve": ${leve}, "blocos": [{"nome": "ex: Aquecimento", "itens": ["exercício com séries e repetições ou tempo"]}]}`;
     const t = await iaJSON(prompt);
     if (!TIPOS_TREINO.includes(t.tipo)) t.tipo = 'Outro';
     t.minutos = Math.max(10, Math.min(120, parseInt(t.minutos) || p.train_minutes || 30));
@@ -9753,7 +9792,7 @@ function treinoDoDiaHTML(t, feitoHoje, ajustando = false, doCoach = false) {
             <button class="btn-ghost btn-xs" data-act="ia-treino-fiz">Já fiz</button>
             <button class="bt-min ia-comecar" data-act="tr-comecar">Começar treino</button>
         </div>`}
-        ${ajustando ? '<div class="ia-ajustando"><i></i>o coach está ajustando pro seu dia...</div>' : ''}
+        ${ajustando ? '<div class="ia-ajustando"><i></i>o coach está ajustando para o seu dia...</div>' : ''}
     </div>`;
 }
 
@@ -9783,7 +9822,7 @@ async function obterPlanoSemana(forcar = false) {
             treinaDomingo = doms.size >= 5; // 5 dos últimos 8 domingos
         } catch (_) {}
     }
-    const prompt = `Você é o coach do app Pulso. Monte o plano DESTA semana (domingo a sábado) pra esta pessoa.
+    const prompt = `Você é o coach do app Pulso. Monte o plano DESTA semana (domingo a sábado) para esta pessoa.
 
 PERFIL:
 ${perfilTreinoTexto(p)}
@@ -9868,13 +9907,13 @@ Antes: ${l.mediaAntes.toFixed(1)} treinos por semana. Últimas 2 semanas: ${l.re
 PERFIL:
 ${perfilTreinoTexto(state.profile)}
 ${REGRAS_SEGURAS}
-Escreva uma mensagem curta e acolhedora, SEM culpa e sem cobrança, perguntando o que mudou e propondo um passo pequeno pra recomeçar (ex: 15 minutos do que a pessoa mais gosta).
+Escreva uma mensagem curta e acolhedora, SEM culpa e sem cobrança, perguntando o que mudou e propondo um passo pequeno para recomeçar (ex: 15 minutos do que a pessoa mais gosta).
 Formato do JSON: {"mensagem": "2 frases no máximo", "passo": "o passo pequeno, curto"}`);
     await iaGuardar('alerta', seg, a);
     return a;
 }
 
-// ---------- Meta da semana que evolui (3 semanas seguidas pra cima ou pra baixo) ----------
+// ---------- Meta da semana que evolui (3 semanas seguidas para cima ou para baixo) ----------
 function sugestaoMetaHTML(series) {
     const meta = state.profile.weekly_goal || 3;
     const segAtual = isoDe(inicioSemana());
@@ -9888,12 +9927,12 @@ function sugestaoMetaHTML(series) {
     const chave = `pulso-meta-sug-${state.session.user.id}-${segAtual}`;
     if (lsGet(chave)) return '';
     const txt = tipo === 'subir'
-        ? `Você bateu a meta 3 semanas seguidas. Que tal subir de <b>${meta}</b> pra <b>${nova}</b> treinos por semana?`
+        ? `Você bateu a meta 3 semanas seguidas. Que tal subir de <b>${meta}</b> para <b>${nova}</b> treinos por semana?`
         : `Nas últimas 3 semanas a meta de <b>${meta}</b> não fechou. Uma meta de <b>${nova}</b> por semana deixa a ofensiva mais firme. Ajustar?`;
     return `<div class="chart-card meta-sug ${tipo}">
         <span class="ms-ic">${tipo === 'subir' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>'}</span>
         <div class="ms-txt"><p>${txt}</p>
-            <div class="ms-acoes"><button class="btn-ghost btn-xs" data-act="meta-sug-nao" data-k="${chave}">Agora não</button><button class="btn-primary-sm" data-act="meta-sug-sim" data-k="${chave}" data-meta="${nova}">${tipo === 'subir' ? 'Subir pra ' + nova : 'Ajustar pra ' + nova}</button></div>
+            <div class="ms-acoes"><button class="btn-ghost btn-xs" data-act="meta-sug-nao" data-k="${chave}">Agora não</button><button class="btn-primary-sm" data-act="meta-sug-sim" data-k="${chave}" data-meta="${nova}">${tipo === 'subir' ? 'Subir para ' + nova : 'Ajustar para ' + nova}</button></div>
         </div>
     </div>`;
 }
@@ -9982,7 +10021,7 @@ function planoBase() {
 }
 const esqueletoCoach = titulo => `<div class="chart-card ia-card ia-esq"><div class="chart-head"><span class="chart-title">${titulo}</span></div><span class="esq" style="width:60%;height:12px"></span><span class="esq" style="width:88%;height:12px;margin-top:8px"></span><span class="esq" style="width:42%;height:12px;margin-top:8px"></span></div>`;
 
-// "Semana passada: 3 de 3 ✓" na segunda e na terça, pra semana nova em 0 não parecer que apagou tudo
+// "Semana passada: 3 de 3 ✓" na segunda e na terça, para semana nova em 0 não parecer que apagou tudo
 async function linhaSemanaPassada() {
     const ini = inicioDaSemana(new Date(Date.now() - 7 * 86400000)); ini.setHours(0, 0, 0, 0);
     const fim = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() + 7);
@@ -10008,7 +10047,7 @@ async function abrirSemanaFolha(ini) {
     box.innerHTML = `<h3 class="x1-folha-t">Semana ${x1DM(d.ini)} a ${x1DM(d.ult)}</h3>
         <div class="sf-topo">
             <svg class="sf-anel" viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="8"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="#10B981" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c * pct} ${c}" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle">${n}/${meta}</text></svg>
-            <div><b>${n >= meta ? 'Meta batida ✓' : n ? `Faltou ${meta - n} pra meta` : 'Semana sem treino'}</b>
+            <div><b>${n >= meta ? 'Meta batida ✓' : n ? `Faltou ${meta - n} para meta` : 'Semana sem treino'}</b>
                 <small>${plural(d.treinos.length, 'treino', 'treinos')}${d.minutos ? ' · ' + tempo + ' suando' : ''}</small>
                 ${d.ofensiva > 1 ? `<small>${d.ofensiva} dias de ofensiva 🔥</small>` : ''}</div>
         </div>
@@ -10028,7 +10067,7 @@ async function hydrateIAEvolucao() {
         slot.innerHTML = semanaStripHTML() + `<div id="cSemPassada"></div><div class="chart-card ia-card ia-convite">
             <div class="chart-head"><span class="chart-title">Seu treino de hoje</span></div>
             <p class="ia-porque">Me conta o que você gosta de fazer, quanto tempo tem e onde treina, que eu monto seu treino do dia e o plano da semana.</p>
-            <button class="btn-primary-sm" data-act="m-go" data-view="jeito-treino">Contar pro coach</button>
+            <button class="btn-primary-sm" data-act="m-go" data-view="jeito-treino">Contar para o coach</button>
         </div>`;
         return;
     }
@@ -10109,7 +10148,7 @@ function previsaoSemanaTexto(dias, meta, mediaSemanal) {
     const ritmoDia = Math.max(dias / (idx + 1), (mediaSemanal || 0) / 7);
     const prev = Math.min(7, Math.round(dias + ritmoDia * (restam + 1)));
     if (prev >= meta) return `No seu ritmo, você fecha a semana na meta.`;
-    return `No seu ritmo, você fecha com ${prev} de ${meta}. ${restam >= meta - dias ? 'Um treino amanhã muda isso.' : 'Ainda dá pra chegar perto.'}`;
+    return `No seu ritmo, você fecha com ${prev} de ${meta}. ${restam >= meta - dias ? 'Um treino amanhã muda isso.' : 'Ainda dá para chegar perto.'}`;
 }
 
 // ---------- Registro por texto ou voz ----------
@@ -10118,7 +10157,7 @@ async function interpretarRegistro(texto) {
 Texto: "${texto.replace(/"/g, "'")}"
 Tipos: "workout" (treino), "water" (água), "sleep" (sono), "meal" (refeição).
 Formato do JSON: {"kind": "workout|water|sleep|meal", "activity_type": "um destes: ${TIPOS_TREINO.join(', ')}", "duration_min": número ou null, "distance_km": número ou null, "grupos": ["grupos musculares citados, só destes: ${GRUPOS_TREINO.join(', ')}"] ou [], "water_ml": número ou null (copo = 250, garrafa = 500, litro = 1000), "sleep_hours": número ou null, "meal_slot": "cafe|almoco|jantar|lanche ou null", "legenda": "texto curto opcional ou null"}
-Se não der pra entender, use {"kind": null}.`);
+Se não der para entender, use {"kind": null}.`);
     return r;
 }
 
@@ -10138,7 +10177,7 @@ function fraseLocutorDesafio(ch, ranking) {
     }
     const frente = ranking[eu - 1];
     if (p(eu - 1) === p(eu)) return `Você está empatado com ${nome(frente)}, os dois com ${pts(p(eu))}. Um registro e você passa! ${prazo}`;
-    return `Você está em ${eu + 1}º, a ${pts(p(eu - 1) - p(eu))} de ${nome(frente)} (${eu}º lugar). ${dias > 3 ? 'Dá pra virar! ' : ''}${prazo}`;
+    return `Você está em ${eu + 1}º, a ${pts(p(eu - 1) - p(eu))} de ${nome(frente)} (${eu}º lugar). ${dias > 3 ? 'Dá para virar! ' : ''}${prazo}`;
 }
 async function hydrateNarracaoDesafio(ch, ranking) {
     // locutor do desafio: frase montada na hora com o ranking da tela (sem IA: instantâneo, sempre certo, sem custo)
@@ -10200,7 +10239,7 @@ function montarEvolucao(d) {
     const inicioHist = datas.length ? Math.min(...datas) : agora;
     const diasHist = Math.max(1, Math.ceil((agora - inicioHist) / DIA_MS));
 
-    // Períodos só aparecem quando há histórico pra preencher
+    // Períodos só aparecem quando há histórico para preencher
     const disponiveis = PERIODOS.filter(([k, , n]) => k === '7' || k === 'tudo' || (k === '30' && diasHist >= 14) || (k === '90' && diasHist >= 45));
     if (!state.periodo || !disponiveis.some(p => p[0] === state.periodo)) state.periodo = diasHist >= 14 ? '30' : '7';
     const per = PERIODOS.find(p => p[0] === state.periodo);
@@ -10289,7 +10328,7 @@ function montarEvolucao(d) {
             prazo: pj.precisa,
             melhor,
         };
-        const nomes = { atual: 'No ritmo atual', prazo: 'Pra chegar no prazo', melhor: 'Suas melhores semanas' };
+        const nomes = { atual: 'No ritmo atual', prazo: 'Para chegar no prazo', melhor: 'Suas melhores semanas' };
         const disp = Object.keys(cen).filter(k => cen[k] != null && Math.abs(cen[k]) > 0.02);
         if (!disp.includes(state.cenario)) state.cenario = disp[0];
         const escolhido = cen[state.cenario];
@@ -10302,7 +10341,7 @@ function montarEvolucao(d) {
                 const data = chegada.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' });
                 const txt = {
                     atual: `No seu ritmo das últimas semanas (${escolhido > 0 ? '+' : '−'}${kgTxt(escolhido)} kg por semana), você chega em ${data}.`,
-                    prazo: `Pra bater o prazo, o ritmo precisa ser ${escolhido > 0 ? '+' : '−'}${kgTxt(escolhido)} kg por semana.`,
+                    prazo: `Para bater o prazo, o ritmo precisa ser ${escolhido > 0 ? '+' : '−'}${kgTxt(escolhido)} kg por semana.`,
                     melhor: `Se repetir suas melhores semanas (${escolhido > 0 ? '+' : '−'}${kgTxt(escolhido)} kg por semana), você chega em ${data}.`,
                 }[state.cenario];
                 cenariosHTML = `<div class="cenarios">${disp.map(k => `<button class="periodo${k === state.cenario ? ' on' : ''}" data-act="set-cenario" data-c="${k}">${nomes[k]}</button>`).join('')}</div>
@@ -10314,7 +10353,7 @@ function montarEvolucao(d) {
     const pesoHTML = `<div class="chart-card">
         <div class="chart-head"><span class="chart-title">Peso</span>${deltaPer != null && Math.abs(deltaPer) >= 0.1 ? `<span class="chart-delta ${deltaPer < 0 ? 'down' : 'up'}">${deltaPer < 0 ? '−' : '+'}${num1(Math.abs(deltaPer))} kg</span>` : ''}</div>
         ${lineChart(pesos, { id: 'w', goal: d.goal.meta ? Number(d.goal.meta) : null, unit: 'kg', decimals: 1, trend: tendencia, projecao: projecaoLinha,
-            vazio: { min: 2, msg: pesos.length ? 'Registre seu peso mais uma vez pra ver sua linha de evolução.' : 'Registre seu peso pra começar a acompanhar a evolução.', act: 'm-peso', label: 'Registrar peso' } })}
+            vazio: { min: 2, msg: pesos.length ? 'Registre seu peso mais uma vez para ver sua linha de evolução.' : 'Registre seu peso para começar a acompanhar a evolução.', act: 'm-peso', label: 'Registrar peso' } })}
         ${tendencia || projecaoLinha ? `<div class="chart-leg">${tendencia ? '<span><i class="leg-trend"></i>tendência</span>' : ''}${projecaoLinha ? '<span><i class="leg-proj"></i>simulação até a meta</span>' : ''}</div>` : ''}
         ${cenariosHTML}
     </div>`;
@@ -10537,7 +10576,7 @@ function montarEvolucao(d) {
         : '';
     const semMedidas = !(d.weightPoints || []).length && !(d.mSeries || []).some(r => r.cintura != null) && !Number(state.profile.target_weight || 0);
 
-    // ---- água: dias contra a meta (arrasta pro lado pra ver os mais antigos) ----
+    // ---- água: dias contra a meta (arrasta para o lado para ver os mais antigos) ----
     const aguaHistorico = metaMl => {
         const porDiaAgua = {};
         (d.meusPosts || []).filter(p => p.kind === 'water').forEach(p => {
@@ -10564,7 +10603,7 @@ function montarEvolucao(d) {
 
 // ============================================================
 // MAPA DE CALOR MUSCULAR (desenho anatômico em SVG: react-native-body-highlighter, licença MIT, © ELABBASSI Hicham)
-// O corpo feminino foi ajustado pro formato violão. Os dados ficam em corpo.json (carregado só quando precisa).
+// O corpo feminino foi ajustado para o formato violão. Os dados ficam em corpo.json (carregado só quando precisa).
 // ============================================================
 let CORPO_SVG = null, corpoCarregando = null;
 function carregarCorpo() {
@@ -10585,7 +10624,7 @@ const GRUPO_PARA_MUSC = {
     'Pernas': ['quadriceps', 'hamstring', 'adductors', 'calves', 'tibialis'],
     'Corpo todo': ['chest', 'upper-back', 'deltoids', 'biceps', 'triceps', 'abs', 'gluteal', 'quadriceps', 'hamstring'],
 };
-// músculo do desenho → grupo pra montar o treino
+// músculo do desenho → grupo para montar o treino
 const MUSC_PARA_GRUPO = { chest: 'Peito', deltoids: 'Ombros', biceps: 'Bíceps', triceps: 'Tríceps', forearm: 'Bíceps', abs: 'Abdômen', obliques: 'Abdômen',
     trapezius: 'Costas', 'upper-back': 'Costas', 'lower-back': 'Lombar', gluteal: 'Glúteos', quadriceps: 'Quadríceps', adductors: 'Quadríceps',
     hamstring: 'Posterior', calves: 'Panturrilha', tibialis: 'Panturrilha' };
@@ -10747,7 +10786,7 @@ function corpoParaStory(ints, sexo, lado = 'F') {
     carregarCorpo().catch(() => {});
     return `<div class="cs-corpo" data-sexo="${sexo}" data-lado="${lado}" data-ints='${escapeHTML(JSON.stringify(ints))}'></div>`;
 }
-// intensidades compactas pro story (só o que não é "nenhuma")
+// intensidades compactas para o story (só o que não é "nenhuma")
 const intsCompactas = ints => Object.fromEntries(Object.entries(ints).filter(([, v]) => v !== 'nenhuma'));
 
 // ---- o card do Progresso ----
@@ -10765,7 +10804,7 @@ async function hydrateMapaCorpo() {
     } catch (_) { box.innerHTML = '<p class="faixa-nota">Não consegui carregar o mapa agora.</p>'; const t = document.getElementById('corpoTeaser'); if (t) t.classList.add('vazio'); return; }
     if (!document.getElementById('mapaCorpoBox')) return;
     const M = calcularMapaMuscular(todos);
-    // quantos treinos (de qualquer tipo) em cada período, pro story
+    // quantos treinos (de qualquer tipo) em cada período, para o story
     const agora = Date.now();
     M.__treinos = { 7: todos.filter(t => agora - new Date(t.created_at) <= 7 * 86400000).length, 30: todos.filter(t => agora - new Date(t.created_at) <= 30 * 86400000).length };
     state.mapaMusc = M;
@@ -10789,7 +10828,7 @@ function salvarMapaFrio(M) {
         sb.from('profiles').update({ mapa_frio: val }).eq('id', state.session.user.id).then(() => {}, () => {});
     } catch (_) {}
 }
-// na aba Hoje: o corpo pequeno, com atalho pro mapa completo
+// na aba Hoje: o corpo pequeno, com atalho para o mapa completo
 function pintarTeaserCorpo(M) {
     const el = document.getElementById('corpoTeaser'); if (!el) return;
     if (!Object.keys(M).some(k => NOME_MUSC[k])) { el.classList.add('vazio'); return; }
@@ -10854,7 +10893,7 @@ function pintarMapaCorpo(box, M, animar) {
         if (Math.abs(dx) > 50) { const b = box.querySelector(`[data-mc-lado="${state.mapaLado === 'F' ? 'C' : 'F'}"]`); if (b) b.click(); }
     });
 }
-// scan: uma linha de luz desce e os músculos acendem de cima pra baixo
+// scan: uma linha de luz desce e os músculos acendem de cima para baixo
 function acenderMapa(card) {
     const reduzir = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduzir) { card.classList.remove('scaneando'); card.classList.add('aceso'); return; }
@@ -10866,7 +10905,7 @@ function acenderMapa(card) {
     });
     setTimeout(() => { card.classList.remove('scaneando'); card.classList.add('aceso'); }, total + 500);
 }
-// tocou num músculo: o que foi feito pra ele e um atalho pra treinar
+// tocou num músculo: o que foi feito para ele e um atalho para treinar
 async function abrirMusculo(slug, M) {
     const m = M[slug], per30 = state.mapaPeriodo === 30, it = per30 ? intensidadeMusc30(m) : intensidadeMusc(m), grupo = MUSC_PARA_GRUPO[slug];
     const exs = m ? Object.entries(m.ex).sort((a, b) => b[1].ultimo - a[1].ultimo).slice(0, 5) : [];
@@ -10877,7 +10916,7 @@ async function abrirMusculo(slug, M) {
         <div class="mc-folha-num"><div><b>${m && m.dias != null ? (m.dias === 0 ? 'hoje' : m.dias + 'd') : '–'}</b><small>último treino</small></div><div><b>${String(semana).replace('.', ',')}</b><small>treinos na semana</small></div><div><b>${String(Math.round(((m && m.mes) || 0) * 2) / 2).replace('.', ',')}</b><small>no mês</small></div></div>
         <p class="mc-folha-q">${quando}</p>
         ${exs.length ? `<div class="x1-sec">O QUE VOCÊ FEZ</div><div class="mc-exs" id="mcExs">${exs.map(([n, e]) => `<div class="mc-ex" data-ex="${escapeHTML(n)}"><span>${escapeHTML(n)}</span><small>${e.n}x · ${timeAgo(new Date(e.ultimo).toISOString())}</small><b></b></div>`).join('')}</div>` : ''}
-        ${m && m.ativ ? `<div class="x1-sec">ATIVIDADES QUE TRABALHARAM</div><div class="mc-exs">${Object.entries(m.ativ).sort((a, b) => b[1].ultimo - a[1].ultimo).slice(0, 4).map(([n, a]) => `<div class="mc-ex mc-ativ"><span>${svgAtividade(n)}${escapeHTML(n)}</span><small>${a.n}x · ${quandoCurto(new Date(a.ultimo).toISOString())}</small></div>`).join('')}</div>${m.soCardio ? '<p class="faixa-nota" style="margin-top:6px">Atividade conta como meio treino. Pra fortalecer, vale um treino de força de vez em quando.</p>' : ''}` : ''}
+        ${m && m.ativ ? `<div class="x1-sec">ATIVIDADES QUE TRABALHARAM</div><div class="mc-exs">${Object.entries(m.ativ).sort((a, b) => b[1].ultimo - a[1].ultimo).slice(0, 4).map(([n, a]) => `<div class="mc-ex mc-ativ"><span>${svgAtividade(n)}${escapeHTML(n)}</span><small>${a.n}x · ${quandoCurto(new Date(a.ultimo).toISOString())}</small></div>`).join('')}</div>${m.soCardio ? '<p class="faixa-nota" style="margin-top:6px">Atividade conta como meio treino. Para fortalecer, vale um treino de força de vez em quando.</p>' : ''}` : ''}
         <button class="btn x1-btn" id="mcTreinar">Montar treino de ${escapeHTML(grupo.toLowerCase())}</button>`);
     f.querySelector('#mcTreinar').onclick = () => { fechar(); abrirModoTreino({ a: 'Musculação', g: [grupo] }); };
     // última carga e recorde de cada exercício
@@ -10894,7 +10933,7 @@ async function abrirMusculo(slug, M) {
 const GRUPO_MANCHETE = { chest: 'Peito', 'upper-back': 'Costas', trapezius: 'Costas', 'lower-back': 'Costas', deltoids: 'Ombros', biceps: 'Braços', triceps: 'Braços', forearm: 'Braços',
     abs: 'Abdômen', obliques: 'Abdômen', quadriceps: 'Perna', hamstring: 'Perna', adductors: 'Perna', calves: 'Perna', tibialis: 'Perna', gluteal: 'Glúteo' };
 const ESTILOS_POSTER = [['numero', 'Número'], ['manchete', 'Manchete'], ['scan', 'Scan']];
-// centro de cada lado de um músculo no desenho (pra apontar as setas do scan)
+// centro de cada lado de um músculo no desenho (para apontar as setas do scan)
 const centrosMusc = {};
 function centroMusculo(sexo, slug, lado) {
     const k = sexo + slug + lado; if (centrosMusc[k]) return centrosMusc[k];
@@ -10923,7 +10962,7 @@ function dadosPosterCorpo(M, per) {
     let manchete = 'BORA ACENDER';
     if (ord[0] && ord[0][1] > 0) manchete = (ord[1] && ord[1][1] === ord[0][1] ? `${ord[0][0]} e ${ord[1][0]}` : ord[0][0]).toUpperCase() + ' EM CHAMAS';
     // scan: os 2 mais quentes e o mais frio
-    // o scan mostra a frente: só aponta pra músculos que aparecem nela
+    // o scan mostra a frente: só aponta para músculos que aparecem nela
     const naFrente = new Set(((CORPO_SVG && CORPO_SVG[sexoCorpo(state.profile) + '_F']) || { partes: [] }).partes.map(x => x.s));
     const visiveis = Object.keys(NOME_MUSC).filter(s => naFrente.has(s));
     const ordMusc = visiveis.map(s => [s, cont(s)]).sort((a, b) => b[1] - a[1]);
@@ -10998,7 +11037,7 @@ function intsDaSemana(treinos) {
     Object.entries(soma).forEach(([s, n]) => { ints[s] = n >= 3 ? 'alta' : n >= 2 ? 'quente' : 'media'; });
     return { ints, soma };
 }
-// frase do story: sempre positiva (vai pra todo mundo ver); a análise honesta fica só na retrospectiva
+// frase do story: sempre positiva (vai para todo mundo ver); a análise honesta fica só na retrospectiva
 function fraseStorySemana(r) {
     const t = r.treinos, d = r.dias;
     if (r.recordes.length) return `${r.recordes.length} ${r.recordes.length === 1 ? 'recorde' : 'recordes'} na semana. Mais forte que nunca.`;
@@ -11162,7 +11201,7 @@ const PRONT_PERG = [
     ['dor', '💪', 'Dor muscular?', ['Muita', 'Pouca', 'Nenhuma']],
     ['disp', '⚡', 'Disposição?', ['Baixa', 'Média', 'Alta']],
 ];
-// domingo da semana atual (as perguntas valem pra semana inteira)
+// domingo da semana atual (as perguntas valem para semana inteira)
 const inicioSemanaISO = () => { const d = new Date(); d.setDate(d.getDate() - d.getDay()); return isoLocal(d); };
 const prontidaoLigada = () => !(state.profile && state.profile.prontidao_ligada === false);
 // a de hoje (ou nada)
@@ -11181,7 +11220,7 @@ function nivelProntidao(p) {
 const TXT_PRONT = {
     baixa: ['Semana de pegar leve', 'O coach tira uma série de cada exercício e mantém a carga. Recuperar também é treino.'],
     normal: ['Semana normal', 'Segue o plano. Se sentir o corpo pesado em algum dia, corta uma série.'],
-    otima: ['Semana de ir pra cima', 'Corpo descansado e disposto: boa semana pra buscar recorde. 🏆'],
+    otima: ['Semana de ir para cima', 'Corpo descansado e disposto: boa semana para buscar recorde. 🏆'],
 };
 function hydrateProntidaoFeed(forcar = false, alvo = null) {
     const slot = alvo || document.getElementById('prontSlot'); if (!slot || !state.session) return;
@@ -11217,8 +11256,8 @@ function hydrateProntidaoFeed(forcar = false, alvo = null) {
 function avisoProntidaoTreino(m) {
     const p = prontidaoHoje(), nv = nivelProntidao(p);
     if (!nv || nv === 'normal' || !m.exercicios.length) return '';
-    if (nv === 'otima') return `<div class="pq-tr otima"><span>🔥</span><div><b>Semana de ir pra cima</b><small>Você está descansado e disposto. Boa hora pra buscar recorde.</small></div></div>`;
-    if (m.prontAplicado) return `<div class="pq-tr baixa ok"><span>🌙</span><div><b>Ajustado pra sua semana</b><small>Uma série a menos em cada exercício, mesma carga.</small></div></div>`;
+    if (nv === 'otima') return `<div class="pq-tr otima"><span>🔥</span><div><b>Semana de ir para cima</b><small>Você está descansado e disposto. Boa hora para buscar recorde.</small></div></div>`;
+    if (m.prontAplicado) return `<div class="pq-tr baixa ok"><span>🌙</span><div><b>Ajustado para sua semana</b><small>Uma série a menos em cada exercício, mesma carga.</small></div></div>`;
     return `<div class="pq-tr baixa"><span>🌙</span><div><b>Semana de pegar leve</b><small>${p.dor === 0 ? 'Com dor forte, ' : p.sono === 0 ? 'Dormiu mal: ' : ''}tira uma série de cada exercício e mantém a carga.</small></div><button data-tr="pront-aplicar">Ajustar</button></div>`;
 }
 function contextoProntidao() {
@@ -11246,7 +11285,7 @@ function celebrarRecorde(ex, kg, antes) {
 }
 
 // maiores cargas por exercício (e quanto subiu desde o começo)
-// Abas da Evolução presas no topo ao rolar (finas), pra trocar de aba de qualquer lugar
+// Abas da Evolução presas no topo ao rolar (finas), para trocar de aba de qualquer lugar
 function prenderAbasEvolucao() {
     const abas = document.querySelector('#viewContainer .evo-abas'); if (!abas) return;
     const tb = document.querySelector('.topbar');
@@ -11404,7 +11443,7 @@ async function renderProgress() {
     const goal = goalData?.[0] || {};
     const weeklyGoal = state.profile.weekly_goal || 3;
 
-    // Card "Sua semana" (movido do feed pra cá)
+    // Card "Sua semana" (movido do feed para cá)
     const days = Number(daysThisWeek || 0);
     const isValid = days >= weeklyGoal;
     const pctWeek = Math.min(100, Math.round((days / weeklyGoal) * 100));
@@ -11657,7 +11696,7 @@ async function renderChallenges() {
             <span class="ch-enc-seta">›</span>
         </button>` : '';
     const vazioComEncerrados = `<div class="ch-sec">Desafios</div><div class="ch-vazio2"><b>Nenhum desafio rolando agora</b>
-            <p>Quando abrir um novo, ele aparece aqui pra você entrar.</p>
+            <p>Quando abrir um novo, ele aparece aqui para você entrar.</p>
             ${podeCriarDesafio() ? '<button class="ch-vazio2-bt" data-act="new-challenge">Criar desafio</button>' : ''}</div>`;
     const icTipo = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
     const heroVazio = `<div class="ch-hero">
@@ -11665,7 +11704,7 @@ async function renderChallenges() {
             <h3>Treinar junto motiva mais</h3>
             <p>${podeCriarDesafio() ? 'Crie um desafio com amigos, família ou a turma da academia e acompanhe quem está mais firme.' : 'Quando abrir um desafio, ele aparece aqui. Enquanto isso, chame quem treina com você.'}</p>
             ${podeCriarDesafio() ? '<button class="btn-primary" data-act="new-challenge">Criar desafio</button>' : ''}
-            <button class="btn-ghost ch-hero-sec" data-act="convidar-amigo">Convidar amigos pro Pulso</button>
+            <button class="btn-ghost ch-hero-sec" data-act="convidar-amigo">Convidar amigos para o Pulso</button>
         </div>
         <div class="chart-card ch-tipos">
             <div class="ch-tipo"><span class="atv-ic" style="--c:53,225,155">${icTipo('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>')}</span><div><b>Por pontos</b><small>Quem registrar mais, ganha</small></div></div>
@@ -11681,7 +11720,7 @@ async function renderChallenges() {
         lsSet(semKey(new Date()), JSON.stringify(fx));
         try {
             const ant = JSON.parse(lsGet(semKey(new Date(Date.now() - 7 * 86400000))) || 'null');
-            if (ant && ant.nivel > fx.nivel) subiu = `Subiu de ${ant.curto} pra ${fx.curto} 🚀`;
+            if (ant && ant.nivel > fx.nivel) subiu = `Subiu de ${ant.curto} para ${fx.curto} 🚀`;
         } catch (_) {}
     }
 
@@ -11709,8 +11748,8 @@ async function renderChallenges() {
             ${fx ? `<div class="chart-card faixa-card" style="margin-top:12px">
                 <div class="chart-head"><span class="chart-title">Sua faixa na semana</span></div>
                 ${fx ? `<div class="faixa-selo">${fx.curto}</div><p class="faixa-txt">${fx.longo}</p>${subiu ? `<p class="faixa-subiu">${subiu}</p>` : ''}`
-                    : '<p class="faixa-txt">Você ainda não pontuou essa semana. Registre um treino pra aparecer aqui.</p>'}
-                <p class="faixa-nota">Fora dos desafios, ninguém vê a posição nem os pontos de ninguém. Pra competir de verdade, entre num desafio.</p>
+                    : '<p class="faixa-txt">Você ainda não pontuou essa semana. Registre um treino para aparecer aqui.</p>'}
+                <p class="faixa-nota">Fora dos desafios, ninguém vê a posição nem os pontos de ninguém. Para competir de verdade, entre num desafio.</p>
             </div>` : ''}
         </div>
     `;
@@ -11771,7 +11810,7 @@ async function renderChallengeDetail(cid) {
         const { data: pedidos } = await sb.rpc('challenge_requests_list', { cid });
         if (pedidos && pedidos.length) {
             pedidosHTML = `<div class="chart-card">
-                <div class="chart-head"><span class="chart-title">Pedidos pra entrar</span><span class="chart-legend">${pedidos.length}</span></div>
+                <div class="chart-head"><span class="chart-title">Pedidos para entrar</span><span class="chart-legend">${pedidos.length}</span></div>
                 <div class="ch-req-list">
                     ${pedidos.map(u => `<div class="ch-req-row">
                         ${avatarHTML({ ...u, id: u.id || u.user_id || u.requester_id }, 'sm')}
@@ -11787,7 +11826,7 @@ async function renderChallengeDetail(cid) {
         }
     }
 
-    // Destaques, médias e resumo só fazem sentido pra quem está dentro
+    // Destaques, médias e resumo só fazem sentido para quem está dentro
     let destaquesHTML = '', grupoHTML = '', semanaHTML = '', relatorioHTML = '', semanaRank = [], saudeGrupo = null, saudeGrupoHTML = '';
     if (ch.im_member) {
         const [{ data: destaques }, { data: grupo }, { data: semana }, { data: sg }, { data: dNovos }, { data: gNovo }] = await Promise.all([
@@ -11935,7 +11974,7 @@ async function renderChallengeDetail(cid) {
 
     let saudeHTML;
     if (!ch.im_member) {
-        saudeHTML = '<div class="log-empty">Entre no desafio pra acompanhar o progresso do grupo.</div>';
+        saudeHTML = '<div class="log-empty">Entre no desafio para acompanhar o progresso do grupo.</div>';
     } else if (ch.status !== 'ativo') {
         saudeHTML = `<div class="log-empty">Os dados de saúde do grupo aparecem só enquanto o desafio está rolando.</div>`;
     } else {
@@ -12056,14 +12095,14 @@ function htmlRankingDesafio(lista, { ontemPos = {}, unidade = 'pts', limite = 10
     const resto = corpo.slice(visiveis.length);
     const meuIdx = lista.findIndex(u => u.user_id === eu);
     const euEscondido = meuIdx >= 0 && resto.includes(lista[meuIdx]);
-    // quanto falta pra subir (ou quanto de vantagem, se estiver na frente)
+    // quanto falta para subir (ou quanto de vantagem, se estiver na frente)
     let falta = '';
     if (meuIdx >= 0 && unidade === 'pts' && lista.length > 1) {
         const meu = Math.round(lista[meuIdx].points);
         if (meuIdx > 0) {
             const alvo = lista[meuIdx - 1], dif = Math.round(alvo.points) - meu, nm = escapeHTML(String(alvo.display_name || '').split(' ')[0]);
             const dica = dif <= 0 ? 'Um registro hoje te coloca na frente.' : dif <= 15 ? 'Um treino com foto resolve.' : dif <= 45 ? `Uns ${Math.ceil(dif / 15)} treinos resolvem.` : 'Cada treino conta: bora!';
-            falta = `<div class="rk-falta"><span>⚡</span><span>${dif <= 0 ? `Você está empatado com <b>${nm}</b>.` : `Faltam <b>${dif} pts</b> pra passar ${alvo.user_id === eu ? 'você' : `<b>${nm}</b>`}.`} ${dica}</span></div>`;
+            falta = `<div class="rk-falta"><span>⚡</span><span>${dif <= 0 ? `Você está empatado com <b>${nm}</b>.` : `Faltam <b>${dif} pts</b> para passar ${alvo.user_id === eu ? 'você' : `<b>${nm}</b>`}.`} ${dica}</span></div>`;
         } else {
             const seg = lista[1], dif = meu - Math.round(seg.points);
             falta = `<div class="rk-falta lider"><span>👑</span><span>Você lidera${dif > 0 ? ` com <b>${dif} pts</b> de vantagem sobre <b>${escapeHTML(String(seg.display_name || '').split(' ')[0])}</b>` : ''}. Segura essa!</span></div>`;
@@ -12115,7 +12154,7 @@ document.addEventListener('click', e => {
     vibrar(5);
 });
 
-// ===== Recado do desafio: aparece ao abrir o app pra quem está no desafio, até a pessoa tocar no botão ou no X =====
+// ===== Recado do desafio: aparece ao abrir o app para quem está no desafio, até a pessoa tocar no botão ou no X =====
 // O recado vem do banco (desafio_recados). A contagem de dias é calculada na hora, no dia de quem abre.
 let recadoChecadoEm = 0;
 function diasAteFimDesafio(endsAt) {
@@ -12147,7 +12186,7 @@ function mostrarRecadoDesafio(r) {
         <button class="rec-x" data-rec="x" aria-label="Fechar">${SVG_X('<path d="M6 6l12 12M18 6L6 18"/>')}</button>
         <div class="rec-desafio">${escapeHTML(r.challenge_name || '')}</div>
         ${dias === 1 ? '<div class="rec-num rec-num-txt">Último dia!</div><div class="rec-num-sub">hoje é a última chance de somar pontos</div>'
-            : `<div class="rec-num">${dias}</div><div class="rec-num-sub">dias pro fim do desafio</div>`}
+            : `<div class="rec-num">${dias}</div><div class="rec-num-sub">dias para o fim do desafio</div>`}
         <h3>${negritoRecado(r.titulo)}</h3>
         ${r.texto ? `<p>${negritoRecado(r.texto)}</p>` : ''}
         ${lista.length ? `<div class="rec-lista">${lista.map(l => { const [e, t] = String(l).split('|'); return `<span><i>${escapeHTML(t != null ? e : '•')}</i>${negritoRecado(t != null ? t : e)}</span>`; }).join('')}</div>` : ''}
@@ -12168,11 +12207,11 @@ function mostrarRecadoDesafio(r) {
         if (b) fechar(b.dataset.rec);
     });
 }
-// voltou pro app depois de um tempo (sem fechar de vez): confere de novo
+// voltou para o app depois de um tempo (sem fechar de vez): confere de novo
 document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && state.bootPronto && Date.now() - recadoChecadoEm > 30 * 60000) setTimeout(checarRecadoDesafio, 1200);
 });
-// ===== Encerramento do desafio em grupo: campeão, números e destaques (3 telas pra deslizar) =====
+// ===== Encerramento do desafio em grupo: campeão, números e destaques (3 telas para deslizar) =====
 const DIAS_SEMANA_NOME = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 async function abrirEncerramentoDesafio(cid) {
     lsSet('pulso-fim-desafio-' + cid, '1');
@@ -12294,7 +12333,7 @@ async function renderMenu() {
 
             <div class="cfg-grupo">
                 <div class="cfg-titulo">Pessoas</div>
-                ${linhaMenu('cfg-page', 'pessoaMais', 'Pedidos pra seguir', '', ' data-page="set-requests"', pedidos)}
+                ${linhaMenu('cfg-page', 'pessoaMais', 'Pedidos para seguir', '', ' data-page="set-requests"', pedidos)}
                 ${linhaMenu('convidar-amigo', 'pessoaMais', 'Convidar amigos')}
                 ${linhaMenu('compartilhar-perfil', 'mensagem', 'Compartilhar perfil')}
             </div>
@@ -12484,7 +12523,7 @@ function ultimasOcorrencias(dia, n, lista) {
     while (datas.length < n) { datas.push(new Date(x)); x.setDate(x.getDate() - 7); }
     return datas;
 }
-// O que o histórico mostra pra cada dia: atividade feita em pelo menos `minimo` das últimas `janela` semanas
+// O que o histórico mostra para cada dia: atividade feita em pelo menos `minimo` das últimas `janela` semanas
 function aprenderDoHistorico(lista, janela = 4, minimo = 3) {
     const res = {};
     for (let dia = 0; dia < 7; dia++) {
@@ -12519,7 +12558,7 @@ function semanaCombinada() {
     const tw = state.profile && state.profile.train_week;
     return tw && typeof tw === 'object' ? tw : null;
 }
-// A semana que vale pras sugestões: aprendido primeiro, depois o combinado que não perdeu força
+// A semana que vale para as sugestões: aprendido primeiro, depois o combinado que não perdeu força
 function semanaEfetiva() {
     const lista = (state.semanaHist && state.semanaHist.lista) || [];
     const aprendido = aprenderDoHistorico(lista);
@@ -12556,7 +12595,7 @@ function semanaDoHistorico() {
     return out;
 }
 
-// Folha pra escolher o que faz num dia
+// Folha para escolher o que faz num dia
 function abrirEditorDiaSemana(dia, itensAtuais, aoSalvar, gostos = []) {
     const old = document.getElementById('diaSemanaSheet'); if (old) old.remove();
     let itens = (itensAtuais || []).map(x => ({ a: x.a, g: [...(x.g || [])] }));
@@ -12642,7 +12681,7 @@ async function renderJeitoTreino() {
             </div>
             <div class="obj-bloco">
                 <div class="obj-rotulo">Sua semana</div>
-                <p class="field-hint" style="margin-top:-2px">O que você costuma fazer em cada dia. O app usa isso pra sugerir o treino certo no dia certo, e vai se ajustando com o que você registra.</p>
+                <p class="field-hint" style="margin-top:-2px">O que você costuma fazer em cada dia. O app usa isso para sugerir o treino certo no dia certo, e vai se ajustando com o que você registra.</p>
                 <div class="sem-lista" id="semLista"></div>
             </div>
             <div class="obj-bloco">
@@ -12814,7 +12853,7 @@ async function dadosDaSemana() {
 function difTxt(a, b) { const d = a - b; return d === 0 ? 'igual à semana passada' : `${d > 0 ? '+' : '−'}${Math.abs(d)} vs semana passada`; }
 
 // frases curtas, jeito jovem, fiéis ao texto bíblico
-const VERSICULOS = [["Disciplina o seu corpo.", "1Co 9:27"], ["A disciplina dói agora, mas recompensa depois.", "Hb 12:11"], ["Quem espera no Senhor renova as forças.", "Is 40:31"], ["Não desista de fazer o bem. A colheita vem.", "Gl 6:9"], ["Faça tudo de coração, como pra Deus.", "Cl 3:23"], ["Corra pra vencer.", "1Co 9:24"], ["Até Deus descansou no sétimo dia.", "Gn 2:2"], ["Seu corpo é templo do Espírito Santo.", "1Co 6:19"], ["Tudo posso naquele que me fortalece.", "Fp 4:13"], ["Seja forte e corajoso.", "Js 1:9"], ["Deus não te deu espírito de medo.", "2Tm 1:7"], ["O exercício físico tem seu valor.", "1Tm 4:8"], ["Corra com perseverança a sua corrida.", "Hb 12:1"], ["Esquece o que ficou pra trás. Avança.", "Fp 3:13"], ["O preguiçoso só deseja. O esforçado conquista.", "Pv 13:4"], ["Aprenda com a formiga.", "Pv 6:6"], ["Todo esforço traz proveito.", "Pv 14:23"], ["Ele dá força ao cansado.", "Is 40:29"], ["Correm e não se cansam.", "Is 40:31"], ["A alegria do Senhor é a sua força.", "Ne 8:10"], ["Coração alegre é bom remédio.", "Pv 17:22"], ["Em paz eu deito e durmo.", "Sl 4:8"], ["Ele dá o sono aos seus amados.", "Sl 127:2"], ["Comer e beber também é pra glória de Deus.", "1Co 10:31"], ["Tá cansado? Vem que Ele te dá descanso.", "Mt 11:28"], ["Um dia de cada vez.", "Mt 6:34"], ["Não despreze o começo pequeno.", "Zc 4:10"], ["Quem é fiel no pouco é fiel no muito.", "Lc 16:10"], ["Ele treina minhas mãos pra batalha.", "Sl 144:1"], ["Deus me reveste de força.", "Sl 18:32"], ["Cansados, mas seguindo em frente.", "Jz 8:4"], ["Quem anda com sábios fica sábio.", "Pv 13:20"], ["Ferro afia ferro.", "Pv 27:17"], ["Dois são melhores que um.", "Ec 4:9"], ["Se um cair, o outro levanta.", "Ec 4:10"], ["O justo cai sete vezes e se levanta.", "Pv 24:16"], ["Tem tempo certo pra tudo.", "Ec 3:1"], ["A misericórdia dEle se renova toda manhã.", "Lm 3:23"], ["Combati o bom combate. Terminei a corrida.", "2Tm 4:7"], ["Dominar a si mesmo vale mais que conquistar uma cidade.", "Pv 16:32"], ["Domínio próprio é fruto do Espírito.", "Gl 5:23"], ["Planejamento e esforço dão fruto.", "Pv 21:5"], ["Entregue seus planos a Deus.", "Pv 16:3"], ["Busque primeiro o Reino. O resto vem.", "Mt 6:33"], ["Não se canse de fazer o bem.", "2Ts 3:13"], ["Seja firme. Seu esforço não é em vão.", "1Co 15:58"], ["Não tenha medo. Só creia.", "Mc 5:36"], ["Ele cuida de você.", "1Pe 5:7"], ["Levanta e anda.", "Jo 5:8"], ["Você é obra-prima de Deus.", "Ef 2:10"], ["Fui feito de modo especial e admirável.", "Sl 139:14"], ["Não perca a confiança. A recompensa é grande.", "Hb 10:35"]];
+const VERSICULOS = [["Disciplina o seu corpo.", "1Co 9:27"], ["A disciplina dói agora, mas recompensa depois.", "Hb 12:11"], ["Quem espera no Senhor renova as forças.", "Is 40:31"], ["Não desista de fazer o bem. A colheita vem.", "Gl 6:9"], ["Faça tudo de coração, como para Deus.", "Cl 3:23"], ["Corra para vencer.", "1Co 9:24"], ["Até Deus descansou no sétimo dia.", "Gn 2:2"], ["Seu corpo é templo do Espírito Santo.", "1Co 6:19"], ["Tudo posso naquele que me fortalece.", "Fp 4:13"], ["Seja forte e corajoso.", "Js 1:9"], ["Deus não te deu espírito de medo.", "2Tm 1:7"], ["O exercício físico tem seu valor.", "1Tm 4:8"], ["Corra com perseverança a sua corrida.", "Hb 12:1"], ["Esquece o que ficou para trás. Avança.", "Fp 3:13"], ["O preguiçoso só deseja. O esforçado conquista.", "Pv 13:4"], ["Aprenda com a formiga.", "Pv 6:6"], ["Todo esforço traz proveito.", "Pv 14:23"], ["Ele dá força ao cansado.", "Is 40:29"], ["Correm e não se cansam.", "Is 40:31"], ["A alegria do Senhor é a sua força.", "Ne 8:10"], ["Coração alegre é bom remédio.", "Pv 17:22"], ["Em paz eu deito e durmo.", "Sl 4:8"], ["Ele dá o sono aos seus amados.", "Sl 127:2"], ["Comer e beber também é para glória de Deus.", "1Co 10:31"], ["Está cansado? Vem que Ele te dá descanso.", "Mt 11:28"], ["Um dia de cada vez.", "Mt 6:34"], ["Não despreze o começo pequeno.", "Zc 4:10"], ["Quem é fiel no pouco é fiel no muito.", "Lc 16:10"], ["Ele treina minhas mãos para batalha.", "Sl 144:1"], ["Deus me reveste de força.", "Sl 18:32"], ["Cansados, mas seguindo em frente.", "Jz 8:4"], ["Quem anda com sábios fica sábio.", "Pv 13:20"], ["Ferro afia ferro.", "Pv 27:17"], ["Dois são melhores que um.", "Ec 4:9"], ["Se um cair, o outro levanta.", "Ec 4:10"], ["O justo cai sete vezes e se levanta.", "Pv 24:16"], ["Tem tempo certo para tudo.", "Ec 3:1"], ["A misericórdia dEle se renova toda manhã.", "Lm 3:23"], ["Combati o bom combate. Terminei a corrida.", "2Tm 4:7"], ["Dominar a si mesmo vale mais que conquistar uma cidade.", "Pv 16:32"], ["Domínio próprio é fruto do Espírito.", "Gl 5:23"], ["Planejamento e esforço dão fruto.", "Pv 21:5"], ["Entregue seus planos a Deus.", "Pv 16:3"], ["Busque primeiro o Reino. O resto vem.", "Mt 6:33"], ["Não se canse de fazer o bem.", "2Ts 3:13"], ["Seja firme. Seu esforço não é em vão.", "1Co 15:58"], ["Não tenha medo. Só creia.", "Mc 5:36"], ["Ele cuida de você.", "1Pe 5:7"], ["Levanta e anda.", "Jo 5:8"], ["Você é obra-prima de Deus.", "Ef 2:10"], ["Fui feito de modo especial e admirável.", "Sl 139:14"], ["Não perca a confiança. A recompensa é grande.", "Hb 10:35"]];
 
 // Semana que o resumo mostra (domingo a sábado): no sábado, a semana atual; no domingo, a que acabou ontem
 function semanaDoResumo() {
@@ -12881,7 +12920,7 @@ async function hydrateAniversario() {
     const nome = x1PrimeiroNome(state.profile.display_name || state.profile.username);
     const dica = treinos >= 4
         ? `Você treinou ${treinos} vezes essa semana. Hoje o presente é descanso: comemora sem culpa.`
-        : 'Que tal um treino leve de 20 min pra começar o novo ciclo com o pé direito?';
+        : 'Que tal um treino leve de 20 min para começar o novo ciclo com o pé direito?';
     slot.innerHTML = `<div class="aniv-card">
         <button class="dc-x" data-act="aniv-fechar" aria-label="Fechar">×</button>
         <span class="aniv-emo">🎂</span>
@@ -12914,7 +12953,7 @@ async function abrirParabens(uid) {
         if (!caixa || document.getElementById('parabensSug')) return;
         const sug = document.createElement('div');
         sug.id = 'parabensSug'; sug.className = 'parabens-sug';
-        sug.innerHTML = `<small>🎂 Hoje é aniversário de ${escapeHTML(x1PrimeiroNome(p.display_name || p.username))}. Toque pra mandar:</small><div>${PARABENS_MSGS.map(m => `<button type="button" class="pb-op">${m}</button>`).join('')}</div>`;
+        sug.innerHTML = `<small>🎂 Hoje é aniversário de ${escapeHTML(x1PrimeiroNome(p.display_name || p.username))}. Toque para mandar:</small><div>${PARABENS_MSGS.map(m => `<button type="button" class="pb-op">${m}</button>`).join('')}</div>`;
         caixa.parentElement.insertBefore(sug, caixa);
         sug.addEventListener('click', e => {
             const b = e.target.closest('button'); if (!b) return;
@@ -12972,7 +13011,7 @@ async function hydrateResumoSemana() {
     </div>`;
 }
 
-// Evolução › Resumo: o caminho normal pra postar a semana, a qualquer momento
+// Evolução › Resumo: o caminho normal para postar a semana, a qualquer momento
 async function hydrateSemanaEvo() {
     const slot = document.getElementById('semanaEvoSlot');
     if (!slot) return;
@@ -12990,7 +13029,7 @@ async function hydrateSemanaEvo() {
     </div>`;
 }
 
-// Monta a imagem 1080x1920 do resumo pra virar story
+// Monta a imagem 1080x1920 do resumo para virar story
 async function imagemResumoSemana(d) {
     const fimSem = new Date(d.ini.getTime() + 6 * 86400000);
     return imagemResumo({
@@ -13075,7 +13114,7 @@ async function montarCardMetas(goal) {
         <div class="ma-botoes">${botoes}</div>
     </div>`;
 
-    // 1) Meta de peso batida: comemora e convida pra próxima
+    // 1) Meta de peso batida: comemora e convida para próxima
     if (meta > 0 && atual != null && inicial != null && Math.abs(inicial - meta) >= 0.5) {
         const perdendo = meta < inicial;
         const chegou = perdendo ? atual <= meta + 0.05 : atual >= meta - 0.05;
@@ -13113,7 +13152,7 @@ async function montarCardMetas(goal) {
     if (Date.now() - soneca < 7 * DIA) return '';
     const semObjetivo = !p.goal;
     return aviso('🎯', semObjetivo ? 'Você ainda não definiu um objetivo' : 'Sua meta ainda não tem prazo',
-        semObjetivo ? 'Com um objetivo, o coach monta treinos e dicas pensados pra você.' : 'Com uma data, o coach consegue te dizer se o ritmo está bom.',
+        semObjetivo ? 'Com um objetivo, o coach monta treinos e dicas pensados para você.' : 'Com uma data, o coach consegue te dizer se o ritmo está bom.',
         `<button class="btn-ghost btn-xs" data-act="meta-soneca">Agora não</button>
          <button class="btn-primary-sm" data-act="m-go" data-view="objetivos">${semObjetivo ? 'Definir objetivo' : 'Definir prazo'}</button>`, null);
 }
@@ -13163,7 +13202,7 @@ async function carregarSugestoesComeco(lim = 18) {
     const { data, error } = await sb.rpc('sugestoes_comeco', { lim });
     if (!error && data) return data;
     const antigas = await carregarSugestoes(lim);
-    return antigas.map(u => ({ ...u, grupo: 'outros', rotulo: 'Sugestões pra você' }));
+    return antigas.map(u => ({ ...u, grupo: 'outros', rotulo: 'Sugestões para você' }));
 }
 function linhaSugestaoComeco(u) {
     const bt = u.grupo === 'segue' ? 'Seguir de volta' : u.privado ? 'Solicitar' : 'Seguir';
@@ -13206,30 +13245,30 @@ async function abrirPrimeirosPassos(passo = 0) {
     let corpo = '';
     if (ONB_PASSOS[passo] === 'objetivo') {
         corpo = `<h2>Bem-vindo ao Pulso, ${escapeHTML(String(p.display_name || '').split(' ')[0])}!</h2>
-            <p>Qual é o seu foco agora? O coach usa isso pra te ajudar.</p>
+            <p>Qual é o seu foco agora? O coach usa isso para te ajudar.</p>
             <div class="goal-grid">${OBJETIVOS.map(([v, nome, desc]) => `<button type="button" class="goal-btn${o.goal === v ? ' on' : ''}" data-onb-goal="${v}"><span class="goal-nome">${nome}</span><span class="goal-desc">${desc}</span></button>`).join('')}</div>
             ${rodape('Continuar', !o.goal)}`;
     } else if (ONB_PASSOS[passo] === 'treino') {
         corpo = `<h2>Como você gosta de se mexer?</h2>
-            <p>Escolha o que curte. Dá pra mudar quando quiser.</p>
+            <p>Escolha o que curte. Dá para mudar quando quiser.</p>
             <div class="onb-likes">${MODALIDADES_GRUPOS.map(([g, l]) => `<div class="onb-grupo">${g}</div><div class="chip-row">${l.map(m => `<button type="button" class="chip mod-chip${o.likes.has(m) ? ' on' : ''}" data-onb-like="${m}" style="--c:${corAtividade(m)}">${svgAtividade(m)}${m}</button>`).join('')}</div>`).join('')}</div>
             <div class="onb-sub">Quantos treinos por semana?</div>
             <div class="obj-dias">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button type="button" class="obj-dia${o.semana === n ? ' on' : ''}" data-onb-semana="${n}">${n}</button>`).join('')}</div>
             ${rodape()}`;
     } else if (ONB_PASSOS[passo] === 'semana') {
         corpo = `<h2>Como é a sua semana?</h2>
-            <p>Toque em cada dia e conte o que você costuma fazer. Assim o app sugere o treino certo no dia certo. Dá pra mudar quando quiser.</p>
+            <p>Toque em cada dia e conte o que você costuma fazer. Assim o app sugere o treino certo no dia certo. Dá para mudar quando quiser.</p>
             <div class="sem-lista onb-semana">${linhasSemanaHTML(o.dias || {})}</div>
             ${rodape()}`;
     } else if (ONB_PASSOS[passo] === 'pessoas') {
         corpo = `<h2>Treinar junto é mais fácil</h2>
-            <p>Siga quem combina com você pra ver os treinos da galera no seu feed.</p>
+            <p>Siga quem combina com você para ver os treinos da galera no seu feed.</p>
             <div class="follow-list onb-lista" id="onbPessoas"><div class="spinner"></div></div>
             ${rodape('Começar a usar')}`;
     } else if (ONB_PASSOS[passo] === 'avisos') {
         corpo = `<span class="onb-sino">${SVG_C('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>')}</span>
             <h2>Quer receber avisos?</h2>
-            <p>Curtidas, mensagens, lembrete do treino e da água. Você escolhe o que recebe e dá pra desligar quando quiser.</p>
+            <p>Curtidas, mensagens, lembrete do treino e da água. Você escolhe o que recebe e dá para desligar quando quiser.</p>
             <button class="btn-primary onb-ok" data-onb="avisos">Ativar avisos</button>
             <button class="onb-depois" data-onb="proximo">Agora não</button>`;
     } else {
@@ -13272,7 +13311,7 @@ async function concluirPrimeirosPassos() {
     const tela = document.getElementById('onbTela'); if (tela) tela.remove();
     document.body.style.overflow = '';
     state.onb = null;
-    toast('Tudo pronto! Bora pro primeiro registro 💪', 'ok');
+    toast('Tudo pronto! Bora para o primeiro registro 💪', 'ok');
     if (state.view === 'feed') renderFeed(); else switchView('feed');
 }
 document.addEventListener('click', async e => {
@@ -13325,7 +13364,7 @@ function esqueleto(tipo) {
     return `<div class="view esq-wrap">${b('55%', 26)}${b('30%', 12, 'margin-top:8px')}${b('100%', 170, 'margin-top:18px;border-radius:20px')}${b('100%', 220, 'margin-top:14px;border-radius:20px')}</div>`;
 }
 
-// Puxar pra atualizar o feed (arrastar pra baixo no topo)
+// Puxar para atualizar o feed (arrastar para baixo no topo)
 (function puxarParaAtualizar() {
     let inicioY = null, puxou = 0, atualizando = false;
     const ind = document.createElement('div');
@@ -13417,7 +13456,7 @@ const seloHTML = p => p && p.fundador && p.tipo_conta !== 'oficial' ? `<button c
     fab.addEventListener('contextmenu', e => e.preventDefault());
     fab.addEventListener('click', e => { if (ignorarClique) { e.stopImmediatePropagation(); e.preventDefault(); ignorarClique = false; } }, true);
 })();
-// Copo de água mais usado (pro atalho "+250 ml" virar o tamanho de cada um)
+// Copo de água mais usado (para o atalho "+250 ml" virar o tamanho de cada um)
 async function carregarCopoAgua() {
     if (!state.session) return;
     const { data } = await sb.from('posts').select('water_ml').eq('user_id', state.session.user.id).eq('kind', 'water')
@@ -13464,7 +13503,7 @@ function dicaDoMais() {
     const k = 'pulso-dica-mais-' + state.session.user.id;
     if (lsGet(k)) return;
     lsSet(k, '1');
-    setTimeout(() => toast('Dica: segure o + pra atalhos rápidos, como água com um gesto só', 'ok'), 400);
+    setTimeout(() => toast('Dica: segure o + para atalhos rápidos, como água com um gesto só', 'ok'), 400);
 }
 
 // Faixa de "sem conexão" no topo
@@ -13479,7 +13518,7 @@ function dicaDoMais() {
     atualizar();
 })();
 
-// Deslizar pro lado troca de aba (Evolução e perfil)
+// Deslizar para o lado troca de aba (Evolução e perfil)
 (function deslizarEntreAbas() {
     let x0 = null, y0 = null, alvo = null;
     document.addEventListener('touchstart', e => {
@@ -13487,7 +13526,7 @@ function dicaDoMais() {
         if (document.querySelector('.sheet.on, .story-viewer.on, .posts-viewer, .msg-camada, #onbTela')) return;
         const t = e.target;
         if (t.closest('.cal-mes, .ed-grade, .tr-chips, .cm-grade, input, textarea, .chart-card svg, .destaques, .stories-row, .pd-card, .adm-filtros, .evo-abas, .ig-tabs, .rs-atalhos, .gd-scroll, [id^="gd-"], .cx-gr')) return;
-        // qualquer coisa que rola pro lado (gráficos de água/sono, calendários, fileiras) só rola: nunca troca de aba
+        // qualquer coisa que rola para o lado (gráficos de água/sono, calendários, fileiras) só rola: nunca troca de aba
         for (let el = t; el && el !== document.body; el = el.parentElement) {
             if (el.scrollWidth > el.clientWidth + 2) { const ox = getComputedStyle(el).overflowX; if (ox === 'auto' || ox === 'scroll') return; }
         }
@@ -13508,7 +13547,7 @@ function dicaDoMais() {
     }, { passive: true });
 })();
 
-// Converte fotos em HEIC (formato do iPhone/alguns Android) pra JPEG, pra abrirem no Android e no PC.
+// Converte fotos em HEIC (formato do iPhone/alguns Android) para JPEG, para abrirem no Android e no PC.
 // Trocar o @usuário (Configurações › Conta): no máximo 1 vez a cada 30 dias
 function abrirTrocarUsuario() {
     const p = state.profile;
@@ -13516,7 +13555,7 @@ function abrirTrocarUsuario() {
     const libera = ultima ? new Date(ultima.getTime() + 30 * 86400000) : null;
     const bloqueado = libera && libera > new Date();
     const { f, fechar } = x1Folha(`<h3 class="x1-folha-t">Nome de usuário</h3>
-        <p class="dep-sub">É por ele que as pessoas te acham e você pode entrar com ele no lugar do email. Dá pra trocar 1 vez a cada 30 dias.</p>
+        <p class="dep-sub">É por ele que as pessoas te acham e você pode entrar com ele no lugar do email. Dá para trocar 1 vez a cada 30 dias.</p>
         <div class="un-campo"><span>@</span><input id="unNovo" value="${escapeHTML(p.username || '')}" maxlength="30" autocapitalize="off" autocomplete="off" ${bloqueado ? 'disabled' : ''}></div>
         <p class="un-st" id="unSt">${bloqueado ? `Você trocou há pouco. Libera em ${libera.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}.` : ''}</p>
         <div class="x1-duas"><button class="btn x1-btn ghost" data-x1f="fechar">Cancelar</button><button class="btn x1-btn" id="unOk" disabled>Salvar</button></div>`, 'unSheet');
@@ -13543,13 +13582,13 @@ function abrirTrocarUsuario() {
         if (!livre) return;
         ok.disabled = true; ok.textContent = 'Salvando…';
         const { error } = await sb.from('profiles').update({ username: val }).eq('id', state.session.user.id);
-        if (error) { ok.disabled = false; ok.textContent = 'Salvar'; st.textContent = String(error.message || '').includes('usuario_30_dias') ? 'Dá pra trocar só 1 vez a cada 30 dias.' : msgErro(error); st.className = 'un-st err'; return; }
+        if (error) { ok.disabled = false; ok.textContent = 'Salvar'; st.textContent = String(error.message || '').includes('usuario_30_dias') ? 'Dá para trocar só 1 vez a cada 30 dias.' : msgErro(error); st.className = 'un-st err'; return; }
         state.profile.username = val; state.profile.username_alterado_em = new Date().toISOString();
         fechar(); toast(`Agora você é @${val}`, 'ok');
         if (document.querySelector('.cfg-view')) renderSettings();
     };
 }
-// Sua própria foto de perfil em HEIC (só abre no iPhone): o seu iPhone converte pra JPEG sem você perceber
+// Sua própria foto de perfil em HEIC (só abre no iPhone): o seu iPhone converte para JPEG sem você perceber
 async function converterMeuAvatarHeic() {
     try {
         const p = state.profile; if (!p || !p.avatar_url || !/\.hei[cf](\?|$)/i.test(p.avatar_url)) return;
@@ -13563,7 +13602,7 @@ async function converterMeuAvatarHeic() {
         if (!error) state.profile.avatar_url = url;
     } catch (_) {}
 }
-// Roda SÓ no aparelho do admin (qualquer um: no Android usa o conversor), em segundo plano, pra fotos de qualquer usuário.
+// Roda SÓ no aparelho do admin (qualquer um: no Android usa o conversor), em segundo plano, para fotos de qualquer usuário.
 // Leve: 20s depois de abrir, até 5 fotos por vez (stories primeiro); sem pendência, confere no máximo a cada 30 min.
 async function converterFotosHeic() {
     if (!state.session || !state.profile || !state.profile.is_admin) return;
@@ -13600,7 +13639,7 @@ async function converterFotosHeic() {
         if ((lista || []).length >= 10) sobrou = true;
     } catch (_) { sobrou = true; }
     if (sobrou) lsSet(chave, 'pendente');
-    if (feitas) toast(`${feitas} ${feitas === 1 ? 'foto de usuário foi ajustada' : 'fotos de usuários foram ajustadas'} pra abrir em todos os aparelhos`, 'ok');
+    if (feitas) toast(`${feitas} ${feitas === 1 ? 'foto de usuário foi ajustada' : 'fotos de usuários foram ajustadas'} para abrir em todos os aparelhos`, 'ok');
 }
 // Foto que o aparelho não consegue abrir (ex: formato do iPhone no Android/PC): some sem deixar ícone quebrado
 document.addEventListener('error', e => {
@@ -13620,7 +13659,7 @@ const ehErroCotaIA = e => /429|quota|cota|exceeded|Nenhum modelo/i.test(String((
 async function blobParaBase64(blob) {
     return await new Promise((ok, erro) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1]); fr.onerror = erro; fr.readAsDataURL(blob); });
 }
-// nunca deixa a tela presa: se a IA demorar demais, desiste e a refeição fica pra analisar depois
+// nunca deixa a tela presa: se a IA demorar demais, desiste e a refeição fica para analisar depois
 function comPrazo(promessa, ms, msg = 'demorou') {
     let t; return Promise.race([promessa, new Promise((_, erro) => { t = setTimeout(() => erro(new Error(msg)), ms); })]).finally(() => clearTimeout(t));
 }
@@ -13773,7 +13812,7 @@ function aposRemoverPost(id) {
 async function renderArquivados() {
     const c = $('#viewContainer');
     c.innerHTML = `<div class="view cfg-view">${cabecalhoConfig('Arquivados', 'go-menu')}
-        <p class="cfg-sub">Posts que você escondeu sem apagar. Ninguém mais vê. Toque em "Restaurar" pra trazer de volta.</p>
+        <p class="cfg-sub">Posts que você escondeu sem apagar. Ninguém mais vê. Toque em "Restaurar" para trazer de volta.</p>
         <div id="arqLista"><div class="spinner"></div></div></div>`;
     const { data } = await sb.from('posts').select('id, kind, caption, image_url, thumb_url, activity_type, duration_min, meal_slot, created_at')
         .eq('user_id', state.session.user.id).eq('archived', true).order('created_at', { ascending: false });
@@ -13782,10 +13821,10 @@ async function renderArquivados() {
     box.innerHTML = (data || []).length ? `<div class="arq-grade">${data.map(p => `<div class="arq-item">
         ${gridThumb(p).replace('data-act="view-post"', '')}
         <button class="btn-mini" data-act="desarquivar-post" data-id="${p.id}">Restaurar</button>
-    </div>`).join('')}</div>` : `<div class="grid-empty grid-empty-cta">${icon('salvo')}<b>Nenhum post arquivado</b><span>No ··· de um post seu, toque em "Arquivar" pra esconder sem apagar. Ele fica guardado aqui.</span></div>`;
+    </div>`).join('')}</div>` : `<div class="grid-empty grid-empty-cta">${icon('salvo')}<b>Nenhum post arquivado</b><span>No ··· de um post seu, toque em "Arquivar" para esconder sem apagar. Ele fica guardado aqui.</span></div>`;
 }
 
-// ---- Tela pra quem ainda não foi liberado pelo administrador ----
+// ---- Tela para quem ainda não foi liberado pelo administrador ----
 function mostrarTelaAguardandoAcesso(status) {
     $('#authScreen').style.display = 'none';
     $('#app').classList.remove('on');
@@ -13811,7 +13850,7 @@ function mostrarTelaAguardandoAcesso(status) {
         toast('Ainda aguardando a liberação. Tente mais tarde.', 'ok');
     };
     document.getElementById('teSair').onclick = async () => { await sb.auth.signOut(); tela.remove(); location.reload(); };
-    // confere sozinho de tempos em tempos, pra pessoa não precisar ficar tocando
+    // confere sozinho de tempos em tempos, para pessoa não precisar ficar tocando
     clearInterval(state.timerEspera);
     if (!bloqueado) state.timerEspera = setInterval(async () => {
         if (!document.getElementById('telaEspera')) { clearInterval(state.timerEspera); return; }
@@ -13922,7 +13961,7 @@ function confirmarExclusaoConta(u) {
         <div class="sheet-handle"></div>
         <h3 class="sheet-title">Excluir a conta de ${escapeHTML(u.display_name || '')}?</h3>
         <p class="sheet-sub">Apaga os posts, stories, comentários, mensagens, registros e a participação em desafios dessa pessoa, e o login dela deixa de funcionar. <b>Não tem como desfazer.</b> Se só quiser impedir o acesso, use "Bloquear acesso".</p>
-        <div class="field"><label>Pra confirmar, digite o usuário: <b>${escapeHTML(u.username || '')}</b></label>
+        <div class="field"><label>Para confirmar, digite o usuário: <b>${escapeHTML(u.username || '')}</b></label>
             <input type="text" id="excConf" autocapitalize="off" autocomplete="off" placeholder="${escapeHTML(u.username || '')}"></div>
         <div class="sheet-footer">
             <button class="btn-ghost" id="excCanc">Cancelar</button>
@@ -14092,7 +14131,7 @@ async function renderSalvos() {
     if (!body) return;
     body.innerHTML = posts.length
         ? `<div class="ig-grid">${posts.map(gridThumb).join('')}</div>`
-        : `<div class="grid-empty grid-empty-cta">${ICO.salvo ? icon('salvo') : ''}<b>Nada salvo ainda</b><span>Toque no marcador de um post no feed pra guardar e achar aqui depois.</span></div>`;
+        : `<div class="grid-empty grid-empty-cta">${ICO.salvo ? icon('salvo') : ''}<b>Nada salvo ainda</b><span>Toque no marcador de um post no feed para guardar e achar aqui depois.</span></div>`;
 }
 
 // ============================================================
@@ -14164,7 +14203,7 @@ async function hydrateDesafiosFeed() {
         </div>`;
     }
 
-    // Vitrine: rolando ou em breve, pra quem ainda não participa
+    // Vitrine: rolando ou em breve, para quem ainda não participa
     const abertos = lista.filter(ch => !ch.im_member && (ch.status === 'ativo' || ch.status === 'futuro')
         && pedidos[ch.id] !== 'recusado' && !oculto('pulso-desafio-' + ch.id));
     for (const ch of abertos.slice(0, 2)) {
@@ -14219,7 +14258,7 @@ function rgBlocosPontos(onde = 'geral') {
     const metaSem = (state.profile && state.profile.weekly_goal) || 3;
     const ofTit = onde === 'grupo' ? 'Ofensiva do desafio' : onde === 'x1' ? 'Ofensiva no X1' : 'Ofensiva';
     const ofensiva = onde === 'x1'
-        ? rgLinha('3 dias seguidos', '+2') + rgLinha('7 dias seguidos', '+5', 'Começa do zero pros dois')
+        ? rgLinha('3 dias seguidos', '+2') + rgLinha('7 dias seguidos', '+5', 'Começa do zero para os dois')
         : [[3, 2], [7, 5], [14, 10], [30, 20]].map(([d, p]) => rgLinha(`${d} dias seguidos`, `+${p}`)).join('');
     return [
         rgBloco('Treino', rgGradeTreino() + rgLinha('Foto no treino', '+3') +
@@ -14228,9 +14267,9 @@ function rgBlocosPontos(onde = 'geral') {
             rgLinha('Lanche com foto', '+1', 'Até 3 por dia'), 'A foto precisa ser analisada pela IA.', 'até 6'),
         rgBloco('Água', rgLinha('Primeiro registro do dia', '+1') + rgLinha('Bateu a meta do dia', '+3', `Sua meta: ${rgMetaAguaTxt()}`), '', 'até 4'),
         rgBloco('Sono', rgLinha('Registrou a noite com 7h ou mais', '+1') + rgLinha('Registrou com menos de 7h', '+0,5'),
-            '1 registro por noite. Vale a noite de ontem ou de anteontem. Recomendado pra adultos: de 7 a 9 horas.', 'até 1'),
+            '1 registro por noite. Vale a noite de ontem ou de anteontem. Recomendado para adultos: de 7 a 9 horas.', 'até 1'),
         rgBloco('Story e pesagem', rgLinha('Postar story', '+3', '1 vez por dia') +
-            rgLinha('Registrar o peso', '+3', '1 vez por semana. Seu peso nunca aparece pros outros.'), '', '+3 cada'),
+            rgLinha('Registrar o peso', '+3', '1 vez por semana. Seu peso nunca aparece para os outros.'), '', '+3 cada'),
         rgBloco('Metas', rgLinha('Treinar nos dias da sua meta da semana', '+10', `Sua meta: ${metaSem} ${metaSem === 1 ? 'dia' : 'dias'} por semana`) +
             rgLinha('Cada 1% de peso perdido', '+25', 'No ritmo seguro: até 1% por semana'), '', '+10 e +25'),
         rgBloco(ofTit, ofensiva, onde === 'x1' ? 'A ofensiva normal do app não conta aqui.'
@@ -14297,7 +14336,7 @@ async function salvarCapa(cid, est) {
 }
 async function abrirEditarCapa(ch) {
     const est = { ic: ch.capa_ic || null, cor: ch.capa_cor || null, url: ch.capa_url || null, aba: ch.capa_url ? 'foto' : 'sim' };
-    const { f, fechar } = x1Folha(`<b class="cp-tit">Capa do desafio</b><p class="cp-sub">É assim que ele aparece pra todo mundo.</p><div id="cpBox"></div>
+    const { f, fechar } = x1Folha(`<b class="cp-tit">Capa do desafio</b><p class="cp-sub">É assim que ele aparece para todo mundo.</p><div id="cpBox"></div>
         <button class="btn x1-btn min" id="cpSalvar" style="margin-top:16px">Salvar capa</button>`, 'capaFolha');
     ligarCapaPicker(f.querySelector('#cpBox'), est, () => ch.name);
     f.querySelector('#cpSalvar').onclick = async ev => {
@@ -14344,7 +14383,7 @@ async function hydrateAdminConvites() {
     const box = document.getElementById('admConvites'); if (!box) return;
     const { data: d, error } = await sb.rpc('admin_convites');
     if (!document.getElementById('admConvites')) return;
-    if (error || !d) { box.innerHTML = '<p class="faixa-nota">Rode o secao38 no Supabase pra ver os convites.</p>'; return; }
+    if (error || !d) { box.innerHTML = '<p class="faixa-nota">Rode o secao38 no Supabase para ver os convites.</p>'; return; }
     const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '-';
     box.innerHTML = `<div class="chart-card"><div class="adm-cv-num"><div><b>${d.convidados}</b><small>entraram por convite</small></div><div><b>${d.treinaram}</b><small>fizeram o 1º treino (${pct(d.treinaram, d.convidados)})</small></div><div><b>${d.ativos7}</b><small>ainda ativos depois de 7 dias</small></div></div></div>
         <h3 class="edit-section-title" style="margin-top:22px">Quem mais trouxe gente</h3>
@@ -14357,8 +14396,8 @@ async function abrirConvite(origem = 'perfil') {
         <p class="cv-sub">Quando seu amigo entrar e fizer o primeiro treino, <b>vocês dois ganham 10 pontos</b>.</p>
         <div class="cv-cod"><small>SEU CONVITE</small><b>${escapeHTML(codigoConvite())}</b></div>
         <button type="button" class="cv-op" data-cv="zap"><span class="pz-ic">${svgIc('<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/>', 20)}</span><span><b>Mandar no WhatsApp</b><small>Mensagem pronta com seu link</small></span></button>
-        <button type="button" class="cv-op" data-cv="story"><span class="pz-ic">${svgIc('<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/>', 20)}</span><span><b>Postar no story</b><small>Instagram ou WhatsApp, pra quem quiser</small></span></button>
-        <button type="button" class="cv-op" data-cv="copiar"><span class="pz-ic">${svgIc('<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>', 20)}</span><span><b>Copiar link</b><small>Pra mandar onde quiser</small></span></button>
+        <button type="button" class="cv-op" data-cv="story"><span class="pz-ic">${svgIc('<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/>', 20)}</span><span><b>Postar no story</b><small>Instagram ou WhatsApp, para quem quiser</small></span></button>
+        <button type="button" class="cv-op" data-cv="copiar"><span class="pz-ic">${svgIc('<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>', 20)}</span><span><b>Copiar link</b><small>Para mandar onde quiser</small></span></button>
         <div class="cv-res" id="cvRes"></div>
     </div>`, 'conviteFolha');
     sb.rpc('convite_resumo').then(({ data }) => {
@@ -14394,7 +14433,7 @@ document.addEventListener('click', e => {
     }
     abrirConvite('feed');
 });
-// aviso discreto no feed: só num momento bom, no máximo a cada 15 dias, e some pra sempre depois de 2 "agora não"
+// aviso discreto no feed: só num momento bom, no máximo a cada 15 dias, e some para sempre depois de 2 "agora não"
 async function hydrateConviteFeed() {
     const slot = document.getElementById('conviteSlot'); if (!slot || !state.session) return;
     const uid = state.session.user.id, agora = Date.now();
@@ -14420,11 +14459,11 @@ document.addEventListener('click', e => {
     const box = document.getElementById('pfSug'); if (!box) return;
     const abrir = box.classList.contains('hidden');
     box.classList.toggle('hidden', !abrir); b.classList.toggle('on', abrir);
-    if (abrir && !box.innerHTML.trim()) pintarSugestoes(box, 'Sugestões pra você', true);
+    if (abrir && !box.innerHTML.trim()) pintarSugestoes(box, 'Sugestões para você', true);
     vibrar(5);
 });
 
-// em times, quem leva o prêmio: o time (padrão) ou quem fizer mais pontos (times só pra incentivar)
+// em times, quem leva o prêmio: o time (padrão) ou quem fizer mais pontos (times só para incentivar)
 const timeGanha = ch => !!(ch && ch.team_mode) && (ch.premio_times || 'time') !== 'individual';
 function regrasDesafioHTML(ch) {
     const dataBR = d => new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }).replace(/^0/, '').replace('/0', '/');
@@ -14442,7 +14481,7 @@ function regrasDesafioHTML(ch) {
             `<div class="cf-chips">${chip('Treino', 'até 18')}${chip('Refeições', 'até 6')}${chip('Água', 'até 4')}${chip('Story', '+3')}${chip('Sono', 'até 1')}${chip('Pesagem', '+3')}${chip('Metas', '+10')}${chip('Ofensiva', 'até +20')}${chip('Convite', '+10')}</div>
             <details class="cf-tabela"><summary>Ver a tabela completa</summary>${rgTabela(rgBlocosPontos('grupo'))}</details>`)}
         ${item('🏆', 'Quem ganha', timeGanha(ch) ? 'o time que somar mais pontos' : 'quem somar mais pontos até o fim',
-            `${timeGanha(ch) ? '<p class="cf-p">Em times, vale a soma dos pontos do time.</p>' : ch.team_mode ? '<p class="cf-p">Tem times pra um incentivar o outro, mas o prêmio é individual: leva quem fizer mais pontos.</p>' : ''}
+            `${timeGanha(ch) ? '<p class="cf-p">Em times, vale a soma dos pontos do time.</p>' : ch.team_mode ? '<p class="cf-p">Tem times para um incentivar o outro, mas o prêmio é individual: leva quem fizer mais pontos.</p>' : ''}
             <div class="cf-ex">${linha('Musculação 50 min com foto', '11,3')}${linha('2 refeições com foto', '2')}${linha('Água: 1º registro e meta', '4')}${linha('Story', '3')}
             <div class="cf-tot"><span>Exemplo de um dia</span><b>20,3 pts</b></div></div>`)}
     </div>`;
@@ -14496,7 +14535,7 @@ async function renderPainelDesafio(cidEscolhido) {
     const x1Vivos = x1s.filter(x => x.status === 'ativo' || x.status === 'pendente');
     state.semDesafioAtivo = !meus.length;
     // Tem X1 rolando: mostra os cards (X1 primeiro, depois os em grupo)
-    // A aba sempre abre na lista: o que está rolando (X1 e em grupo) primeiro, depois o convite pra um X1 novo
+    // A aba sempre abre na lista: o que está rolando (X1 e em grupo) primeiro, depois o convite para um X1 novo
     if (!cidEscolhido && meus.length) { await renderListaMeusDesafios(meus, x1s); return; }
     if (!meus.length) {
         await renderChallenges();
@@ -14558,7 +14597,7 @@ async function renderPainelDesafio(cidEscolhido) {
     let proximo = '';
     if (i > 0) {
         const gap = Math.max(1, Math.ceil(Number(r[i - 1].points) - Number(eu.points)));
-        proximo = `Faltam <b>${gap} pts</b> pra passar ${primeiroNome(r[i - 1])}`;
+        proximo = `Faltam <b>${gap} pts</b> para passar ${primeiroNome(r[i - 1])}`;
     } else if (i === 0 && r.length > 1) {
         const gap = Math.floor(Number(eu.points) - Number(r[1].points));
         proximo = gap > 0 ? `Você lidera por <b>${gap} pts</b>. Segura!` : 'Empatado na liderança. Um treino decide!';
@@ -14646,7 +14685,7 @@ const ptsBR = n => Math.round(Number(n || 0)).toLocaleString('pt-BR');
 function timesHTML(ch, times, meuTime, ranking, membrosTime, futuro) {
     const lista = [...(times || [])].sort((a, b) => Number(b.points) - Number(a.points));
     if (!lista.length) return '<p class="faixa-nota">Os times aparecem quando as pessoas entrarem no desafio.</p>';
-    const avisoIncentivo = !timeGanha(ch) ? '<div class="tm-incentivo">🤝<span>Os times são pra um incentivar o outro. <b>O prêmio é individual:</b> leva quem fizer mais pontos.</span></div>' : '';
+    const avisoIncentivo = !timeGanha(ch) ? '<div class="tm-incentivo">🤝<span>Os times são para um incentivar o outro. <b>O prêmio é individual:</b> leva quem fizer mais pontos.</span></div>' : '';
     const eu = state.session.user.id;
     const meu = lista.find(t => t.team === meuTime);
     let placar = '';
@@ -14680,7 +14719,7 @@ function timesHTML(ch, times, meuTime, ranking, membrosTime, futuro) {
             frase = dif > 0 ? `Seu time está na frente por <b>${ptsBR(dif)} pts</b>` : 'Empate na liderança. Cada treino decide!';
         } else if (k > 0) {
             const dif = Math.max(1, Math.ceil(Number(lista[k - 1].points) - Number(meu.points)));
-            frase = `Faltam <b>${ptsBR(dif)} pts</b> pro seu time passar o ${escapeHTML(nomeTime(ch, lista[k - 1].team))}`;
+            frase = `Faltam <b>${ptsBR(dif)} pts</b> para o seu time passar o ${escapeHTML(nomeTime(ch, lista[k - 1].team))}`;
         }
     } else if (futuro) frase = 'Os pontos dos times começam a contar quando o desafio começar.';
 
@@ -14782,7 +14821,7 @@ async function abrirAjusteTimes(cid) {
     sheet.innerHTML = `<div class="sheet-card">
         <div class="sheet-handle"></div>
         <h3 class="sheet-title">Ajustar times</h3>
-        <p class="sheet-sub">Toque na cor pra trocar a pessoa de time. Dá pra ajustar até o desafio começar.</p>
+        <p class="sheet-sub">Toque na cor para trocar a pessoa de time. Dá para ajustar até o desafio começar.</p>
         <div class="tm-ajuste">${(tm || []).map(x => {
             const u = nomes[x.user_id] || {};
             return `<div class="tm-aj-linha">
@@ -14828,10 +14867,10 @@ async function renderGerenciarDesafio(cid) {
             ${!terminou && !ch.team_mode ? linhaConfig('ger-montar-times', 'times', 'Montar times') : ''}
             ${!terminou && ch.team_mode ? linhaConfig('ger-premio-times', 'medalha', 'Quem leva o prêmio', (ch.premio_times || 'time') === 'individual' ? 'Individual' : 'O time') : ''}
             <button class="cfg-row" data-gx="capa">${capaQuadroHTML(ch, 'p')}<span class="cfg-txt">Capa do desafio<small class="cfg-sub-linha">Símbolo, cor ou foto</small></span><svg class="cfg-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
-            ${terminou ? '' : `<button class="cfg-row" data-gx="aberto" role="switch" aria-checked="${ch.is_open !== false}"><span class="cfg-txt">Aberto pra qualquer pessoa<small class="cfg-sub-linha">${ch.is_open !== false ? 'Qualquer pessoa entra na hora' : 'Fechado: só entra com a sua aprovação'}</small></span><span class="cfg-switch${ch.is_open !== false ? ' on' : ''}"><i></i></span></button>`}
+            ${terminou ? '' : `<button class="cfg-row" data-gx="aberto" role="switch" aria-checked="${ch.is_open !== false}"><span class="cfg-txt">Aberto para qualquer pessoa<small class="cfg-sub-linha">${ch.is_open !== false ? 'Qualquer pessoa entra na hora' : 'Fechado: só entra com a sua aprovação'}</small></span><span class="cfg-switch${ch.is_open !== false ? ' on' : ''}"><i></i></span></button>`}
             ${linhaConfig('ger-passar', 'perfil', 'Passar a organização')}
             ${terminou ? '' : linhaConfig('ger-encerrar', 'relogio', 'Encerrar agora')}
-            <button class="cfg-row cfg-perigo" data-act="delete-challenge" data-id="${cid}">${icon('lixo')}<span class="cfg-txt">Apagar desafio<small class="cfg-sub-linha">Some o ranking e o grupo pra todos</small></span></button>
+            <button class="cfg-row cfg-perigo" data-act="delete-challenge" data-id="${cid}">${icon('lixo')}<span class="cfg-txt">Apagar desafio<small class="cfg-sub-linha">Some o ranking e o grupo para todos</small></span></button>
         </div>
 
         <div id="gerPagamentos"></div>
@@ -14953,7 +14992,7 @@ function menuGerParticipante(btn) {
     const ops = [];
     if (ch.team_mode) {
         for (let t = 1; t <= (ch.team_count || 2); t++) {
-            if (t !== meuT) ops.push(`<button class="post-menu-item" data-act="ger-mover" data-uid="${alvo}" data-team="${t}"><i class="tm-ponto" style="background:${corTime(t)}"></i>Mover pro Time ${escapeHTML(nomeTime(ch, t))}</button>`);
+            if (t !== meuT) ops.push(`<button class="post-menu-item" data-act="ger-mover" data-uid="${alvo}" data-team="${t}"><i class="tm-ponto" style="background:${corTime(t)}"></i>Mover para o Time ${escapeHTML(nomeTime(ch, t))}</button>`);
         }
         ops.push(`<button class="post-menu-item" data-act="ger-trocar" data-uid="${alvo}">${icon('times')}Trocar de lugar com…</button>`);
     }
@@ -14972,7 +15011,7 @@ function menuGerParticipante(btn) {
     setTimeout(() => document.addEventListener('click', hidePostMenuOnce, { once: true }), 10);
 }
 
-// Folha simples pra escolher uma pessoa (trocar de lugar / passar organização)
+// Folha simples para escolher uma pessoa (trocar de lugar / passar organização)
 function escolherPessoaGer(titulo, filtro, aoEscolher) {
     const old = document.getElementById('gerSheet'); if (old) old.remove();
     const lista = state.gerRanking.filter(filtro);
@@ -15017,7 +15056,7 @@ function abrirEditarDesafio() {
         </div>
         <div class="field"><label>Termina em</label>
             <div class="data-campo tem"><input type="date" id="edFimD" value="${fim}" min="${fim}"></div>
-            <p class="field-hint">Dá pra estender. Encurtar não, pra não tirar pontos de ninguém.</p>
+            <p class="field-hint">Dá para estender. Encurtar não, para não tirar pontos de ninguém.</p>
         </div>
         <div class="sheet-footer">
             <button class="btn-ghost" id="edCancD">Cancelar</button>
@@ -15054,7 +15093,7 @@ function abrirEditarDesafio() {
 // "Quem leva o prêmio" quando o desafio tem times
 function opcoesPremioTimes(atual) {
     const op = (k, t, d) => `<button type="button" class="mt-op${atual === k ? ' on' : ''}" data-premio="${k}"><span class="mt-rd"></span><span><b>${t}</b><small>${d}</small></span></button>`;
-    return op('individual', 'Quem fizer mais pontos', 'Continua individual. Os times são só pra um incentivar o outro')
+    return op('individual', 'Quem fizer mais pontos', 'Continua individual. Os times são só para um incentivar o outro')
         + op('time', 'O time vencedor', 'Ganha o time que somar mais pontos');
 }
 function ligarOpcoesPremio(box) {
@@ -15078,7 +15117,7 @@ function abrirPremioTimes() {
         const { error } = await sb.rpc('desafio_premio_times', { cid: ch.id, premio });
         if (error) { toast(msgErro(error), 'err'); return; }
         sheet.remove();
-        toast(premio === 'individual' ? 'Prêmio individual: os times são pra incentivar' : 'Agora ganha o time vencedor', 'ok');
+        toast(premio === 'individual' ? 'Prêmio individual: os times são para incentivar' : 'Agora ganha o time vencedor', 'ok');
         renderGerenciarDesafio(ch.id);
     };
 }
@@ -15172,7 +15211,7 @@ async function hydrateCalMes() {
         ${(() => { const tipos = [...new Set((data || []).map(p => p.activity_type || 'Outro'))]; return tipos.length ? `<div class="calt-leg cm-leg">${tipos.map(t => `<span><i style="background:rgb(${corAtividade(t)})"></i>${escapeHTML(t)}</span>`).join('')}</div>` : ''; })()}
         <p class="cm-rodape"><b>${treinados}</b> ${treinados === 1 ? 'dia treinado' : 'dias treinados'}${melhor > 1 ? ` · melhor sequência: <b>${melhor}</b> dias` : ''}</p>
     </div>`;
-    // arrastar pro lado troca o mês
+    // arrastar para o lado troca o mês
     // se a tela trocou enquanto carregava, o card não está mais na página
     const card = slot.querySelector('#calMesCard');
     if (!card) return;
@@ -15252,7 +15291,7 @@ async function hydrateTotaisGrupo(ch) {
         metaHTML = `<div class="gm-meta${pct >= 100 ? ' batida' : ''}">
             <div class="gm-meta-topo"><span>Meta do grupo</span><b>${numBR(atual, 1)} de ${numBR(alvo)} ${NOME_MARCO[t.meta_tipo]}</b></div>
             <div class="gm-trilho"><i style="width:${Math.max(2, pct)}%"></i></div>
-            <small>${pct >= 100 ? '🎉 Meta batida! Todo mundo junto.' : `Faltam ${numBR(Math.max(0, alvo - atual), 1)} ${NOME_MARCO[t.meta_tipo]}. Cada treino conta pro grupo.`}</small>
+            <small>${pct >= 100 ? '🎉 Meta batida! Todo mundo junto.' : `Faltam ${numBR(Math.max(0, alvo - atual), 1)} ${NOME_MARCO[t.meta_tipo]}. Cada treino conta para o grupo.`}</small>
         </div>`;
     }
     box.innerHTML = `<div class="chart-card gm-card">
@@ -15370,7 +15409,7 @@ async function efeitoNoDesafio() {
             const a = antes[cid], d = depois[cid];
             if (!d || !d.pos) continue;
             const ganho = a ? Math.round(d.pts - a.pts) : 0;
-            if (a && a.pos && d.pos < a.pos) { toast(`${ganho > 0 ? '+' + ganho + ' no ' : ''}${d.nome} · você subiu pra ${d.pos}º 🚀`, 'ok'); return; }
+            if (a && a.pos && d.pos < a.pos) { toast(`${ganho > 0 ? '+' + ganho + ' no ' : ''}${d.nome} · você subiu para ${d.pos}º 🚀`, 'ok'); return; }
             if (ganho > 0) { toast(`+${ganho} no ${d.nome} · você está em ${d.pos}º`, 'ok'); return; }
         }
     } catch (_) {}
@@ -15438,24 +15477,24 @@ async function renderDepoimentos(uid, euSigo, nomeAlvo) {
     if (!meu) {
         if (euSigo && !jaMandei) topo = `<button class="dep-escrever" data-act="dep-escrever" data-uid="${uid}" data-nome="${escapeHTML(nomeAlvo || '')}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10-4-4L4 16v4zM13.5 6.5l4 4"/></svg>
-            <span>Escreva um depoimento pra ${escapeHTML(String(nomeAlvo || '').split(' ')[0])}…</span>
+            <span>Escreva um depoimento para ${escapeHTML(String(nomeAlvo || '').split(' ')[0])}…</span>
         </button>`;
         else if (jaMandei) topo = '';
-        else topo = '<p class="faixa-nota dep-aviso">Siga essa pessoa pra poder deixar um depoimento.</p>';
+        else topo = '<p class="faixa-nota dep-aviso">Siga essa pessoa para poder deixar um depoimento.</p>';
     }
     body.innerHTML = `
         ${topo}
         ${meuPendente ? `<div class="dep-secao">Seu depoimento</div>${cartao(meuPendente, true)}` : ''}
         ${pendentes.length ? `<div class="dep-secao">Esperando sua aprovação (${pendentes.length})</div>${pendentes.map(x => cartao(x, true)).join('')}` : ''}
         ${publicados.length ? `${pendentes.length ? '<div class="dep-secao">Publicados</div>' : ''}${publicados.map(x => cartao(x, false)).join('')}`
-            : (meuPendente ? '' : (meu ? vazioAcao('comentario', 'Nenhum depoimento ainda', 'Quando um amigo deixar um depoimento pra você, ele aparece aqui pra você aprovar.', 'Pedir um depoimento', 'data-act="dep-pedir"')
+            : (meuPendente ? '' : (meu ? vazioAcao('comentario', 'Nenhum depoimento ainda', 'Quando um amigo deixar um depoimento para você, ele aparece aqui para você aprovar.', 'Pedir um depoimento', 'data-act="dep-pedir"')
                 : (euSigo && !jaMandei ? '' : '<div class="grid-empty">Nenhum depoimento ainda.</div>')))}
     `;
 }
 
-// ================= TEMAS DA CONVERSA (valem pros dois) =================
+// ================= TEMAS DA CONVERSA (valem para os dois) =================
 const svgFundo = x => `url("data:image/svg+xml,${encodeURIComponent(x)}")`;
-// fundos desenhados em código (não pesam pra carregar)
+// fundos desenhados em código (não pesam para carregar)
 const TEMAS_CHAT = {
     pulso:    { nome: 'Pulso', meu: '#35E19B', txt: '#04120B' },
     oceano:   { nome: 'Oceano', emo: '🌊', meu: 'linear-gradient(135deg,#3B82F6,#22D3EE)', txt: '#fff',
@@ -15490,7 +15529,7 @@ function pintarAvisoTema() {
     if (!t || !t.em || !t.tema || t.tema === 'pulso' && !t.por_nome) return;
     const tema = TEMAS_CHAT[t.tema] || TEMAS_CHAT.pulso;
     const quem = t.por === state.session.user.id ? 'Você' : escapeHTML(String(t.por_nome || '').split(' ')[0] || 'Alguém');
-    const html = `<div class="chat-sys-tema">${quem} mudou o tema pra ${escapeHTML(tema.nome)} ${tema.emo || ''}</div>`;
+    const html = `<div class="chat-sys-tema">${quem} mudou o tema para ${escapeHTML(tema.nome)} ${tema.emo || ''}</div>`;
     const prox = (state.chatMessages || []).find(m => m.created_at && new Date(m.created_at) > new Date(t.em));
     const el = prox && box.querySelector(`[data-mid="${prox.id}"]`);
     if (el) el.insertAdjacentHTML('beforebegin', html);
@@ -15499,7 +15538,7 @@ function pintarAvisoTema() {
 function abrirTemasChat(cid) {
     const atual = (state.chatTema && state.chatTema.tema) || 'pulso';
     let escolhido = atual;
-    const { f, fechar } = x1Folha(`<h3 class="x1-folha-t">Tema da conversa</h3><p class="dep-sub">Muda pra vocês dois</p>
+    const { f, fechar } = x1Folha(`<h3 class="x1-folha-t">Tema da conversa</h3><p class="dep-sub">Muda para vocês dois</p>
         <div class="ct-grade">${Object.entries(TEMAS_CHAT).map(([k, t]) => `<button type="button" class="ct-op${k === atual ? ' on' : ''}" data-ct="${k}">
             <span style="background:${t.fundo || 'var(--bg)'}"><i></i><u style="background:${t.meu}"></u></span>${escapeHTML(t.nome)}</button>`).join('')}</div>
         <button class="btn x1-btn" id="ctOk" disabled>Usar este tema</button>`, 'chatTemas');
@@ -15521,12 +15560,12 @@ function abrirTemasChat(cid) {
         fechar(); pintarAvisoTema();
         const box = document.getElementById('chatMessages'); if (box) box.scrollTop = box.scrollHeight;
     };
-    // fechou sem confirmar: volta pro tema de antes
+    // fechou sem confirmar: volta para o tema de antes
     const obs = new MutationObserver(() => { if (!document.body.contains(f)) { obs.disconnect(); if (!confirmou) aplicarTemaChat(atual); } });
     obs.observe(document.body, { childList: true, subtree: true });
 }
 // Cores do cartão de depoimento (quem escreve escolhe)
-// cores dos depoimentos: degradês vivos (as chaves antigas continuam valendo pros depoimentos já salvos)
+// cores dos depoimentos: degradês vivos (as chaves antigas continuam valendo para os depoimentos já salvos)
 const CORES_DEP = {
     verde: ['0,255,135', 'linear-gradient(135deg,#00FF87 0%,#60EFFF 100%)'],
     coral: ['255,0,122', 'linear-gradient(120deg,#FFD700 0%,#FF6A00 35%,#FF007A 70%,#A100FF 100%)'],
@@ -15544,7 +15583,7 @@ function abrirEscreverDepoimento(uid, nome, editando = null) {
     let cor = corDep((editando && editando.cor) || 'verde');
     const primeiro = escapeHTML(String(nome || '').split(' ')[0]);
     // folha simples: foto e nome em cima, o texto numa linha limpa, bolinhas de cor e o botão só com contorno
-    const titulo = n => editando ? 'Editar depoimento' : `Depoimento pra ${n}`;
+    const titulo = n => editando ? 'Editar depoimento' : `Depoimento para ${n}`;
     const { f, fechar } = x1Folha(`<div class="dw-topo"><span class="dw-av" id="depAv">${avatarHTML({ id: uid, display_name: nome || '?' }, 'sm')}</span>
             <span class="dw-tt"><b id="depTitulo">${titulo(primeiro)}</b><small>A pessoa decide se publica no perfil</small></span></div>
         <div class="dw-campo" id="depCard">
@@ -15564,7 +15603,7 @@ function abrirEscreverDepoimento(uid, nome, editando = null) {
         if (!pr || !f.isConnected) return;
         const av = f.querySelector('#depAv'); if (av) av.innerHTML = avatarHTML(pr, 'sm');
         const n = escapeHTML(String(pr.display_name || pr.username || '').split(' ')[0]);
-        const t = f.querySelector('#depTitulo'); if (t && n) t.textContent = editando ? 'Editar depoimento' : `Depoimento pra ${String(pr.display_name || pr.username || '').split(' ')[0]}`;
+        const t = f.querySelector('#depTitulo'); if (t && n) t.textContent = editando ? 'Editar depoimento' : `Depoimento para ${String(pr.display_name || pr.username || '').split(' ')[0]}`;
         const c = f.querySelector('#depTexto'); if (c && n && !primeiro) c.placeholder = `O que te inspira em ${String(pr.display_name || pr.username || '').split(' ')[0]}?`;
     }, () => {});
     const campo = f.querySelector('#depTexto'), enviar = f.querySelector('#depEnviar'), card = f.querySelector('#depCard');
@@ -15593,7 +15632,7 @@ function abrirEscreverDepoimento(uid, nome, editando = null) {
     };
 }
 
-// ---- Pedir depoimento pra um amigo (vocês se seguem) ----
+// ---- Pedir depoimento para um amigo (vocês se seguem) ----
 async function abrirPedirDepoimento() {
     const lupa = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>';
     const { f } = x1Folha(`<h3 class="x1-folha-t">Pedir um depoimento</h3>
@@ -15638,7 +15677,7 @@ async function abrirPedidoDepoimento(uid, nome) {
     setTimeout(() => abrirEscreverDepoimento(uid, nome || ''), 450);
 }
 
-// ---- Vitrine do desafio (pra quem ainda não participa) ----
+// ---- Vitrine do desafio (para quem ainda não participa) ----
 async function renderChallengeVitrine(ch) {
     const c = $('#viewContainer');
     const cid = ch.id;
@@ -15681,12 +15720,12 @@ async function renderChallengeVitrine(ch) {
                     const faltam = Math.max(0, Math.ceil((ate - Date.now()) / 86400000));
                     const dm = d => { const x = new Date(d); return `${x.getDate()}/${x.getMonth() + 1}`; };
                     const q = [[plural(dias, 'dia', 'dias'), `${dm(ch.starts_at)} a ${dm(ch.ends_at)}`]];
-                    if (aberto) q.push([plural(faltam, 'dia', 'dias'), ch.status === 'futuro' ? 'pra começar' : 'pra acabar']);
+                    if (aberto) q.push([plural(faltam, 'dia', 'dias'), ch.status === 'futuro' ? 'para começar' : 'para acabar']);
                     q.push([String(ch.members || 0), ch.members === 1 ? 'participante' : 'participantes']);
                     if (ch.entrada_valor) q.push(['R$ ' + Number(ch.entrada_valor).toLocaleString('pt-BR'), 'por pessoa']);
                     return `<div class="cv2-q${q.length === 4 ? ' q4' : ''}">${q.map(([b, s]) => `<div><b>${b}</b><small>${s}</small></div>`).join('')}</div>`;
                 })()}
-                ${convidado && aberto ? `<div class="cv2-conv">${avatarHTML({ id: convidado.inviter_id || null, display_name: convidado.inviter_name || '?', avatar_url: convidado.inviter_avatar || null }, 'sm')}<span><b>${escapeHTML(convidado.inviter_name || 'Alguém')}</b> te convidou pra esse desafio</span></div>
+                ${convidado && aberto ? `<div class="cv2-conv">${avatarHTML({ id: convidado.inviter_id || null, display_name: convidado.inviter_name || '?', avatar_url: convidado.inviter_avatar || null }, 'sm')}<span><b>${escapeHTML(convidado.inviter_name || 'Alguém')}</b> te convidou para esse desafio</span></div>
                 <div class="cv2-bts">
                     <button class="cv2-b" data-act="responder-convite" data-id="${cid}" data-aceitar="0">Recusar</button>
                     <button class="cv2-b v" data-act="responder-convite" data-id="${cid}" data-aceitar="1">Entrar no desafio</button>
@@ -15705,7 +15744,7 @@ async function renderChallengeVitrine(ch) {
             ${aberto ? `<div class="chart-card cv2-lock">
                 <div class="chart-head"><span class="chart-title">Ranking</span></div>
                 ${[100, 72, 56].map(w => `<div class="cv2-lk"><i></i><u style="max-width:${w}%"></u><s></s></div>`).join('')}
-                <div class="cv2-lk-o"><b>🔒 Entre pra ver o ranking</b><small>e o progresso do grupo</small></div>
+                <div class="cv2-lk-o"><b>🔒 Entre para ver o ranking</b><small>e o progresso do grupo</small></div>
             </div>` : `<div class="ch-locked"><p>Esse desafio já terminou.</p></div>`}
         </div>
     `;
@@ -15770,11 +15809,11 @@ function openNewChallengeSheet() {
                 <button type="button" class="nd-extra" data-extra="entrada">${ic('<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v5M17.5 9.5v5"/>')}<span>Valor da entrada</span><small>opcional</small></button>
                 <div class="nd-extra-corpo hidden" id="ncEntradaBox">
                     <label class="nc-reais"><span>R$</span><input type="number" id="ncEntrada" min="0" max="100000" step="1" inputmode="decimal" placeholder="ex: 20"></label>
-                    <p class="nd-dica">Quanto cada um paga pra participar. O pagamento é por fora (Pix, dinheiro); aqui você só marca quem já pagou.</p>
+                    <p class="nd-dica">Quanto cada um paga para participar. O pagamento é por fora (Pix, dinheiro); aqui você só marca quem já pagou.</p>
                 </div>
                 <button type="button" class="nd-extra" data-extra="regras">${ic('<path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h5"/>')}<span>Regras e prêmio</span><small>opcional</small></button>
                 <div class="nd-extra-corpo hidden" id="ncRegrasBox">
-                    <textarea id="ncRegras" maxlength="600" rows="3" placeholder="ex: vale só treino com foto; prêmio pro primeiro lugar; quem sumir 7 dias sai"></textarea>
+                    <textarea id="ncRegras" maxlength="600" rows="3" placeholder="ex: vale só treino com foto; prêmio para o primeiro lugar; quem sumir 7 dias sai"></textarea>
                 </div>
             </div>
             <p class="nd-dica nd-rodape">O ranking usa os pontos que cada um ganhar no período.</p>
@@ -15842,8 +15881,8 @@ function openNewChallengeSheet() {
         if (error) { toast('Erro: ' + error.message, 'err'); return; }
         await sb.from('challenge_members').insert({ challenge_id: data.id, user_id: state.session.user.id });
         const entrada = Number(String((document.getElementById('ncEntrada') || {}).value || '').replace(',', '.'));
-        if (entrada > 0) { const { error: eE } = await sb.rpc('desafio_definir_entrada', { cid: data.id, valor: entrada }); if (eE) toast('O desafio foi criado, mas o valor da entrada não salvou. Dá pra colocar em Gerenciar.', 'err'); }
-        if (capaEst.ic || capaEst.cor || capaEst.arquivo) { try { await salvarCapa(data.id, capaEst); } catch (_) { toast('O desafio foi criado, mas a capa não salvou. Dá pra trocar em Gerenciar.', 'err'); } }
+        if (entrada > 0) { const { error: eE } = await sb.rpc('desafio_definir_entrada', { cid: data.id, valor: entrada }); if (eE) toast('O desafio foi criado, mas o valor da entrada não salvou. Dá para colocar em Gerenciar.', 'err'); }
+        if (capaEst.ic || capaEst.cor || capaEst.arquivo) { try { await salvarCapa(data.id, capaEst); } catch (_) { toast('O desafio foi criado, mas a capa não salvou. Dá para trocar em Gerenciar.', 'err'); } }
         close();
         vibrar([10, 40, 14]);
         toast('Desafio criado!', 'ok');
@@ -15859,7 +15898,7 @@ function openInviteSheet(cid) {
     sheet.className = 'sheet on';
     sheet.innerHTML = `<div class="sheet-card">
         <div class="sheet-handle"></div>
-        <h3 class="sheet-title">Convidar pro desafio</h3>
+        <h3 class="sheet-title">Convidar para o desafio</h3>
         <button type="button" class="inv-link" id="invLink">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
             <span><b>Compartilhar link de convite</b><small>Manda no grupo do WhatsApp. Quem tocar cai direto no desafio.</small></span>
@@ -15926,7 +15965,7 @@ function openInviteSheet(cid) {
         if (error) { msg.innerHTML = `<div class="auth-msg err">${escapeHTML(msgErro(error))}</div>`; return; }
         if (data === 'nao_encontrado') { msg.innerHTML = '<div class="auth-msg err">Usuário não encontrado.</div>'; return; }
         if (data === 'ja_participa') { msg.innerHTML = `<div class="auth-msg ok">@${escapeHTML(uname)} já está no desafio.</div>`; return; }
-        msg.innerHTML = `<div class="auth-msg ok">Convite enviado pra @${escapeHTML(uname)}. Ela entra quando aceitar.</div>`;
+        msg.innerHTML = `<div class="auth-msg ok">Convite enviado para @${escapeHTML(uname)}. Ela entra quando aceitar.</div>`;
         document.getElementById('invUser').value = '';
     };
 }
@@ -15967,7 +16006,7 @@ async function renderProfile() {
     if (!temMeta) {
         goalHTML = '';
     } else if (!goal || !goal.peso_atual) {
-        goalHTML = `<button class="goal-convite" data-act="m-peso">Registre seu peso pra acompanhar a meta de ${kgTxt(Number(state.profile.target_weight || goal.meta))} kg ›</button>`;
+        goalHTML = `<button class="goal-convite" data-act="m-peso">Registre seu peso para acompanhar a meta de ${kgTxt(Number(state.profile.target_weight || goal.meta))} kg ›</button>`;
     } else if (goal && goal.peso_inicial && goal.meta) {
         const delta = Number(goal.delta || 0);
         const pct = Math.max(0, Math.min(100, Number(goal.progresso_pct || 0)));
@@ -15991,7 +16030,7 @@ async function renderProfile() {
     const gridHTML = state.profileGridHTML = (myPosts || []).map(pp => gridThumb(pp)).join('') || `<div class="grid-empty grid-empty-cta">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8 8.5"/></svg>
         <b>Crie seu primeiro post</b>
-        <span>Uma foto pro feed. Treinos e refeições sem foto ficam no Histórico.</span>
+        <span>Uma foto para o feed. Treinos e refeições sem foto ficam no Histórico.</span>
         <button class="btn-primary-sm" data-act="novo-post">Criar</button>
     </div>`;
 
@@ -16066,7 +16105,7 @@ async function renderProfile() {
 const COACH_SUGGESTIONS = [
     'Como está minha evolução?',
     'Como está minha constância?',
-    'Monta um treino pra hoje',
+    'Monta um treino para hoje',
     'O que comer depois do treino?',
     'Tô sem motivação, me ajuda',
 ];
@@ -16087,7 +16126,7 @@ async function renderCoach() {
             <div id="coachSuggestions" class="coach-suggestions"></div>
             <div class="coach-composer">
                 <textarea id="coachInput" placeholder="Pergunta o que quiser..." maxlength="500" rows="1"></textarea>
-                <label class="mic-btn chat-foto-btn" aria-label="Mandar foto pro Coach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 15.5l-4.5-4.5-8 8"/></svg><input type="file" id="coachFoto" accept="image/*" hidden></label>
+                <label class="mic-btn chat-foto-btn" aria-label="Mandar foto para o Coach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 15.5l-4.5-4.5-8 8"/></svg><input type="file" id="coachFoto" accept="image/*" hidden></label>
                 <button class="mic-btn" id="coachMic" aria-label="Ditar">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
                 </button>
@@ -16518,7 +16557,7 @@ function openBodyDataSheet() {
     sheet.innerHTML = `<div class="sheet-card">
         <div class="sheet-handle"></div>
         <h3 class="sheet-title">Dados do corpo</h3>
-        <p class="sheet-sub">Privado. Usado pra calcular IMC, meta de água e a análise da IA.</p>
+        <p class="sheet-sub">Privado. Usado para calcular IMC, meta de água e a análise da IA.</p>
 
         <div class="field-row">
             <div class="field"><label>Altura (m)</label>
@@ -16539,7 +16578,7 @@ function openBodyDataSheet() {
 
         <div class="field"><label>Data de nascimento</label>
             <input type="date" id="bdBirth" value="${p.birth_date ? String(p.birth_date).split('T')[0] : ''}" max="${hoje}">
-            <p class="field-hint">Não aparece pra ninguém. Usamos só para deixar as análises da IA mais precisas.</p>
+            <p class="field-hint">Não aparece para ninguém. Usamos só para deixar as análises da IA mais precisas.</p>
         </div>
 
         <div class="field-row">
@@ -16579,7 +16618,7 @@ function openBodyDataSheet() {
         const st = pi.closest('.stepper');
         if (st) {
             st.querySelectorAll('.step-btn').forEach(b => b.disabled = true);
-            st.addEventListener('click', () => toast('O peso inicial fica travado durante um desafio, pra ninguém mudar a base do cálculo no meio do jogo.', 'err'));
+            st.addEventListener('click', () => toast('O peso inicial fica travado durante um desafio, para ninguém mudar a base do cálculo no meio do jogo.', 'err'));
         }
     });
 
@@ -16628,7 +16667,7 @@ function openBodyDataSheet() {
     };
 }
 
-// Sheet dedicado para registrar peso - sempre privado, nunca vai pro feed
+// Sheet dedicado para registrar peso - sempre privado, nunca vai para o feed
 function openWeightLogSheet() {
     let sheet = document.getElementById('weightLogSheet');
     if (sheet) sheet.remove();
@@ -16657,7 +16696,7 @@ function openWeightLogSheet() {
                     <input type="file" id="wlPhotoGal" accept="image/*" hidden>
                     <input type="file" id="wlPhotoCam" accept="image/*" hidden>
                 </label>
-                <div><span>Foto da balança</span><small>Opcional, só pra seu controle</small></div>
+                <div><span>Foto da balança</span><small>Opcional, só para seu controle</small></div>
                 <button type="button" class="btn-mini hidden" id="lerBalancaBtn">Ler da balança</button>
             </div>
             <button class="btn-primary peso-salvar" id="weightLogSave">Salvar peso</button>
@@ -16917,7 +16956,7 @@ function closeMeasureSheet() {
 // (até 2 vezes por refeição; os pontos não mudam)
 async function abrirAjustarPrato(postId, itensAtuais = [], refStory = null) {
     const { data: p } = await sb.from('posts').select('id, image_url, meta, caption').eq('id', postId).eq('user_id', state.session.user.id).maybeSingle();
-    if (!p || !p.image_url) { toast('Essa refeição não tem foto pra analisar', 'err'); return; }
+    if (!p || !p.image_url) { toast('Essa refeição não tem foto para analisar', 'err'); return; }
     const feitos = Number((p.meta || {}).ajustes || 0);
     if (feitos >= 2) { toast('Você já ajustou esse prato 2 vezes', 'err'); return; }
     const base = (itensAtuais.length ? itensAtuais : ((p.meta || {}).itens || [])).slice(0, 8);
@@ -16943,7 +16982,7 @@ async function abrirAjustarPrato(postId, itensAtuais = [], refStory = null) {
         const resumo = [m.tro && `${m.tro} ${m.tro === 1 ? 'trocado' : 'trocados'}`, m.rem && `${m.rem} ${m.rem === 1 ? 'removido' : 'removidos'}`, m.add && `${m.add} ${m.add === 1 ? 'acrescentado' : 'acrescentados'}`].filter(Boolean).join(' · ');
         sheet.innerHTML = `<div class="sheet-card ap-card"><div class="sheet-handle"></div>
             <h3 class="sheet-title">Ajustar prato</h3>
-            <p class="ap-sub">${linhas.length ? 'Isso foi o que a IA viu. Toque num alimento pra trocar, ou no ✕ se ele não está no prato.' : 'Conte o que tem no prato, um alimento por vez.'}</p>
+            <p class="ap-sub">${linhas.length ? 'Isso foi o que a IA viu. Toque num alimento para trocar, ou no ✕ se ele não está no prato.' : 'Conte o que tem no prato, um alimento por vez.'}</p>
             <div class="ap-lista">
                 ${linhas.map((l, i) => editando === i ? campo(l.nome, i) : `<div class="ap-linha${l.fora ? ' fora' : ''}">
                     <button type="button" class="ap-nome" data-ed="${i}"${l.fora ? ' disabled' : ''}>${!l.novo && !l.fora && l.nome.toLowerCase() !== l.orig.toLowerCase() ? `<s>${escapeHTML(l.orig)}</s><b>${escapeHTML(l.nome)}</b>` : l.novo ? `<b>${escapeHTML(l.nome)}</b>` : escapeHTML(l.nome)}</button>
@@ -17087,12 +17126,12 @@ async function renderActivityLog() {
         const { data: posts, error } = await q;
         if (error) { list.innerHTML = `<p style="color:var(--danger)">Erro: ${error.message}</p>`; return; }
         if (!posts || posts.length === 0) {
-            list.innerHTML = `<div class="grid-empty grid-empty-cta">${icon('historico')}<b>Nada registrado aqui ainda</b><span>Toque no + embaixo pra registrar um treino, refeição, água, sono ou peso.</span></div>`;
+            list.innerHTML = `<div class="grid-empty grid-empty-cta">${icon('historico')}<b>Nada registrado aqui ainda</b><span>Toque no + embaixo para registrar um treino, refeição, água, sono ou peso.</span></div>`;
             return;
         }
 
         // Agrupa por dia
-        // guarda o peso anterior de cada pesagem, pra mostrar a direção
+        // guarda o peso anterior de cada pesagem, para mostrar a direção
         state.pesoAnterior = {};
         const pesagens = posts.filter(p => p.kind === 'weight' && p.weight_kg != null)
             .slice().sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
@@ -17289,7 +17328,7 @@ ${oficial ? `${admP ? `<button class="pa-btn pa-sugestao" data-act="start-chat" 
             ${trancado ? `<div class="perfil-privado">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>
                 <b>Esta conta é privada</b>
-                <span>${pedi ? 'Seu pedido está aguardando aprovação.' : 'Siga pra ver os posts e treinos.'}</span>
+                <span>${pedi ? 'Seu pedido está aguardando aprovação.' : 'Siga para ver os posts e treinos.'}</span>
             </div>` : `<div class="ig-tabs${oficial ? ' tabs-off' : ''}">
                 <button class="ig-tab on" data-act="profile-tab" data-tab="posts" aria-label="Posts" title="Posts">${ICO_ABA_PERFIL['Posts']}</button>
                 <button class="ig-tab" data-act="profile-tab" data-tab="workouts" data-uid="${uid}" aria-label="Treinos" title="Treinos">${ICO_ABA_PERFIL['Treinos']}</button>
@@ -17338,7 +17377,7 @@ async function abrirMenuSeguindo(uid, nome, privado) {
             const m = document.querySelector('.perfil-acoes [data-act="start-chat"]');
             if (m) m.click(); else toast('Essa pessoa não recebe mensagens agora', 'err');
         } else {
-            if (privado && !(await confirmar('Deixar de seguir? A conta é privada, pra ver de novo vai precisar pedir.'))) return;
+            if (privado && !(await confirmar('Deixar de seguir? A conta é privada, para ver de novo vai precisar pedir.'))) return;
             sheet.remove();
             await sb.rpc('unfollow_user', { target_id: uid });
             toast('Você deixou de seguir', 'ok');
@@ -17509,13 +17548,13 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sinc
 
 async function switchView(v, params = {}) {
     try { musicaFeed.parar(); } catch (_) {}
-    // saiu do perfil aberto pela lista de seguidores pra outro lugar: a lista guardada some
+    // saiu do perfil aberto pela lista de seguidores para outro lugar: a lista guardada some
     if (state.manterConexoes) state.manterConexoes = false;
     else { const tc = document.getElementById('telaConexoes'); if (tc && tc.classList.contains('oculta')) tc.remove(); }
     const viewAnterior = state.view;
     const paramsAnteriores = state.viewParams || {};
     if (viewAnterior === 'feed' && v !== 'feed') state.feedScroll = window.scrollY; // lembra onde parou
-    // Evolução e Desafio: guarda a última versão pra mostrar na hora na próxima visita
+    // Evolução e Desafio: guarda a última versão para mostrar na hora na próxima visita
     const ABAS_CACHE = ['progress', 'desafio', 'profile', 'feed']; // abas já visitadas aparecem na hora e atualizam por trás
     state.cacheTela = state.cacheTela || {};
     if (ABAS_CACHE.includes(viewAnterior) && viewAnterior !== v) {
@@ -17523,7 +17562,7 @@ async function switchView(v, params = {}) {
         if (vc && !vc.querySelector('.esq-wrap')) state.cacheTela[viewAnterior + ':' + (paramsAnteriores.id || '')] = vc.innerHTML;
     }
     state.cacheAtivo = ABAS_CACHE.includes(v) && v !== viewAnterior ? (state.cacheTela[v + ':' + (params.id || '')] || null) : null;
-    // pilha pra o "voltar" do celular
+    // pilha para o "voltar" do celular
     if (!params._voltando && viewAnterior && viewAnterior !== v) {
         state.navPilha = state.navPilha || [];
         state.navPilha.push({ v: viewAnterior, p: paramsAnteriores });
@@ -17612,7 +17651,7 @@ async function switchView(v, params = {}) {
 
 $$('.nav-btn').forEach(b => b.addEventListener('click', e => {
     const v = e.currentTarget.dataset.view;
-    // já está nessa aba: volta pro topo (e no feed, atualiza)
+    // já está nessa aba: volta para o topo (e no feed, atualiza)
     if (state.view === v) {
         if (window.scrollY > 40) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
         if (v === 'feed') { state.feedScroll = 0; renderFeed(); }
@@ -17639,7 +17678,7 @@ document.addEventListener('click', e => {
     tip._t = setTimeout(() => { tip.classList.remove('on'); hit.classList.remove('sel'); }, 2600);
 }, true);
 
-// Igual Instagram: rolando pra baixo o menu encolhe, rolando pra cima volta
+// Igual Instagram: rolando para baixo o menu encolhe, rolando para cima volta
 (function navQueEncolhe() {
     let ultimo = window.scrollY, pendente = false;
     window.addEventListener('scroll', () => {
@@ -17833,14 +17872,14 @@ document.addEventListener('click', async e => {
         else btn.textContent = 'Seguindo';
     } else if (act === 'cancelar-pedido-notif') {
         e.stopPropagation();
-        if (!(await confirmar(`Cancelar o pedido pra seguir ${btn.dataset.nome || 'essa pessoa'}?`, 'Cancelar pedido', true))) return;
+        if (!(await confirmar(`Cancelar o pedido para seguir ${btn.dataset.nome || 'essa pessoa'}?`, 'Cancelar pedido', true))) return;
         btn.disabled = true;
         await sb.rpc('unfollow_user', { target_id: btn.dataset.uid });
         btn.disabled = false; btn.classList.remove('feito');
         btn.textContent = 'Seguir de volta'; btn.dataset.act = 'seguir-de-volta';
     } else if (act === 'perfil-seguindo-menu') {
         const privado = btn.dataset.private === '1';
-        if (!(await confirmar(`Deixar de seguir ${btn.dataset.name || 'essa pessoa'}?${privado ? ' A conta é privada, pra ver de novo vai precisar pedir.' : ''}`, 'Deixar de seguir', true))) return;
+        if (!(await confirmar(`Deixar de seguir ${btn.dataset.name || 'essa pessoa'}?${privado ? ' A conta é privada, para ver de novo vai precisar pedir.' : ''}`, 'Deixar de seguir', true))) return;
         await sb.rpc('unfollow_user', { target_id: btn.dataset.uid });
         toast('Você deixou de seguir', 'ok');
         renderUserProfile(btn.dataset.uid);
@@ -17864,8 +17903,8 @@ document.addEventListener('click', async e => {
         btn.disabled = true;
         if (following) {
             const eraPedido = btn.dataset.requested === '1';
-            if (eraPedido && !(await confirmar('Cancelar o pedido pra seguir?', 'Cancelar pedido', true))) { btn.disabled = false; return; }
-            if (!eraPedido && btn.dataset.private === '1' && !(await confirmar('Deixar de seguir? A conta é privada, pra ver de novo vai precisar pedir.'))) { btn.disabled = false; return; }
+            if (eraPedido && !(await confirmar('Cancelar o pedido para seguir?', 'Cancelar pedido', true))) { btn.disabled = false; return; }
+            if (!eraPedido && btn.dataset.private === '1' && !(await confirmar('Deixar de seguir? A conta é privada, para ver de novo vai precisar pedir.'))) { btn.disabled = false; return; }
             await sb.rpc('unfollow_user', { target_id: uid });
         } else {
             const { error } = await sb.rpc('follow_user', { target_id: uid });
@@ -17952,7 +17991,7 @@ document.addEventListener('click', async e => {
         } catch (e) {}
     } else if (act === 'convidar-amigo') {
         const link = `${location.origin}${location.pathname}?seguir=${encodeURIComponent(state.profile.username)}`;
-        const texto = `Tô usando o Pulso pra acompanhar meus treinos. Bora junto? ${link}`;
+        const texto = `Tô usando o Pulso para acompanhar meus treinos. Bora junto? ${link}`;
         toast('Você ganha 10 pontos quando seu amigo registrar o primeiro treino', 'ok');
         try {
             if (navigator.share) await navigator.share({ title: 'Pulso', text: texto, url: link });
@@ -17961,7 +18000,7 @@ document.addEventListener('click', async e => {
     } else if (act === 'seguir-convite') {
         const uid = btn.dataset.uid;
         const { data: res } = await sb.rpc('follow_user', { target_id: uid });
-        toast(res === 'requested' ? 'Pedido pra seguir enviado' : 'Seguindo!', 'ok');
+        toast(res === 'requested' ? 'Pedido para seguir enviado' : 'Seguindo!', 'ok');
         const s = document.getElementById('conviteSheet');
         if (s) { s.remove(); document.body.style.overflow = ''; }
         switchView('feed');
@@ -18109,7 +18148,7 @@ document.addEventListener('click', async e => {
         toast(publicar ? (ck && ck.classList.contains('on') ? 'Publicado no perfil e no feed ✨' : 'Publicado no seu perfil ✨') : 'Depoimento recusado', 'ok');
         renderDepoimentos(state.session.user.id, false, '');
     } else if (act === 'dep-apagar') {
-        if (!(await confirmar('Apagar este depoimento? Se ele foi pro feed, o post também sai.'))) return;
+        if (!(await confirmar('Apagar este depoimento? Se ele foi para o feed, o post também sai.'))) return;
         const { error } = await sb.rpc('apagar_depoimento', { did: btn.dataset.id });
         if (error) { toast(msgErro(error), 'err'); return; }
         const item = btn.closest('.dep-item'); if (item) item.remove();
@@ -18142,7 +18181,7 @@ document.addEventListener('click', async e => {
         hidePostMenu();
         const { error } = await sb.rpc('gestor_mover_time', { cid: state.gerDesafio.id, alvo: btn.dataset.uid, novo_time: Number(btn.dataset.team) });
         if (error) { toast(msgErro(error), 'err'); return; }
-        toast(`Movido pro Time ${nomeTime(state.gerDesafio, Number(btn.dataset.team))}`, 'ok');
+        toast(`Movido para o Time ${nomeTime(state.gerDesafio, Number(btn.dataset.team))}`, 'ok');
         renderGerenciarDesafio(state.gerDesafio.id);
     } else if (act === 'ger-trocar') {
         hidePostMenu();
@@ -18156,7 +18195,7 @@ document.addEventListener('click', async e => {
     } else if (act === 'ger-remover') {
         hidePostMenu();
         const u = state.gerRanking.find(x => x.user_id === btn.dataset.uid) || {};
-        if (!(await confirmar(`Remover ${u.display_name || 'essa pessoa'} do desafio? Ela não será avisada e pode pedir pra entrar de novo.`))) return;
+        if (!(await confirmar(`Remover ${u.display_name || 'essa pessoa'} do desafio? Ela não será avisada e pode pedir para entrar de novo.`))) return;
         const { error } = await sb.rpc('gestor_remover_participante', { cid: state.gerDesafio.id, alvo: btn.dataset.uid });
         if (error) { toast(msgErro(error), 'err'); return; }
         toast('Removido do desafio', 'ok');
@@ -18176,7 +18215,7 @@ document.addEventListener('click', async e => {
     } else if (act === 'ger-passar') {
         escolherPessoaGer('Passar a organização pra…', u => u.user_id !== state.gerDesafio.created_by, async alvo => {
             const u = state.gerRanking.find(x => x.user_id === alvo) || {};
-            if (!(await confirmar(`Passar a organização do desafio pra ${u.display_name}? Ela vai poder gerenciar tudo.`))) return;
+            if (!(await confirmar(`Passar a organização do desafio para ${u.display_name}? Ela vai poder gerenciar tudo.`))) return;
             const { error } = await sb.rpc('gestor_passar_organizacao', { cid: state.gerDesafio.id, alvo });
             if (error) { toast(msgErro(error), 'err'); return; }
             toast('Organização transferida', 'ok');
@@ -18190,7 +18229,7 @@ document.addEventListener('click', async e => {
         if (error) { toast(msgErro(error), 'err'); btn.disabled = false; return; }
         const acoes = btn.closest('.nt-acoes');
         if (acoes) acoes.outerHTML = `<span class="nt-sub">${aceitar ? 'Registrado no seu histórico ✓' : 'Você recusou'}</span>`;
-        if (aceitar) { toast('Treino registrado pra você também 💪', 'ok'); loadScore(); }
+        if (aceitar) { toast('Treino registrado para você também 💪', 'ok'); loadScore(); }
     } else if (act === 'wk-menu') {
         e.stopPropagation();
         menuRegistro(btn);
@@ -18284,7 +18323,7 @@ document.addEventListener('click', async e => {
         const abasEl = btn.closest('.evo-abas');
         const marca = document.querySelector('.evo-abas-marca');
         const ancora = marca ? marca.getBoundingClientRect().top + window.scrollY - ((document.querySelector('.topbar') || {}).offsetHeight || 0) : 0;
-        // tocar na aba que já está aberta volta pro começo dela
+        // tocar na aba que já está aberta volta para o começo dela
         if (btn.classList.contains('on')) { window.scrollTo({ top: window.scrollY > ancora + 4 ? Math.max(0, ancora) : 0, behavior: 'smooth' }); return; }
         const estavaPresa = abasEl && abasEl.classList.contains('presa');
         state.abaEvolucao = btn.dataset.aba;
@@ -18359,13 +18398,13 @@ document.addEventListener('click', async e => {
         if (error) {
             const t = String(error.message || '');
             toast(t.includes('ja_incentivou_hoje')
-                ? `Você já mandou força pra ${btn.dataset.nome} hoje.`
+                ? `Você já mandou força para ${btn.dataset.nome} hoje.`
                 : msgErro(error), 'err');
             btn.disabled = false;
             return;
         }
         btn.textContent = 'Enviado';
-        toast(`Força enviada pra ${btn.dataset.nome}`, 'ok');
+        toast(`Força enviada para ${btn.dataset.nome}`, 'ok');
     } else if (act === 'explicar') {
         explicarConceito(btn.dataset.tema);
     } else if (act === 'cmp-pick') {
@@ -18490,7 +18529,7 @@ document.addEventListener('click', async e => {
         toast('Você saiu do desafio', 'ok');
         renderChallengeDetail(btn.dataset.id);
     } else if (act === 'delete-challenge') {
-        if (!(await confirmar('Apagar o desafio, o ranking e o grupo de conversa pra todos? Os pontos de cada um continuam. Não dá pra desfazer.'))) return;
+        if (!(await confirmar('Apagar o desafio, o ranking e o grupo de conversa para todos? Os pontos de cada um continuam. Não dá para desfazer.'))) return;
         const { error } = await sb.from('challenges').delete().eq('id', btn.dataset.id);
         if (error) { toast('Erro: ' + error.message, 'err'); return; }
         toast('Desafio apagado', 'ok');
@@ -18546,7 +18585,7 @@ document.addEventListener('click', async e => {
         toast('Arquivo baixado', 'ok');
     } else if (act === 'go-blocked') {
         hidePostMenu();
-        openPeopleSheet('Pessoas bloqueadas', 'Toque pra desbloquear.', async () => {
+        openPeopleSheet('Pessoas bloqueadas', 'Toque para desbloquear.', async () => {
             const { data, error } = await sb.from('blocks')
                 .select('blocked_id, profiles!blocks_blocked_id_fkey (id, username, display_name, avatar_url)')
                 .eq('blocker_id', state.session.user.id);
@@ -18643,7 +18682,7 @@ document.addEventListener('click', async e => {
             if (ids.length) {
                 const escolha = await new Promise(ok => {
                     const { f, fechar } = x1Folha(`<h3 class="x1-folha-t">Você tem ${plural(ids.length, 'pedido pendente', 'pedidos pendentes')}</h3>
-                        <p class="dep-sub">Sua conta vai ficar pública. O que fazer com quem já pediu pra te seguir?</p>
+                        <p class="dep-sub">Sua conta vai ficar pública. O que fazer com quem já pediu para te seguir?</p>
                         <button class="bt-min bt-grande" data-pub="aceitar">Aceitar todos</button><button class="bt-min cinza bt-grande" data-pub="recusar">Recusar todos</button><button class="x1-op" data-pub="cancelar">Cancelar</button>`, 'pubSheet');
                     let deu = false;
                     f.addEventListener('click', e => { const b = e.target.closest('[data-pub]'); if (!b) return; deu = true; fechar(); ok(b.dataset.pub); });
@@ -18734,7 +18773,7 @@ document.addEventListener('click', async e => {
         btn.dataset.on = libera ? '1' : '0';
         btn.classList.toggle('on', libera);
         btn.textContent = libera ? 'Cria desafios' : 'Liberar desafios';
-        toast(libera ? 'Liberado pra criar desafios' : 'Permissão removida', 'ok');
+        toast(libera ? 'Liberado para criar desafios' : 'Permissão removida', 'ok');
         if (state.admPodeCriar) { libera ? state.admPodeCriar.add(btn.dataset.uid) : state.admPodeCriar.delete(btn.dataset.uid); }
         hidePostMenu();
     } else if (act === 'go-privacy') {
@@ -18745,7 +18784,7 @@ document.addEventListener('click', async e => {
         openEditPostSheet(btn.dataset.id);
     } else if (act === 'delete-account') {
         if (!(await confirmar('Excluir sua conta? Todo o seu conteúdo some e não tem como recuperar.'))) return;
-        const txt = prompt('Pra confirmar, escreva EXCLUIR em maiúsculas:');
+        const txt = prompt('Para confirmar, escreva EXCLUIR em maiúsculas:');
         if (txt !== 'EXCLUIR') { toast('Exclusão cancelada', 'ok'); return; }
         const { error } = await sb.rpc('delete_my_account');
         if (error) { toast('Erro ao excluir: ' + error.message, 'err'); return; }
@@ -18759,7 +18798,7 @@ document.addEventListener('click', async e => {
             state.deferredPrompt.prompt();
             const r = await state.deferredPrompt.userChoice;
             state.deferredPrompt = null;
-            if (r && r.outcome === 'accepted') toast('Pronto! O Pulso foi pro seu celular 🎉', 'ok');
+            if (r && r.outcome === 'accepted') toast('Pronto! O Pulso foi para o seu celular 🎉', 'ok');
             renderInstall();
         }
     } else if (act === 'go-settings') {
@@ -18865,13 +18904,13 @@ document.addEventListener('click', async e => {
         showChatMenu(btn);
     } else if (act === 'clear-chat') {
         hidePostMenu();
-        if (!(await confirmar('Apagar esta conversa? Ela some pros dois e não dá pra desfazer.'))) return;
+        if (!(await confirmar('Apagar esta conversa? Ela some para os dois e não dá para desfazer.'))) return;
         const { error } = await sb.from('conversations').delete().eq('id', btn.dataset.id);
         if (error) { toast('Erro ao apagar conversa', 'err'); return; }
         toast('Conversa apagada', 'ok');
         switchView('messages');
     } else if (act === 'delete-message') {
-        if (!(await confirmar('Apagar esta mensagem? Ela some pros dois.'))) return;
+        if (!(await confirmar('Apagar esta mensagem? Ela some para os dois.'))) return;
         const mid = btn.dataset.id;
         const { error } = await sb.from('messages').delete().eq('id', mid);
         if (error) { toast('Erro ao apagar mensagem', 'err'); return; }
@@ -18948,7 +18987,7 @@ document.addEventListener('click', async e => {
         btn.setAttribute('aria-checked', on); btn.querySelector('.cfg-switch').classList.toggle('on', on);
         const { error } = await sb.rpc('liga_participar', { sim: on });
         if (error) { state.ligaFora = on; btn.querySelector('.cfg-switch').classList.toggle('on', !on); toast(msgErro(error), 'err'); }
-        else { state.liga = null; toast(on ? 'Você volta pras ligas na próxima semana' : 'Você saiu das ligas', 'ok'); }
+        else { state.liga = null; toast(on ? 'Você volta para as ligas na próxima semana' : 'Você saiu das ligas', 'ok'); }
     } else if (act === 'carga-ex') {
         abrirCargaExercicio(btn.dataset.ex);
     } else if (act === 'coach-ler-mais') {
@@ -19050,7 +19089,7 @@ function mostrarMenuFolha(menu) {
     menu.addEventListener('click', e => { if (e.target.closest('[data-act]')) setTimeout(() => fundo.remove(), 0); });
     // se o menu sair por outro caminho, o fundo sai junto
     new MutationObserver((_, o) => { if (!fundo.contains(menu)) { o.disconnect(); fundo.remove(); } }).observe(fundo, { childList: true });
-    // arrastar pra baixo fecha
+    // arrastar para baixo fecha
     let y0 = null;
     menu.addEventListener('touchstart', e => { if (menu.scrollTop <= 0) y0 = e.touches[0].clientY; }, { passive: true });
     menu.addEventListener('touchmove', e => { if (y0 == null) return; const dy = e.touches[0].clientY - y0; if (dy > 0) menu.style.transform = `translateY(${dy}px)`; }, { passive: true });
@@ -19215,7 +19254,7 @@ async function loadComments(postId) {
             </div>`;
     };
 
-    // comentário fixado vai pro topo
+    // comentário fixado vai para o topo
     raiz.sort((a, b) => (b.id === idFixado) - (a.id === idFixado));
     state.comentariosCache = comments;
     list.innerHTML = raiz.map(c => {
@@ -19526,7 +19565,7 @@ async function carregarOficial() {
 }
 const seloOficial = uid => ehOficial(uid) ? '<span class="selo-oficial" title="Conta oficial do Pulso" aria-label="Conta oficial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg></span>' : '';
 const NOV_COR = { vermelho: '239,68,68', verde: '16,185,129', azul: '95,176,255', amarelo: '255,194,75', roxo: '192,132,252', laranja: '255,122,77', rosa: '244,114,182' };
-// "Abrir no app": pra onde cada tela da novidade leva
+// "Abrir no app": para onde cada tela da novidade leva
 const NOV_ABRIR = {
     'montar-treino': () => abrirModoTreino(),
     'registrar': () => { limparComposer(); abrirComposer(); },
@@ -19668,7 +19707,7 @@ function abrirPublicarNovidade() {
         if (v.trim()) { try { pac = lerPacoteNovidade(v); } catch (e) { erro = 'Pacote inválido: ' + (e.message || 'confira se colou tudo'); } }
         pintar();
     };
-    // o que já está no ar: dá pra apagar um por um ou tudo
+    // o que já está no ar: dá para apagar um por um ou tudo
     const carregarGer = async () => {
         const box = tela.querySelector('#npGer'); if (!box) return;
         const { data, error } = await sb.rpc('admin_conteudo_pulso');
@@ -19686,7 +19725,7 @@ function abrirPublicarNovidade() {
     tela.addEventListener('click', async e => {
         const b = e.target.closest('[data-np-ap]'); if (!b) return;
         const tipo = b.dataset.npAp;
-        const pergunta = tipo === 'tudo' ? 'Apagar TODOS os stories, posts e destaques do Pulso? Não dá pra desfazer.'
+        const pergunta = tipo === 'tudo' ? 'Apagar TODOS os stories, posts e destaques do Pulso? Não dá para desfazer.'
             : tipo === 'destaque' ? 'Apagar esse destaque do perfil do Pulso (com todas as telas dele)?' : `Apagar esse ${tipo === 'story' ? 'story' : 'post'} do Pulso?`;
         if (!(await confirmar(pergunta))) return;
         b.disabled = true;
@@ -19707,7 +19746,7 @@ function abrirPublicarNovidade() {
             if (imgUrl[k]) URL.revokeObjectURL(imgUrl[k]);
             imgs[k] = f; imgUrl[k] = URL.createObjectURL(f);
         });
-        if (sem) toast(`${sem} ${sem === 1 ? 'imagem sobrou' : 'imagens sobraram'} (o pacote não tem tela pra elas)`, 'info');
+        if (sem) toast(`${sem} ${sem === 1 ? 'imagem sobrou' : 'imagens sobraram'} (o pacote não tem tela para elas)`, 'info');
         pintar();
     });
     tela.addEventListener('input', e => {
@@ -19718,7 +19757,7 @@ function abrirPublicarNovidade() {
         const b = e.target.closest('[data-np]'); if (!b || b.disabled) return;
         const a = b.dataset.np;
         if (a === 'fechar') x1FecharTela('novPub');
-        else if (a === 'colar') { try { state.npTxt = await navigator.clipboard.readText(); ler(); } catch (_) { toast('Não deu pra colar. Segure no campo e cole.', 'info'); } }
+        else if (a === 'colar') { try { state.npTxt = await navigator.clipboard.readText(); ler(); } catch (_) { toast('Não deu para colar. Segure no campo e cole.', 'info'); } }
         else if (a === 'limpar') { state.npTxt = ''; ler(); }
         else if (a === 'story') { story = !story; vibrar(4); pintar(); }
         else if (a === 'feed') { feed = !feed; vibrar(4); pintar(); }
@@ -19748,7 +19787,7 @@ function abrirPublicarNovidade() {
     ler(); setTimeout(carregarGer, 50);
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-act="publicar-novidade"]')) { e.stopPropagation(); abrirPublicarNovidade(); } });
-// Refeição pra seguidores/pública vira story por 24h: a foto + nota da IA + nutrientes
+// Refeição para seguidores/pública vira story por 24h: a foto + nota da IA + nutrientes
 const NOME_SLOT = { cafe: 'Café da manhã', almoco: 'Almoço', jantar: 'Jantar', lanche: 'Lanche' };
 async function abrirStoryRefeicao(p) {
     // pega a versão mais nova do post (os nutrientes podem ter chegado depois)
@@ -20142,7 +20181,7 @@ function htmlTreinoModelo(c) {
             <h2>${at}${dur ? `<br>${dur}` : ''}</h2>
             <div class="tm-dias">${L.map((l, i) => `<span><i class="${c.semana && c.semana[i] ? 'ok' : ''}${i === c.hoje ? ' hj' : ''}">${c.semana && c.semana[i] ? '✓' : ''}</i>${l}</span>`).join('')}</div>
             ${fogo ? `<b class="tm-fogo">${fogo} dias seguidos</b>` : ''}
-            <p>${falta ? `Falta${falta > 1 ? 'm' : ''} ${falta} ${falta > 1 ? 'treinos' : 'treino'} pra bater a meta` : 'Meta da semana batida ✓'}</p></div>`;
+            <p>${falta ? `Falta${falta > 1 ? 'm' : ''} ${falta} ${falta > 1 ? 'treinos' : 'treino'} para bater a meta` : 'Meta da semana batida ✓'}</p></div>`;
     }
     if (c.modelo === 'recibo') {
         return `<div class="card-story tm tm-recibo"><b class="tm-rh">PULSO · ${escapeHTML((c.atividade || 'TREINO').toUpperCase())}</b>
@@ -20178,7 +20217,7 @@ function pintarModelosTreino(mostrarEtiqueta = false) {
     if (!bar) { bar = document.createElement('div'); bar.id = 'scModelos'; bar.className = 'sc-modelos'; cr.appendChild(bar); }
     const l = modelosTreino(sc.card), i = Math.max(0, l.indexOf(sc.card.modelo));
     const primeira = !lsGet('pulso-dica-modelo');
-    bar.innerHTML = `<span class="scm-etq${mostrarEtiqueta || primeira ? ' on' : ''}">${mostrarEtiqueta ? `<b>${NOME_MODELO_TREINO[sc.card.modelo]}</b> · ${i + 1} de ${l.length}` : 'Toque no card pra trocar o modelo'}</span>
+    bar.innerHTML = `<span class="scm-etq${mostrarEtiqueta || primeira ? ' on' : ''}">${mostrarEtiqueta ? `<b>${NOME_MODELO_TREINO[sc.card.modelo]}</b> · ${i + 1} de ${l.length}` : 'Toque no card para trocar o modelo'}</span>
         <span class="scm-dots">${l.map((_, k) => `<i${k === i ? ' class="on"' : ''}></i>`).join('')}</span>`;
     clearTimeout(bar._t);
     if (mostrarEtiqueta || primeira) bar._t = setTimeout(() => { const e = bar.querySelector('.scm-etq'); if (e) e.classList.remove('on'); }, primeira && !mostrarEtiqueta ? 3200 : 1400);
@@ -20226,7 +20265,7 @@ async function publicarStoryTreino(post, file = null, cardOutro = null) {
     }
     await abrindo;
 }
-// Copia a foto pra um arquivo novo seu (assim o repost não some se o original for apagado)
+// Copia a foto para um arquivo novo seu (assim o repost não some se o original for apagado)
 async function copiarFotoStory(url) {
     try {
         const marca = '/post-images/';
@@ -20399,7 +20438,7 @@ async function abrirMencionarStory() {
 function adicionarMencaoStory(p) {
     sc.mencoes = sc.mencoes || [];
     if (sc.mencoes.some(m => m.id === p.id)) return;
-    if (sc.mencoes.length >= 5) { toast('Dá pra mencionar até 5 pessoas', 'err'); return; }
+    if (sc.mencoes.length >= 5) { toast('Dá para mencionar até 5 pessoas', 'err'); return; }
     const chave = 'men_' + p.id;
     sc[chave] = { x: 50, y: 30 + sc.mencoes.length * 7 };
     sc.mencoes.push({ id: p.id, username: p.username, chave });
@@ -20582,7 +20621,7 @@ function entrarModoFoto(file, url = null) {
     img.classList.remove('hidden');
     fundoFotoStory(src);
     prepararFiltrosStory(url ? null : file);
-    // repost: baixa a foto pra dar pra aplicar filtro por cima (o original continua intacto)
+    // repost: baixa a foto para dar para aplicar filtro por cima (o original continua intacto)
     if (url && sc.repost) arquivoDeUrl(url).then(f => { if (sc.repostUrl !== url) return; sc.repostArq = f; prepararFiltrosStory(f, true); }).catch(() => {});
     $('#scBottom').classList.remove('hidden');
     $('#scAddText').classList.remove('hidden');
@@ -20755,7 +20794,7 @@ function pintarCardCriador() {
         el.innerHTML = htmlCardStory({ card: sc.card }, false);
         el.classList.remove('hidden');
         if (!sc.cardPos) sc.cardPos = { x: 50, y: 50 };
-        // com foto de fundo, o pôster já começa menor pra foto aparecer
+        // com foto de fundo, o pôster já começa menor para foto aparecer
         if (sc.mode === 'photo' && !posterSolto(sc.cardPos, sc.cardEsc, sc.cardRot)) sc.cardEsc = 0.62;
         aplicarTransformPoster();
         const t = $('#scText'); if (t && !t.value) t.placeholder = '';
@@ -20770,7 +20809,7 @@ function pintarCardCriador() {
     el.classList.remove('hidden');
     posicionar(el, sc.cardPos); transformarItem(el);
 }
-// foto que já está no servidor vira arquivo (pra dar pra usar os filtros)
+// foto que já está no servidor vira arquivo (para dar para usar os filtros)
 async function arquivoDeUrl(url) {
     const r = await fetch(url, { mode: 'cors' }); if (!r.ok) throw new Error('foto');
     const b = await r.blob();
@@ -20790,14 +20829,14 @@ async function abrirEditorComCard({ card, file = null, url = null, repost = fals
         sc.bg = bg || CARD_STORY_BG; sc.semFoco = true;
         entrarModoTexto();
         sc.semFoco = false;
-        const t = $('#scText'); t.placeholder = 'Toque pra escrever';
+        const t = $('#scText'); t.placeholder = 'Toque para escrever';
     }
     pintarCardCriador();
     if (repost) travarOriginaisRepost();
     atualizarBotaoPublicarStory();
     dicaEditorStory();
 }
-// Aviso só na primeira vez: dá pra personalizar antes de publicar
+// Aviso só na primeira vez: dá para personalizar antes de publicar
 function dicaEditorStory() {
     if (lsGet('pulso-dica-editor')) return;
     lsSet('pulso-dica-editor', '1');
@@ -20995,7 +21034,7 @@ tornarArrastavel(elCardCriador(), 'cardPos', () => {
     else if (sc.card && sc.card.tipo === 'treino' && sc.card.modelo) trocarModeloTreino();
 });
 (function deslizarEstiloPoster() {
-    // pôster em tela cheia: deslizar pro lado troca o estilo. Pôster menor: um dedo arrasta. Toque duplo volta pra tela cheia.
+    // pôster em tela cheia: deslizar para o lado troca o estilo. Pôster menor: um dedo arrasta. Toque duplo volta para tela cheia.
     const stage = document.getElementById('scStage'); let ini = null, ultimoToque = 0;
     stage.addEventListener('pointerdown', e => {
         ini = ehPoster(sc.card) && !sc.doisDedos && !elCardCriador().classList.contains('travado') && !e.target.closest('.sc-text:not([readonly]), .sc-sticker, .sc-mencao, .sc-enquete, button, .sc-card:not(.sc-poster)')
@@ -21096,7 +21135,7 @@ el$('scColMencionar').addEventListener('click', e => { e.stopPropagation(); abri
         clearTimeout(timer); col.classList.remove('aberta');
         era.item.click(); // um toque já abre a ferramenta
     };
-    // nas primeiras vezes os nomes aparecem sozinhos por 2s, pra pessoa conhecer as ferramentas
+    // nas primeiras vezes os nomes aparecem sozinhos por 2s, para pessoa conhecer as ferramentas
     window.mostrarNomesFerramentas = () => {
         const n = Number(lsGet('pulso-nomes-ferr') || 0); if (n >= 3) return;
         lsSet('pulso-nomes-ferr', String(n + 1));
@@ -21243,7 +21282,7 @@ function trocarFiltroStory(id, mostrarNome = true) {
 }
 function abrirPainelFiltros() {
     const p = document.getElementById('scFiltros'); if (!p) return;
-    if (!sc.filtroBase) { toast('Escolha uma foto pra usar filtros', 'err'); return; }
+    if (!sc.filtroBase) { toast('Escolha uma foto para usar filtros', 'err'); return; }
     const abrir = p.classList.contains('hidden');
     p.classList.toggle('hidden', !abrir);
     $('#storyCreator').classList.toggle('filtros-on', abrir);
@@ -21367,7 +21406,7 @@ async function previewMusica(id) {
     musicaCache.set(String(id), { m: data.musica, em: Date.now() });
     return data.musica;
 }
-// um tocador só pra tudo (no iPhone ele precisa ser "liberado" num toque)
+// um tocador só para tudo (no iPhone ele precisa ser "liberado" num toque)
 const tocadorMusica = (() => {
     const a = new Audio(); a.preload = 'auto'; a.playsInline = true; a.setAttribute('playsinline', '');
     let ini = 0, fim = 30, dono = null;
@@ -21474,7 +21513,7 @@ function tirarMusicaStory() {
     atualizarBotaoPublicarStory();
 }
 // listas sugeridas (Deezer, guardadas 6 h na função), recentes (no seu celular) e em alta no Pulso
-const MUS_CHIPS = [['voce', 'Pra você'], ['top', 'Em alta'], ['treino', 'Treino'], ['gospel', 'Gospel'], ['sertanejo', 'Sertanejo'], ['pop', 'Pop'], ['funk', 'Funk'], ['rock', 'Rock']];
+const MUS_CHIPS = [['voce', 'Para você'], ['top', 'Em alta'], ['treino', 'Treino'], ['gospel', 'Gospel'], ['sertanejo', 'Sertanejo'], ['pop', 'Pop'], ['funk', 'Funk'], ['rock', 'Rock']];
 const musListaCache = new Map();
 async function listaMusicas(nome) {
     const c = musListaCache.get(nome);
@@ -21531,7 +21570,7 @@ async function abrirMusicaStory(destino = 'story', opcsRetro = null) {
                 if (meu !== seq) return;
                 const rec = musicasRecentes();
                 const partes = [secao('Você usou', 'recentes', rec.slice(0, 4))];
-                const tr = secao('Pra treinar', treino ? 'combina com seu treino' : '', tre.slice(0, treino ? 5 : 3));
+                const tr = secao('Para treinar', treino ? 'combina com seu treino' : '', tre.slice(0, treino ? 5 : 3));
                 if (treino) partes.unshift(tr); else partes.push(tr);
                 partes.push(secao('Em alta no Pulso', 'mais usadas na semana', alta.slice(0, 5)));
                 partes.push(secao('Em alta no Brasil', '', top.slice(0, 8)));
@@ -21609,7 +21648,7 @@ function abrirModoTrecho(m, opts = {}) {
             ${post ? '' : `<div class="mm-seg">${[['card', 'Card'], ['vidro', 'Vidro'], ['mini', 'Mini']].map(([k, n]) => `<button type="button" data-est="${k}" class="${k === estilo ? 'on' : ''}">${miniEst[k]}${n}</button>`).join('')}</div>`}
             <div class="mm-ctrl"><button type="button" class="mm-dur" data-mm="dur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><b>${dur}</b> s</button><span class="mm-tempo" id="mmTempo"></span><button type="button" class="mm-pp" data-mm="pp">${pp.pause}</button></div>
             <div class="mm-onda-box" id="mmBox"><div class="mm-onda" id="mmOnda">${htmlBarras}</div><div class="mm-janela" id="mmJanela"><div class="mm-fill" id="mmFill"></div><div class="mm-onda mm-onda-dentro" id="mmOndaD">${htmlBarras}</div></div></div>
-            <p class="mm-dica">Arraste a onda pra escolher o trecho</p>
+            <p class="mm-dica">Arraste a onda para escolher o trecho</p>
         </div>
         <div class="mm-roda hidden" id="mmRoda"><div class="mm-roda-folha"><h3>Duração do trecho</h3><div class="mm-roda-lista" id="mmRodaLista">${Array.from({ length: 11 }, (_, k) => k + 5).map(n => `<button type="button" data-seg="${n}">${n} segundos</button>`).join('')}</div><button type="button" class="mm-roda-ok" data-mm="roda-ok">Concluir</button></div></div>`;
     cr.appendChild(modo);
@@ -21674,7 +21713,7 @@ function abrirModoTrecho(m, opts = {}) {
     });
     modo.querySelector('#mmRoda').addEventListener('click', e => { if (e.target.id === 'mmRoda') e.currentTarget.classList.add('hidden'); });
 }
-// tocou no adesivo de música: balão pra trocar o formato ou voltar pro trecho
+// tocou no adesivo de música: balão para trocar o formato ou voltar para o trecho
 function fecharBalaoMusica() { const b = document.getElementById('scMusBalao'); if (b) b.remove(); }
 function abrirBalaoMusica() {
     if (!sc.musica) return;
@@ -21719,7 +21758,7 @@ async function musicaDoStory(item) {
     if (!m || !m.id) { tocadorMusica.parar('viewer'); if (btn) btn.classList.add('hidden'); return; }
     if (btn) { btn.classList.remove('hidden'); btn.classList.toggle('mudo', !!state.svMudo); }
     const idAgora = item.id;
-    // retrospectiva: a mesma música segue tocando de um story pro outro da mesma pessoa
+    // retrospectiva: a mesma música segue tocando de um story para o outro da mesma pessoa
     const dono = item.user_id || ((state.storiesData || [])[state.storyIdx] || {}).user?.id || '';
     const chaveCont = m.continua ? `${dono}|${m.id}` : null;
     if (chaveCont && state.svMusicaCont === chaveCont && tocadorMusica.dono === 'viewer') {
@@ -21785,7 +21824,7 @@ el$('scAdesivo').addEventListener('click', async () => {
         .gte('created_at', new Date(Date.now() - 24 * 3600000).toISOString())
         .order('created_at', { ascending: false }).limit(1);
     const w = data && data[0];
-    if (!w) { toast('Registre um treino hoje pra usar o adesivo', 'err'); return; }
+    if (!w) { toast('Registre um treino hoje para usar o adesivo', 'err'); return; }
     const partes = [w.activity_type || 'Treino'];
     const km = Number(w.distance_km || 0);
     if (km) partes.push(`${String(km).replace('.', ',')} km`);
@@ -21851,7 +21890,7 @@ el$('scPublish').addEventListener('click', async () => {
     }
     if (sc.repost && sc.repostQuadro) style.quadro = 1;
     const dados = { caption: caption || null, arquivo, repostUrl: repostFinal, bg: sc.bg, style, resumo: state.storyResumoSemana || null };
-    // "Compartilhar em": depois de publicar no Pulso, abre o painel pra levar pro Instagram/WhatsApp
+    // "Compartilhar em": depois de publicar no Pulso, abre o painel para levar para o Instagram/WhatsApp
     const fora = sc.fora || {};
     if (fora.insta || fora.whats) dados.fora = { destinos: { insta: !!fora.insta, whats: !!fora.whats } };
     state.storyResumoSemana = null;
@@ -21897,7 +21936,7 @@ async function publicarStoryFundo(d) {
     } catch (err) {
         console.error(err);
         if (d.arquivo && imageUrl && !d.repostUrl) { removeStoredImage(imageUrl); }
-        toastComAcao('Não deu pra publicar o story.', 'Tentar de novo', () => publicarStoryFundo(d));
+        toastComAcao('Não deu para publicar o story.', 'Tentar de novo', () => publicarStoryFundo(d));
     } finally {
         if (!d.feito) state.storyEnviando = Math.max(0, state.storyEnviando - 1);
         d.feito = false;
@@ -21990,7 +22029,7 @@ function showCurrentStory() {
     if (!group) { closeStoryViewer(); return; }
     const item = group.items[state.storyItemIdx];
     if (!item) {
-        // avança pro próximo grupo
+        // avança para o próximo grupo
         state.storyIdx++;
         state.storyItemIdx = primeiroNaoVisto(state.storiesData[state.storyIdx]);
         if (state.storyIdx >= state.storiesData.length) { closeStoryViewer(); return; }
@@ -22025,7 +22064,7 @@ function showCurrentStory() {
     $('#svName').innerHTML = escapeHTML(group.user.display_name || group.user.username || '') + seloOficial(group.user.id);
     $('#svTime').textContent = timeAgo(item.created_at);
 
-    // Quem viu (só no seu story): barra embaixo, toque ou arraste pra cima
+    // Quem viu (só no seu story): barra embaixo, toque ou arraste para cima
     const souDonoDoStory = group.user.id === state.session.user.id;
     const ehDestaque = !!group.destaque;
     const isMineStory = souDonoDoStory && !ehDestaque;
@@ -22033,7 +22072,7 @@ function showCurrentStory() {
     const act = document.getElementById('svActivity');
     act.classList.toggle('hidden', !souDonoDoStory);
     state.storyAtual = souDonoDoStory ? item.id : null;   // story ou destaque seu: mostra quem viu
-    // story de outra pessoa: curtir e responder (vai pro chat)
+    // story de outra pessoa: curtir e responder (vai para o chat)
     const resp = document.getElementById('svResp');
     const podeResponder = !souDonoDoStory && !ehDestaque && !ehOficial(group.user.id);
     resp.classList.toggle('hidden', !podeResponder);
@@ -22043,7 +22082,7 @@ function showCurrentStory() {
         const nome = String(group.user.display_name || group.user.username || '').split(' ')[0];
         const inp = document.getElementById('svRespInput');
         inp.value = '';
-        inp.placeholder = `Responder pra ${nome}…`;
+        inp.placeholder = `Responder para ${nome}…`;
         document.getElementById('svRespEnviar').classList.add('hidden');
         state.storyCurtidos = state.storyCurtidos || {};
         document.getElementById('svCurtir').classList.toggle('on', !!state.storyCurtidos[item.id]);
@@ -22099,7 +22138,7 @@ function showCurrentStory() {
         if (!error && ehDestaque && group.items.length === 1) {
             await sb.from('story_highlights').delete().eq('id', group.destaque);
         } else if (!error && ehDestaque && item.image_url) {
-            // era a capa: volta pra capa automática (primeira foto que sobrou)
+            // era a capa: volta para capa automática (primeira foto que sobrou)
             await sb.from('story_highlights').update({ cover_url: null }).eq('id', group.destaque).eq('cover_url', item.image_url);
         }
         if (error) { toast('Erro ao apagar story', 'err'); return; }
@@ -22244,7 +22283,7 @@ function preCarregarBarraStories() {
     const ir = () => d.forEach(g => { const it = g.items[primeiroNaoVisto(g)] || g.items[0]; if (it) baixarFotoStory(it.image_url); });
     if ('requestIdleCallback' in window) requestIdleCallback(ir, { timeout: 2500 }); else setTimeout(ir, 1200);
 }
-// Pula pra próxima pessoa (ou volta pra anterior)
+// Pula para próxima pessoa (ou volta para anterior)
 function trocarPessoaStory(dir) {
     const d = state.storiesData || [];
     const novo = state.storyIdx + dir;
@@ -22366,7 +22405,7 @@ function destaquesHTML(lista, uid, { temArquivo = true } = {}) {
         </button>`;
     }).join('')}${novo}</div>`;
 }
-// segurar um destaque do seu perfil e arrastar pra mudar a ordem
+// segurar um destaque do seu perfil e arrastar para mudar a ordem
 function ligarReordenarDestaques() {
     const box = document.querySelector('.view .destaques'); if (!box) return;
     let timer = null, modo = false, arr = null, ini = null;
@@ -22474,7 +22513,7 @@ async function abrirEditorDestaque(hid = null, preSelecionado = null, modo = nul
                 <p class="cfg-sub">Toque nos stories que vão entrar no destaque.</p>
                 ${opcoes.length
                     ? `<div class="ed-grade">${opcoes.map((o, k) => miniStoryHTML(o.dado, o.on).replace('<button type="button" class="ed-item', `<button type="button" data-k="${k}" class="ed-item`)).join('')}</div>`
-                    : '<div class="log-empty">Você ainda não tem stories pra destacar. Poste um e volte aqui.</div>'}
+                    : '<div class="log-empty">Você ainda não tem stories para destacar. Poste um e volte aqui.</div>'}
             </div>`;
         v.querySelector('.pv-voltar').onclick = fechar;
         v.querySelectorAll('.ed-item').forEach(b => b.onclick = () => {
@@ -22509,7 +22548,7 @@ async function abrirEditorDestaque(hid = null, preSelecionado = null, modo = nul
             </div>
             <div class="pv-lista ed-passo2">
                 <span class="ed-capa${ehFoto ? ' arrastavel' : ''}" id="edCapaGrande" style="${vc.fundo}">${vc.dentro}</span>
-                ${ehFoto ? `<p class="ed-capa-dica">Arraste pra enquadrar</p><input type="range" class="ed-zoom" id="edZoom" min="1" max="3" step="0.02" value="${enq.s}" aria-label="Zoom">` : ''}
+                ${ehFoto ? `<p class="ed-capa-dica">Arraste para enquadrar</p><input type="range" class="ed-zoom" id="edZoom" min="1" max="3" step="0.02" value="${enq.s}" aria-label="Zoom">` : ''}
                 <div class="ed-abas-capa"><button type="button" data-aba-capa="fotos" class="${abaCapa === 'fotos' ? 'on' : ''}">Fotos</button><button type="button" data-aba-capa="icone" class="${abaCapa === 'icone' ? 'on' : ''}">Cor e ícone</button></div>
                 ${abaCapa === 'fotos' ? `
                 <div class="ed-capas">${lista.map(c => `<button type="button" class="ed-capa-op${c === capa ? ' on' : ''}" data-capa="${c}" style="${estiloCapa(c)}"></button>`).join('')}<label class="ed-capa-op ed-capa-gal" aria-label="Foto da galeria">${SVG_C('<rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 15.5l-4.5-4.5-8.5 8.5"/>')}<input type="file" accept="image/*" id="edCapaGal" hidden></label></div>
@@ -22650,7 +22689,7 @@ async function abrirEscolhaDestaque(item) {
     document.getElementById('destNovoBtn').onclick = () => {
         sheet.remove();
         closeStoryViewer();
-        abrirEditorDestaque(null, item.id); // já vai pro passo de capa e nome, com este story escolhido
+        abrirEditorDestaque(null, item.id); // já vai para o passo de capa e nome, com este story escolhido
     };
 }
 
@@ -22685,7 +22724,7 @@ function ligarToqueStory(zona, direcao) {
     zona.addEventListener('pointercancel', () => { if (!state.storyArrastou) soltar(); else clearTimeout(timerSegurar); });
     zona.addEventListener('contextmenu', e => e.preventDefault());
 }
-// Pausa guardando quanto tempo falta, pra continuar do mesmo ponto
+// Pausa guardando quanto tempo falta, para continuar do mesmo ponto
 function pausarStoryNoPonto() {
     clearTimeout(state.storyTimer);
     const decorrido = Date.now() - (state.storyInicio || Date.now());
@@ -22712,7 +22751,7 @@ function retomarStory() {
     if ($('#storyViewer').classList.contains('on')) showCurrentStory();
 }
 
-// ---- Story: curtir (fica só pra dona ver) e responder (vai pro chat) ----
+// ---- Story: curtir (fica só para dona ver) e responder (vai para o chat) ----
 const MARCA_STORY = '⟦story⟧';
 function corpoComStory(item, texto) {
     const ref = { id: item.id, img: item.image_url || null, bg: item.image_url ? null : (item.background_color || null), txt: item.image_url ? null : String(item.caption || '').slice(0, 60) };
@@ -22799,7 +22838,7 @@ async function enviarRespostaStory(reacao = null) {
     const { error: e2 } = await sb.from('messages').insert({ conversation_id: convId, sender_id: state.session.user.id, body: corpoComStory(r.item, texto) });
     btn.disabled = false;
     if (e2) { toast('Não consegui enviar agora.', 'err'); return; }
-    if (reacao) { toast(`${reacao} enviado pra ${String(r.user.display_name || r.user.username || '').split(' ')[0]}`, 'ok'); return; }
+    if (reacao) { toast(`${reacao} enviado para ${String(r.user.display_name || r.user.username || '').split(' ')[0]}`, 'ok'); return; }
     respInput.value = '';
     btn.classList.add('hidden');
     respInput.blur();
@@ -22824,7 +22863,7 @@ function abrirQuemViuStory() {
     document.body.appendChild(sheet);
     const fechar = () => { sheet.remove(); retomarStory(); };
     sheet.onclick = e => { if (e.target === sheet) fechar(); };
-    // arrastar a folha pra baixo também fecha
+    // arrastar a folha para baixo também fecha
     let y0 = null;
     const card = sheet.querySelector('.sheet-card');
     card.addEventListener('touchstart', e => { y0 = card.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
@@ -22873,7 +22912,7 @@ el$('svMais').addEventListener('click', e => {
     const abrir = m.classList.contains('hidden');
     m.classList.toggle('hidden', !abrir);
     if (abrir) pausarStory(); else retomarStory();
-    // já começa a preparar a imagem pra compartilhar fora, enquanto a pessoa olha o menu
+    // já começa a preparar a imagem para compartilhar fora, enquanto a pessoa olha o menu
     if (abrir && state.svItemFora) setTimeout(() => prepararArquivoStory(state.svItemFora).catch(() => {}), 0);
 });
 el$('svMenu').addEventListener('click', e => {
@@ -23055,7 +23094,7 @@ async function preencherStatusRegistro() {
         const temSono = sono && sono.length;
         if (temSono) state.sonoRegistrado = ontem;
         const hora = new Date().getHours();
-        set('sleep', temSono ? `${br(Number(sono[0].hours))} h · toque pra editar` : 'Falta registrar a noite', !temSono && hora >= 5 && hora < 15, '', !!temSono);
+        set('sleep', temSono ? `${br(Number(sono[0].hours))} h · toque para editar` : 'Falta registrar a noite', !temSono && hora >= 5 && hora < 15, '', !!temSono);
     } catch (_) {}
 }
 function limparComposer() {
@@ -23086,7 +23125,7 @@ el$('postFab').addEventListener('click', () => {
     abrirComposer();
     dicaDoMais();
 });
-// + do feed: vai direto pro post livre
+// + do feed: vai direto para o post livre
 // ============================================================
 // CRIAR (+ do topo): câmera em tela cheia com POST / STORY, igual Instagram
 // ============================================================
@@ -23100,7 +23139,7 @@ function abrirCriar(modo = 'post') {
     tela.className = 'criar-tela modo-' + modo;
     tela.innerHTML = `
         <div class="cr-cam">
-            <div class="cr-sem-cam"><span>${SVG_C('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}</span><p id="crDica">Toque no botão pra tirar a foto<br>ou escolha da galeria</p></div></div>
+            <div class="cr-sem-cam"><span>${SVG_C('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}</span><p id="crDica">Toque no botão para tirar a foto<br>ou escolha da galeria</p></div></div>
         <div class="cr-topo">
             <button type="button" class="cr-x" data-cr="fechar" aria-label="Fechar">${SVG_C('<path d="M6 6l12 12M18 6 6 18"/>')}</button>
             <span class="cr-titulo">Novo post</span>
@@ -23149,19 +23188,19 @@ function abrirCriar(modo = 'post') {
             tela.querySelector('#crCamNativa').setAttribute('capture', state.criar.frente ? 'user' : 'environment');
             b.classList.toggle('on', state.criar.frente);
             vibrar(6);
-            tela.querySelector('#crDica').innerHTML = state.criar.frente ? 'Câmera da frente selecionada' : 'Toque no botão pra tirar a foto<br>ou escolha da galeria';
+            tela.querySelector('#crDica').innerHTML = state.criar.frente ? 'Câmera da frente selecionada' : 'Toque no botão para tirar a foto<br>ou escolha da galeria';
         }
         else if (a === 'texto') { fecharCriar(); openStoryCreator(); entrarModoTexto(); }
         else if (a === 'treino') {
             const { data: ult } = await sb.from('posts').select('*').eq('user_id', state.session.user.id).eq('kind', 'workout').order('created_at', { ascending: false }).limit(1);
-            if (!ult || !ult.length) { toast('Registre um treino primeiro pra virar story.', 'err'); return; }
+            if (!ult || !ult.length) { toast('Registre um treino primeiro para virar story.', 'err'); return; }
             fecharCriar(); publicarStoryTreino(ult[0]);
         } else if (a === 'foto') {
             vibrar(10);
             tela.querySelector('#crCamNativa').click(); // câmera do próprio celular (sem aviso de gravação)
         }
     });
-    // deslizar pro lado troca POST / STORY
+    // deslizar para o lado troca POST / STORY
     let x0 = null;
     tela.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
     tela.addEventListener('touchend', e => {
@@ -23339,7 +23378,7 @@ async function checarFotoDepois(postId, imageUrl) {
         if (mod && mod.safe === false) {
             await sb.from('posts').update({ archived: true }).eq('id', postId).eq('user_id', state.session.user.id);
             sb.from('reports').insert({ reporter_id: state.session.user.id, target_user: state.session.user.id, post_id: postId, reason: 'Checagem automática: ' + (mod.reason || 'foto imprópria') }).then(() => {});
-            toast('Sua foto foi ocultada: ' + (mod.reason || 'ela não pode ir pro feed.'), 'err');
+            toast('Sua foto foi ocultada: ' + (mod.reason || 'ela não pode ir para o feed.'), 'err');
             if (state.view === 'feed') renderFeed();
         }
     } catch (_) {}
@@ -23395,7 +23434,7 @@ async function enviarRegistroIA() {
         }
         setTimeout(sincronizarContadores, 0);
         if (r.legenda) $('#pCaption').value = r.legenda;
-        toast('Preenchi pra você. Confere e salva.', 'ok');
+        toast('Preenchi para você. Confere e salva.', 'ok');
     } catch (e) {
         console.warn(e);
         toast('Não consegui interpretar agora. Use os ícones abaixo.', 'err');
@@ -23436,7 +23475,7 @@ function setComposerKind(kind) {
     $('#composerSheet').classList.toggle('modo-novo', ['workout', 'meal', 'water', 'sleep'].includes(kind));
     if (kind === 'workout') montarFormTreino();
     if (kind === 'water') { $('#wMl').value = 250; sincronizarContadores(); carregarAguaHoje(); }
-    // refeição começa "Só eu"; a pessoa muda pra seguidores ou público se quiser
+    // refeição começa "Só eu"; a pessoa muda para seguidores ou público se quiser
     if (kind === 'meal') { state.composerPrivacy = 'private'; updatePrivacyChip(); marcarSlotRefeicao(); atualizarFotoRefeicao(); }
     state.composerStoryIni = false;
     atualizarStory24();
@@ -23444,7 +23483,7 @@ function setComposerKind(kind) {
     $('#composerPick').classList.add('hidden');
     $('#composerForm').classList.remove('hidden');
     $('#composerTitle').textContent = KIND_TITLES[kind] || 'Registrar';
-    // Post livre abre direto, sem passo de escolha: não tem pra onde voltar
+    // Post livre abre direto, sem passo de escolha: não tem para onde voltar
     $('#composerBack').classList.toggle('hidden', kind === 'post');
 
     $('#workoutFields').classList.toggle('hidden', kind !== 'workout');
@@ -23456,7 +23495,7 @@ function setComposerKind(kind) {
     if (kind === 'meal') refreshMealSlots();
     if (kind === 'workout') atualizarCamposTreino();
 
-    // refeição não vai pro feed: fica na aba de refeições do perfil, com a privacidade padrão da pessoa (dá pra trocar pra "Só eu")
+    // refeição não vai para o feed: fica na aba de refeições do perfil, com a privacidade padrão da pessoa (dá para trocar para "Só eu")
     state.composerPrivacy = state.defaultPrivacy || 'public';
     updatePrivacyChip();
 
@@ -23464,7 +23503,7 @@ function setComposerKind(kind) {
     if (kind === 'workout') hint.textContent = '(opcional, +3 pts se anexar)';
     else if (kind === 'meal') hint.textContent = '(só com foto a IA analisa e vale 1 ponto)';
     else if (kind === 'post') hint.textContent = '(obrigatória)';
-    $('#pCaption').placeholder = kind === 'post' ? 'Escreva uma legenda...' : 'Conta pra gente como foi...';
+    $('#pCaption').placeholder = kind === 'post' ? 'Escreva uma legenda...' : 'Conta para a gente como foi...';
     setTimeout(() => restaurarRascunho('pCaption'), 0);
 
     state.composerDest = kind === 'post' ? 'feed' : 'log';
@@ -23679,7 +23718,7 @@ el$('trComAdd').addEventListener('click', async () => {
     const marcados = new Set(state.treinoCom.map(u => u.id));
     const linhas = lista => lista.map(u => `<button type="button" class="com-opcao${marcados.has(u.id) ? ' on' : ''}" data-uid="${u.id}">
         ${avatarHTML(u, 'sm')}<span><b>${escapeHTML(u.display_name || '')}</b><small>@${escapeHTML(u.username || '')}</small></span><i class="com-check"></i></button>`).join('')
-        || '<p class="faixa-nota">Siga alguém primeiro pra poder marcar no treino.</p>';
+        || '<p class="faixa-nota">Siga alguém primeiro para poder marcar no treino.</p>';
     sheet.innerHTML = `<div class="sheet-card">
         <div class="sheet-handle"></div>
         <h3 class="sheet-title">Treinou com quem?</h3>
@@ -23755,7 +23794,7 @@ el$('storyTreinoSwitch').addEventListener('click', () => {
     vibrar(5); updateDestUI();
 });
 el$('feedSwitch').addEventListener('click', () => {
-    if (!state.composerPhoto) { toast('Adicione uma foto pra publicar no feed', 'err'); return; }
+    if (!state.composerPhoto) { toast('Adicione uma foto para publicar no feed', 'err'); return; }
     const alvo = state.composerDest === 'feed' ? 'log' : 'feed';
     const b = document.querySelector(`#destSection [data-dest="${alvo}"]`);
     if (b) b.click();
@@ -23856,7 +23895,7 @@ el$('pPhotoMeal').addEventListener('change', e => {
     setTimeout(() => { atualizarFotoRefeicao(); updateDestUI(); }, 400);
 });
 
-// Registros de água de hoje, com × pra apagar o errado (dias anteriores não)
+// Registros de água de hoje, com × para apagar o errado (dias anteriores não)
 async function carregarAguaHoje() {
     const box = document.getElementById('aguaHoje');
     if (!box) return;
@@ -23883,7 +23922,7 @@ function updateDestUI() {
     const isPost = kind === 'post';
     if (!state.composerDest) state.composerDest = 'log';
     if (isPost) state.composerDest = 'feed';
-    if (kind === 'meal') state.composerDest = 'log';   // refeição nunca vai pro feed
+    if (kind === 'meal') state.composerDest = 'log';   // refeição nunca vai para o feed
     else if (!hasPhoto && state.composerDest === 'feed') state.composerDest = 'log';
 
     const isWater = kind === 'water';
@@ -23901,9 +23940,9 @@ function updateDestUI() {
     let hint = '';
     if (!isStory && !isPost) {
         if (state.composerDest === 'feed') hint = 'Vai aparecer no feed e nas fotos do seu perfil.';
-        else if (kind === 'meal') hint = 'Fica na sua aba de refeições do perfil (não vai pro feed). Escolha abaixo quem pode ver.';
+        else if (kind === 'meal') hint = 'Fica na sua aba de refeições do perfil (não vai para o feed). Escolha abaixo quem pode ver.';
         else hint = 'Fica no seu histórico de treinos, que aparece no seu perfil.';
-        if (!hasPhoto && kind !== 'meal') hint += ' Pra publicar no feed, adicione uma foto.';
+        if (!hasPhoto && kind !== 'meal') hint += ' Para publicar no feed, adicione uma foto.';
     }
     $('#destHint').textContent = hint;
 
@@ -23924,7 +23963,7 @@ function updateDestUI() {
         sw.classList.toggle('on', ligado);
         sw.setAttribute('aria-checked', String(ligado));
         sw.classList.toggle('travado', !hasPhoto);
-        $('#feedSwitchHint').textContent = hasPhoto ? (ligado ? 'Aparece no feed e nas fotos do seu perfil' : 'Fica só no seu histórico') : 'Adicione uma foto pra publicar';
+        $('#feedSwitchHint').textContent = hasPhoto ? (ligado ? 'Aparece no feed e nas fotos do seu perfil' : 'Fica só no seu histórico') : 'Adicione uma foto para publicar';
     }
     atualizarFotoLegenda();
     pintarFotoRegistro();
@@ -23947,9 +23986,9 @@ function updateDestUI() {
 
 $$('.dest-btn').forEach(b => b.addEventListener('click', e => {
     const el = e.currentTarget;
-    if (el.disabled) { toast('Adicione uma foto pra publicar no feed', 'err'); return; }
+    if (el.disabled) { toast('Adicione uma foto para publicar no feed', 'err'); return; }
     state.composerDest = el.dataset.dest;
-    // Refeição nasce privada; se for pro feed, abre pro padrão
+    // Refeição nasce privada; se for para o feed, abre para o padrão
     if (state.composerDest === 'feed' && state.composerPrivacy === 'private') {
         state.composerPrivacy = state.defaultPrivacy || 'public';
         updatePrivacyChip();
@@ -23969,7 +24008,7 @@ function updatePrivacyChip() {
     $$('.privacy-opt').forEach(x => x.classList.toggle('on', x.dataset.privacy === state.composerPrivacy));
     atualizarStory24();
 }
-// Refeição pra seguidores ou pública: pode aparecer nos stories por 24h (em "Só eu" nem aparece)
+// Refeição para seguidores ou pública: pode aparecer nos stories por 24h (em "Só eu" nem aparece)
 function atualizarStory24() {
     const row = document.getElementById('story24Row'); if (!row) return;
     const mostra = state.composerKind === 'meal' && state.composerPrivacy !== 'private';
@@ -24087,7 +24126,7 @@ async function abrirEditorFoto() {
         <div class="fe-painel hidden" data-painel="ajustes">
             ${[['brilho', 'Brilho'], ['contraste', 'Contraste'], ['saturacao', 'Saturação']].map(([k, n]) => `<label class="fe-aj"><span>${n}</span><input type="range" min="-100" max="100" value="${Math.round(ed[k] * 100)}" data-aj="${k}"><b data-ajv="${k}">${Math.round(ed[k] * 100)}</b></label>`).join('')}
         </div>
-        ${comPrint ? `<div class="fe-painel hidden" data-painel="print"><div class="fe-print"><b>É um print do relógio ou do app?</b><small>O Pulso lê tempo, distância e calorias e preenche o treino pra você.</small><button type="button" class="fe-print-bt" data-fe="ler">Ler dados deste print</button></div></div>` : ''}
+        ${comPrint ? `<div class="fe-painel hidden" data-painel="print"><div class="fe-print"><b>É um print do relógio ou do app?</b><small>O Pulso lê tempo, distância e calorias e preenche o treino para você.</small><button type="button" class="fe-print-bt" data-fe="ler">Ler dados deste print</button></div></div>` : ''}
         <div class="fe-abas"><button type="button" class="on" data-aba="filtros">Filtros</button><button type="button" data-aba="ajustes">Ajustes</button>${comPrint ? '<button type="button" data-aba="print">Ler print</button>' : ''}</div>`;
     document.body.appendChild(tela);
     requestAnimationFrame(() => tela.classList.add('on'));
@@ -24165,7 +24204,7 @@ function handlePhotoPick(e) {
     $('#pPhotoPreview').src = url;
     $('#pPhotoPreview').classList.add('on');
     $('#pPhotoClear').classList.remove('hidden');
-    // treino com foto continua só no registro; vai pro feed só se a pessoa escolher
+    // treino com foto continua só no registro; vai para o feed só se a pessoa escolher
     const lerBtn = $('#lerPrintBtn');
     if (lerBtn) lerBtn.classList.toggle('hidden', !(state.composerKind === 'workout' && state.composerPhoto));
     updateDestUI();
@@ -24197,7 +24236,7 @@ el$('composerSubmit').addEventListener('click', async () => {
         let imageUrl = null;
 
         if (state.composerKind === 'post' && !state.composerPhoto) {
-            toast('Escolha uma foto pra publicar', 'err');
+            toast('Escolha uma foto para publicar', 'err');
             return;
         }
 
@@ -24206,15 +24245,15 @@ el$('composerSubmit').addEventListener('click', async () => {
         // treino e refeição com foto, sem internet: a foto fica no aparelho e sobe depois
         let fotoOffline = false;
         const fotoGuardavel = ['workout', 'meal'].includes(state.composerKind);
-        // refeição "Só eu": a foto vai pra pasta privada. Pública ou seguidores: pasta normal, pra quem pode ver conseguir abrir
+        // refeição "Só eu": a foto vai para pasta privada. Pública ou seguidores: pasta normal, para quem pode ver conseguir abrir
         const soEu = state.composerKind === 'meal' && (state.composerPrivacy || state.defaultPrivacy || 'public') === 'private';
         if (state.composerPhoto) {
             btn.textContent = 'Enviando foto...';
             dimsFoto = await medirFoto(state.composerPhoto);
-            // Refeição fora do feed fica "Só eu": a foto vai pra pasta privada
+            // Refeição fora do feed fica "Só eu": a foto vai para pasta privada
             if (fotoGuardavel && !navigator.onLine) fotoOffline = true;
             else try {
-                // "Só eu": mesma pasta das outras fotos, com nome sorteado; quem tranca é o banco (o post só aparece pro dono)
+                // "Só eu": mesma pasta das outras fotos, com nome sorteado; quem tranca é o banco (o post só aparece para o dono)
                 [imageUrl, thumbUrl] = await Promise.all([
                     uploadImage('post-images', state.composerPhoto, { secreto: soEu }),
                     uploadMiniatura(state.composerPhoto, soEu),
@@ -24233,7 +24272,7 @@ el$('composerSubmit').addEventListener('click', async () => {
                     });
                     if (mod && mod.safe === false) {
                         await removeStoredImage(imageUrl);
-                        toast(mod.reason || 'Essa foto não pode ir pro feed.', 'err');
+                        toast(mod.reason || 'Essa foto não pode ir para o feed.', 'err');
                         return;
                     }
                 } catch (e) {
@@ -24242,7 +24281,7 @@ el$('composerSubmit').addEventListener('click', async () => {
             }
         }
 
-        // ============ POST LIVRE (vai pro feed, não vale ponto) ============
+        // ============ POST LIVRE (vai para o feed, não vale ponto) ============
         if (state.composerKind === 'post') {
             const vis = state.composerPrivacy || state.defaultPrivacy || 'public';
             const { error: postLivreErr } = await sb.from('posts').insert({
@@ -24302,7 +24341,7 @@ el$('composerSubmit').addEventListener('click', async () => {
             const dia = $('#skDate').value;
             if (isNaN(horas) || horas < 0 || horas > 16) { toast('Informe entre 0 e 16 horas', 'err'); return; }
             const limite = isoDe(new Date(Date.now() - 7 * 86400000));
-            if (!dia || dia > hojeISO() || dia < limite) { toast('Dá pra registrar ou ajustar o sono só dos últimos 7 dias.', 'err'); return; }
+            if (!dia || dia > hojeISO() || dia < limite) { toast('Dá para registrar ou ajustar o sono só dos últimos 7 dias.', 'err'); return; }
 
             const { error: erroSono } = await sb.from('sleep_logs').upsert({
                 user_id: state.session.user.id, slept_on: dia, hours: horas,
@@ -24471,7 +24510,7 @@ el$('composerSubmit').addEventListener('click', async () => {
             return;
         }
         if (created) setTimeout(checarConquistasNovas, 2500);
-        // refeição pra seguidores/pública com "Mostrar por 24h": abre o editor do story pra ajustar o card
+        // refeição para seguidores/pública com "Mostrar por 24h": abre o editor do story para ajustar o card
         const refStory = created && created.kind === 'meal' && created.image_url && created.visibility !== 'private' && state.mealStory24 !== false ? created : null;
         if (created && post.meta && post.meta.com && post.meta.com.length) {
             sb.rpc('marcar_treino_com', { pid: created.id }).then(() => {});
@@ -24546,7 +24585,7 @@ el$('composerSubmit').addEventListener('click', async () => {
         }
         if (created) setTimeout(efeitoNoDesafio, 3200);
         if (created && imageUrl && state.composerDest === 'feed') checarFotoDepois(created.id, imageUrl);
-        // melhor hora pra pedir as notificações: logo depois de registrar algo
+        // melhor hora para pedir as notificações: logo depois de registrar algo
         if (created) setTimeout(talvezConvidarLembretes, eraTreino ? 7000 : 3500);
         if (created && eraTreino) setTimeout(talvezPerguntarSemana, 14000);
 
@@ -24607,7 +24646,7 @@ async function mostrarEntradaConvite() {
         const nome = String(p.display_name || p.username || '').split(' ')[0];
         const tabs = document.getElementById('authTabs'); if (!tabs) return;
         tabs.insertAdjacentHTML('beforebegin', `<div class="cv-entrada" id="cvEntrada">${p.avatar_url ? `<img src="${escapeHTML(p.avatar_url)}" alt="">` : avatarHTML({ id: p.username, display_name: p.display_name }, 'md')}
-            <span><b>${escapeHTML(nome)} te chamou pra treinar junto</b><small>Fazendo o 1º treino, você e ${escapeHTML(nome)} ganham 10 pontos 🎁</small></span></div>`);
+            <span><b>${escapeHTML(nome)} te chamou para treinar junto</b><small>Fazendo o 1º treino, você e ${escapeHTML(nome)} ganham 10 pontos 🎁</small></span></div>`);
         showAuthScreen('signup');
     } catch (_) {}
 }
@@ -24638,7 +24677,7 @@ async function bootInterno() {
         $('#authScreen').style.display = 'flex';
         $('#app').classList.remove('on');
         showAuthScreen('reset-password');
-        // Limpa a URL pra não mostrar o hash na barra
+        // Limpa a URL para não mostrar o hash na barra
         history.replaceState(null, '', window.location.pathname);
         return;
     }
@@ -24651,7 +24690,7 @@ async function bootInterno() {
     }
     state.session = session;
 
-    // carrega ou cria profile. Pra abrir rápido: se já tem uma cópia salva do perfil, entra com ela
+    // carrega ou cria profile. Para abrir rápido: se já tem uma cópia salva do perfil, entra com ela
     // e atualiza por trás. Seguidores e pontos vão em paralelo, sem esperar um pelo outro.
     const uidBoot = session.user.id;
     const chaveProf = 'pulso-prof-' + uidBoot;
@@ -24708,7 +24747,7 @@ async function bootInterno() {
 
     loadScore();
     carregarOficial();
-    // Veio de uma notificação? Vai direto pro lugar. Senão, abre na aba mais usada.
+    // Veio de uma notificação? Vai direto para o lugar. Senão, abre na aba mais usada.
     const ap = state.abrirPush; state.abrirPush = null;
     if (ap && ap.tela === 'desafio' && ap.x1) { await switchView('desafio'); abrirX1(ap.x1); }
     else if (ap && ap.tela === 'post' && ap.id) { await switchView('feed'); openPostSheet(ap.id); }
@@ -24760,7 +24799,7 @@ async function bootInterno() {
     if (!contaOficial()) setTimeout(() => { const vai = () => { try { prepararCoach(); } catch (_) {} }; if (window.requestIdleCallback) requestIdleCallback(vai, { timeout: 4000 }); else vai(); }, 9000);
     setTimeout(registrarAcesso, 2000);
     if (!contaOficial()) setTimeout(checarRecadoDesafio, 2200);
-    // a ferramenta do "print" do story já fica baixada (e guardada) pra compartilhar fora sem esperar
+    // a ferramenta do "print" do story já fica baixada (e guardada) para compartilhar fora sem esperar
     setTimeout(() => { const ir = () => carregarH2C().catch(() => {}); if (window.requestIdleCallback) requestIdleCallback(ir, { timeout: 5000 }); else ir(); }, 9000);
     if (!contaOficial()) setTimeout(checarConquistasNovas, 6000);
     if (!contaOficial()) { setTimeout(checarQuedaCoach, 8000); setTimeout(carregarCopoAgua, 5000); }
@@ -24769,7 +24808,7 @@ async function bootInterno() {
     setTimeout(tentarAnalisesPendentes, 12000);
     setTimeout(manterPushAtivo, 4000);
     setTimeout(limparStoriesAntigos, 15000);
-    // anuncia desafios que acabaram (uma vez só, pra todos os participantes)
+    // anuncia desafios que acabaram (uma vez só, para todos os participantes)
     setTimeout(() => sb.rpc('anunciar_fim_desafios').then(() => updateNotifBadge && updateNotifBadge()), 3500);
     if (contaOficial()) {}  // conta oficial do Pulso: sem primeiros passos, metas e lembretes
     else if (state.profile && state.profile.onboarding_done === false) setTimeout(() => abrirPrimeirosPassos(0), 900);
@@ -24849,7 +24888,7 @@ const x1DiaTxt = d => `${X1_SEM[d.getDay()]} ${x1DM(d)}`;
 const x1DiaLocal = iso => { const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
 const x1SomaDias = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const x1ISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-// datas reais de um X1: primeiro dia, último dia e prazo pra aceitar
+// datas reais de um X1: primeiro dia, último dia e prazo para aceitar
 function x1Datas(x) {
     if (x.agendado_inicio) {
         const ini = x1DiaLocal(x.agendado_inicio), n = Number(x.duracao) || 7;
@@ -24884,8 +24923,8 @@ function x1Expira(q) {
     if (ms > 48 * 3600000) { const d = new Date(q); return `aceite até ${x1DM(d)} às ${String(d.getHours()).padStart(2, '0')}h`; }
     const h = Math.floor(ms / 3600000); return h >= 1 ? `expira em ${h} h` : `expira em ${Math.max(1, Math.floor(ms / 60000))} min`;
 }
-// versão curta pro card quando o placar é comprido ("3d 5h")
-// revanche só 3 dias depois do fim (pra dar um respiro entre os duelos)
+// versão curta para o card quando o placar é comprido ("3d 5h")
+// revanche só 3 dias depois do fim (para dar um respiro entre os duelos)
 const REVANCHE_MS = 3 * 86400000;
 const x1RevancheEm = x => { const ms = new Date(x.fim).getTime() + REVANCHE_MS - Date.now(); return ms > 0 ? Math.ceil(ms / 86400000) : 0; };
 const x1RevancheData = x => x1DM(new Date(new Date(x.fim).getTime() + REVANCHE_MS));
@@ -24929,7 +24968,7 @@ function x1Folha(html, id = 'x1Folha') {
     puxarPraFechar(f, f.querySelector('.x1-folha'), fechar);
     return { f, fechar };
 }
-// Puxar a folha pra baixo com o dedo fecha (se a lista estiver rolada, primeiro ela rola até o topo)
+// Puxar a folha para baixo com o dedo fecha (se a lista estiver rolada, primeiro ela rola até o topo)
 function puxarPraFechar(veu, folha, fechar) {
     if (!folha) return;
     let y0 = 0, t0 = 0, puxando = false, ativo = false, dy = 0;
@@ -25003,7 +25042,7 @@ function regrasX1HTML(tipo, duracao = null, datas = null, aceitar = false) {
         pontos: `Ganha quem somar mais pontos no Pulso durante ${durTxt}.`,
     }[tipo] || '';
     const quando = datas && datas.ini
-        ? `Começa <b>${x1DiaTxt(datas.ini)} às ${datas.ini.getHours() || datas.ini.getMinutes() ? datas.ini.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h') : '00h'}</b> e termina <b>${x1DiaTxt(datas.ult)} às 23h59</b>.${datas.aceite ? ` Dá pra aceitar até <b>${x1DiaTxt(datas.aceite)} às ${String(datas.aceite.getHours()).padStart(2, '0')}h</b>.` : ''}`
+        ? `Começa <b>${x1DiaTxt(datas.ini)} às ${datas.ini.getHours() || datas.ini.getMinutes() ? datas.ini.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h') : '00h'}</b> e termina <b>${x1DiaTxt(datas.ult)} às 23h59</b>.${datas.aceite ? ` Dá para aceitar até <b>${x1DiaTxt(datas.aceite)} às ${String(datas.aceite.getHours()).padStart(2, '0')}h</b>.` : ''}`
         : `Dura ${duracao && X1_DUR[duracao] ? X1_DUR[duracao].toLowerCase() : 'o tempo combinado'}, sempre em dias inteiros, da 00h às 23h59.`;
     const passo = (n, tit, corpo, resumo = '') => `<details class="rg-passo"><summary><span class="x1-ps-n">${n}</span><span class="rg-passo-t"><b>${tit}</b>${resumo ? `<small>${resumo}</small>` : ''}</span><i class="rg-seta">›</i></summary><div class="rg-passo-c">${corpo}</div></details>`;
     const resumoQuando = datas && datas.ini ? `${x1DiaTxt(datas.ini)} até ${x1DiaTxt(datas.ult)}` : (duracao && X1_DUR[duracao] ? X1_DUR[duracao] : '');
@@ -25013,7 +25052,7 @@ function regrasX1HTML(tipo, duracao = null, datas = null, aceitar = false) {
         <div class="x1-passos">
             ${passo(1, 'Quando vale', `<p>${quando} Só conta o que for registrado nesse período.</p>`, resumoQuando)}
             ${passo(2, 'O que dá ponto', tabela, resumoPonto)}
-            ${passo(3, 'Quem ganha', `<p>${ganha} Empate: vence quem chegou primeiro à pontuação final. Desistir dá a vitória pro outro.</p><p class="x1-rg-ex">${SVG_X(IC_X1.estrela)}<span>${exemplo}</span></p>`, resumoGanha)}
+            ${passo(3, 'Quem ganha', `<p>${ganha} Empate: vence quem chegou primeiro à pontuação final. Desistir dá a vitória para o outro.</p><p class="x1-rg-ex">${SVG_X(IC_X1.estrela)}<span>${exemplo}</span></p>`, resumoGanha)}
         </div>
         ${aceitar ? '<div class="x1-duas"><button class="btn x1-btn ghost" data-x1f="fechar">Agora não</button><button class="btn x1-btn min" data-x1f="aceitar">Aceitar o desafio</button></div>'
             : '<button class="btn x1-btn min" data-x1f="fechar">Entendi</button>'}`;
@@ -25027,13 +25066,13 @@ function abrirRegrasX1(tipo, duracao = null, datas = null, aoAceitar = null) {
 async function abrirCriarX1(alvo, base = {}) {
     evento('x1_criar_abriu', {});
     let tipo = base.tipo || 'perfeito', dur = X1_DUR_NOVO.includes(base.duracao) ? base.duracao : null, mostrar = true;
-    // começa sempre à 00h. Amanhã só vale se ainda der 12 h pra pessoa aceitar
+    // começa sempre à 00h. Amanhã só vale se ainda der 12 h para pessoa aceitar
     const hoje0 = x1SomaDias(new Date(), 0), primeiro = new Date().getHours() < 12 ? 1 : 2, MAX = 14;
     let ini = null; // o dia só é escolhido depois da duração
     const datasAtual = () => (ini && dur ? { ini, ult: x1SomaDias(ini, Number(dur) - 1), aceite: new Date(ini.getTime() - 12 * 3600000) } : null);
     const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
     const calHTML = () => {
-        if (!dur) return '<div class="x1-cal-dica">Escolha a duração pra ver os dias</div>';
+        if (!dur) return '<div class="x1-cal-dica">Escolha a duração para ver os dias</div>';
         const dt = datasAtual(), ult = dt ? dt.ult : null, aceite = dt ? dt.aceite : null;
         const lim = x1SomaDias(hoje0, MAX), fimCal = ult && ult > lim ? ult : lim;
         let d = x1SomaDias(hoje0, -hoje0.getDay());
@@ -25070,7 +25109,7 @@ async function abrirCriarX1(alvo, base = {}) {
             <div id="x1Cal">${calHTML()}</div>
             <div class="x1-sec">VALENDO <span>(opcional)</span></div>
             <input class="x1-campo" id="x1Prenda" maxlength="60" placeholder="Ex: quem perder paga o açaí" value="${escapeHTML(base.prenda || '')}">
-            <button type="button" class="x1-sw x1-chk" data-x1="mostrar"><span><b>Mostrar pros seguidores</b><small>Card no feed por 24 h quando acabar, se os dois deixarem</small></span><i class="x1-tg on" id="x1Tg"></i></button>
+            <button type="button" class="x1-sw x1-chk" data-x1="mostrar"><span><b>Mostrar para os seguidores</b><small>Card no feed por 24 h quando acabar, se os dois deixarem</small></span><i class="x1-tg on" id="x1Tg"></i></button>
         </div>
         <div class="x1-rodape"><button class="btn x1-btn min" data-x1="enviar" disabled>Desafiar ${escapeHTML(nome)}</button></div>`);
     const podeEnviar = () => { t.querySelector('[data-x1="enviar"]').disabled = !(dur && ini); };
@@ -25134,7 +25173,7 @@ async function hydrateX1Lista(pronta = null, hub = false) {
             <span class="x1-card-txt"><b>vs ${escapeHTML(ele.nome)}</b><small>${X1_TIPOS[x.tipo].nome} · ${x1Num(euPts)} x ${x1Num(elePts)}</small></span>${ganhei ? '' : espera ? `<span class="x1-pill cinza espera">Revanche a partir de ${x1RevancheData(x)}</span>` : `<span class="x1-pill cinza" data-x1l="revanche" data-id="${x.id}">Revanche</span>`}</button>`; }).join('')}` : ''}
         `;
     const vivos = ativos.length + convites.length + enviados.length;
-    // convite pra um X1 novo: sem X1 rolando, cartão "Você VS ?"; com X1, só uma linha
+    // convite para um X1 novo: sem X1 rolando, cartão "Você VS ?"; com X1, só uma linha
     const subX1 = () => [
         ...convites.map(x => { const { ele } = x1Lados(x); const tp = X1_TIPOS[x.tipo]; return `<button class="x1-sub" data-x1l="abrir" data-id="${x.id}">${x1Av(ele, 'm')}<span class="x1-nr-tx"><b>${escapeHTML(x1PrimeiroNome(ele.nome))} te desafiou</b><small>${tp.nome} · ${X1_DUR[x.duracao]} · ${x1Expira(x.expira)}</small></span><span class="x1-sub-ver">Ver</span></button>`; }),
         ...ativos.map(card),
@@ -25143,7 +25182,7 @@ async function hydrateX1Lista(pronta = null, hub = false) {
     const novoHTML = hub ? `<div class="x1-novo-row wl"><span class="wl-ban fina x1"></span><span class="wl-bod"><button type="button" class="wl-lin x1-nr-bt0" data-act="x1-escolher"><span class="x1-nr-duo">${x1Av({ id: state.session.user.id, nome: state.profile.display_name, avatar: state.profile.avatar_url })}<i class="x1-nr-vs">VS</i><span class="x1-q">?</span></span><span class="x1-nr-tx"><b>${vivos ? 'Chame outro' : 'Chame alguém'}</b><small>Treino, km ou minutos</small></span><span class="wl-cta">Desafiar</span></button>${vivos ? `<span class="x1-subs">${subX1()}</span>` : ''}</span></div>`
         : vivos ? `<button class="x1-novo-linha" data-act="x1-escolher"><span class="x1-vsq mini">${x1Av({ id: state.session.user.id, nome: state.profile.display_name, avatar: state.profile.avatar_url })}<i class="x1-vs-selo">VS</i><span class="x1-q">?</span></span><b>Desafiar mais alguém</b><span>›</span></button>`
         : `<div class="x1-novo-card" id="x1NovoCard"><div class="x1-vsq">${x1Av({ id: state.session.user.id, nome: state.profile.display_name, avatar: state.profile.avatar_url }, 'g')}<i class="x1-vs-selo">VS</i><button type="button" class="x1-q" data-act="x1-escolher" aria-label="Escolher adversário">?</button></div>
-            <b>Chame alguém pro X1</b><p>Um contra um. Vale treino, km, minutos ou o dia perfeito.</p>
+            <b>Chame alguém para o X1</b><p>Um contra um. Vale treino, km, minutos ou o dia perfeito.</p>
             <button class="btn x1-btn min" data-act="x1-escolher">Desafiar alguém</button></div>`;
     const vivoEl = document.getElementById('x1Vivo'); if (vivoEl) vivoEl.innerHTML = ativos.length ? `<i></i>${ativos.length} AO VIVO` : '';
     const slotNovo = document.getElementById('x1NovoSlot');
@@ -25168,7 +25207,7 @@ function linhaSeusX1() {
 }
 function linksDesafiosHTML(comX1 = true) {
     return `<div class="dz-links" id="dzLinks">
-        <button type="button" class="dz-link" data-act="go-challenges-lista"><span class="dz-ic verde">${SVG_X(IC_BUSSOLA)}</span><span class="dz-tx"><b>Explorar desafios</b><small data-dz="exp">Desafios abertos pra você entrar</small></span><i>›</i></button>
+        <button type="button" class="dz-link" data-act="go-challenges-lista"><span class="dz-ic verde">${SVG_X(IC_BUSSOLA)}</span><span class="dz-tx"><b>Explorar desafios</b><small data-dz="exp">Desafios abertos para você entrar</small></span><i>›</i></button>
         ${comX1 ? linhaSeusX1() : ''}
     </div>`;
 }
@@ -25176,7 +25215,7 @@ async function hydrateLinksDesafios() {
     const exp = document.querySelector('[data-dz="exp"]'), x1 = document.querySelector('[data-dz="x1"]');
     if (exp) sb.rpc('list_challenges').then(({ data }) => {
         const n = (data || []).filter(c => c.status !== 'encerrado' && !c.im_member).length;
-        const el = document.querySelector('[data-dz="exp"]'); if (el) el.textContent = n ? `${n} ${n === 1 ? 'aberto' : 'abertos'} pra entrar` : 'Nenhum aberto agora · crie o seu';
+        const el = document.querySelector('[data-dz="exp"]'); if (el) el.textContent = n ? `${n} ${n === 1 ? 'aberto' : 'abertos'} para entrar` : 'Nenhum aberto agora · crie o seu';
     }, () => {});
     if (x1) sb.rpc('x1_historico').then(({ data }) => {
         if (!data) return;
@@ -25214,7 +25253,7 @@ async function escolherRivalX1() {
         box.innerHTML = l.length ? l.map(p => `<button class="tr-li x1-pessoa" data-uid="${p.id}"${emX1.has(p.id) ? ' disabled' : ''}>
             <span class="x1-pessoa-l">${x1Av({ id: p.id, nome: p.display_name, username: p.username, avatar: p.avatar_url })}<span><b>${escapeHTML(p.display_name || '')}</b><small>@${escapeHTML(p.username || '')}</small></span></span>
             <small>${emX1.has(p.id) ? 'já tem X1' : '⚡'}</small></button>`).join('')
-            : `<p class="tr-dica" style="text-align:center">${pessoas.length ? 'Ninguém com esse nome.' : 'Siga alguém pra poder desafiar.'}</p>`;
+            : `<p class="tr-dica" style="text-align:center">${pessoas.length ? 'Ninguém com esse nome.' : 'Siga alguém para poder desafiar.'}</p>`;
     };
     pintar();
     busca.addEventListener('input', pintar);
@@ -25256,7 +25295,7 @@ function abrirConviteX1(x) {
     const hora = d => `${String(d.getHours()).padStart(2, '0')}h`;
     const { f, fechar } = x1Folha(`
         <div class="x1-cv-topo x1-vs-topo">${x1Av(ele, 'g')}<span class="x1-vs-selo">VS</span>${x1Av(eu, 'g')}</div>
-        <h2 class="x1-cv-h">${escapeHTML(x1PrimeiroNome(ele.nome))} te desafiou pro X1!</h2>
+        <h2 class="x1-cv-h">${escapeHTML(x1PrimeiroNome(ele.nome))} te desafiou para o X1!</h2>
         <p class="x1-cv-s">${dt ? `Começa ${x1DiaTxt(dt.ini)} às 00h` : cedo ? 'Começa assim que você aceitar' : 'Se aceitar agora, começa amanhã às 00h'}</p>
         <div class="x1-regras">
             <div class="x1-rgl"><span>Vale</span><b><span class="x1-mini-ic" style="--c:${tp.c}">${SVG_X(tp.ic)}</span>${tp.nome}</b><button class="x1-regras-bt" data-x1c="regras">Regras</button></div>
@@ -25266,7 +25305,7 @@ function abrirConviteX1(x) {
             ${dt.aceite ? `<div class="x1-rgl"><span>Aceite até</span><b>${x1DiaTxt(dt.aceite)} · ${hora(dt.aceite)}</b></div>` : ''}` : ''}
             ${x.prenda ? `<div class="x1-rgl"><span>Valendo</span><b>${escapeHTML(x.prenda)}</b></div>` : ''}
         </div>
-        <button type="button" class="x1-sw x1-chk" data-x1c="mostrar"><span><b>Mostrar o resultado pros seguidores</b><small>Só aparece se os dois deixarem</small></span><i class="x1-tg on" id="x1CvTg"></i></button>
+        <button type="button" class="x1-sw x1-chk" data-x1c="mostrar"><span><b>Mostrar o resultado para os seguidores</b><small>Só aparece se os dois deixarem</small></span><i class="x1-tg on" id="x1CvTg"></i></button>
         <div class="x1-duas"><button class="btn x1-btn ghost" data-x1c="recusar">Recusar</button><button class="btn x1-btn min" data-x1c="aceitar">Aceitar o desafio</button></div>`, 'x1Convite');
     // antes de aceitar, mostra as regras com as datas reais
     const datasRegra = dt || (() => { const ini = x1SomaDias(new Date(), cedo ? 0 : 1); const n = Number(x.duracao) || 7; return { ini, ult: x1SomaDias(ini, n - 1) }; })();
@@ -25395,10 +25434,10 @@ function escolherModeloStoryX1(dados) {
     let atual = ordem.reduce((m, k) => (uso[k] || 0) > (uso[m] || 0) ? k : m, 'placar');
     const slide = k => `<div class="x1g-slide" data-k="${k}"><div class="x1g-quadro" style="background:${BG[k]}"><div class="x1g-esc">${x1StoryModeloHTML({ ...dados, modelo: k })}</div></div></div>`;
     const { f, fechar } = x1Folha(`<h3 class="x1-folha-t">Escolha o modelo</h3>
-        <p class="x1m-sub">${dados.empate ? 'Deu empate! ' : dados.venci ? 'Você venceu o X1! ' : ''}Arraste pro lado pra ver os outros.</p>
+        <p class="x1m-sub">${dados.empate ? 'Deu empate! ' : dados.venci ? 'Você venceu o X1! ' : ''}Arraste para o lado para ver os outros.</p>
         <div class="x1g-trilho" id="x1gTrilho">${MODELOS.map(([k]) => slide(k)).join('')}</div>
         <div class="x1g-tabs">${MODELOS.map(([k, n]) => `<button type="button" data-m="${k}">${n}</button>`).join('')}</div>
-        <button class="btn x1-btn min" data-x1m="ok">Continuar pro story</button>`, 'x1Modelo');
+        <button class="btn x1-btn min" data-x1m="ok">Continuar para o story</button>`, 'x1Modelo');
     const trilho = f.querySelector('#x1gTrilho');
     const marcar = () => f.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === atual));
     const ajustar = () => f.querySelectorAll('.x1g-quadro').forEach(q => q.firstElementChild.style.setProperty('--k', (q.clientWidth / 360).toFixed(3)));
@@ -25596,7 +25635,7 @@ async function abrirHistoricoX1() {
     });
     const { data, error } = await sb.rpc('x1_historico');
     const corpo = t.querySelector('.x1-corpo'); if (!corpo) return;
-    if (error || !data) { corpo.innerHTML = `<p class="tr-dica" style="text-align:center">${escapeHTML(msgErro(error) || 'Não deu pra carregar agora.')}</p>`; return; }
+    if (error || !data) { corpo.innerHTML = `<p class="tr-dica" style="text-align:center">${escapeHTML(msgErro(error) || 'Não deu para carregar agora.')}</p>`; return; }
     const l = data.lista || [];
     const tot = (data.vitorias || 0) + (data.derrotas || 0) + (data.empates || 0);
     corpo.innerHTML = `<div class="x1h-resumo">
@@ -25751,14 +25790,14 @@ async function abrirEvolucaoCarga(nome, tipo) {
         <svg class="evo-graf" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="var(--vital)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
         ${ses.map((x, k) => `<circle cx="${X(k).toFixed(1)}" cy="${Y(val(x)).toFixed(1)}" r="${val(x) === rec ? 4.5 : 3}" fill="${val(x) === rec ? '#F5B83D' : 'var(--vital)'}"/>`).join('')}</svg>
         <div class="evo-datas"><span>${d0}</span><span>${new Date(ses[ses.length - 1].q).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</span></div>
-        <p class="evo-frase">${dif > 0 ? `Você subiu ${fmt(dif)} ${un} em ${ses.length} treinos. 💪` : dif === 0 ? 'Carga estável. Complete todas as séries 3 vezes seguidas pra subir.' : 'A carga caiu um pouco. Normal em semana pesada, segue firme.'}</p>`;
+        <p class="evo-frase">${dif > 0 ? `Você subiu ${fmt(dif)} ${un} em ${ses.length} treinos. 💪` : dif === 0 ? 'Carga estável. Complete todas as séries 3 vezes seguidas para subir.' : 'A carga caiu um pouco. Normal em semana pesada, segue firme.'}</p>`;
 }
 // Contagem 3, 2, 1 antes de começar o treino (toque pula)
 function contagemRegressiva(titulo) {
     return new Promise(ok => {
         const ov = document.createElement('div');
         ov.className = 'tr-contagem';
-        ov.innerHTML = `<p>${escapeHTML(titulo || 'Treino')}</p><div class="tr-cont-anel"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="f"/><circle cx="60" cy="60" r="54" class="a" id="trContA"/></svg><b id="trContN">3</b></div><small>toque pra pular</small>`;
+        ov.innerHTML = `<p>${escapeHTML(titulo || 'Treino')}</p><div class="tr-cont-anel"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="f"/><circle cx="60" cy="60" r="54" class="a" id="trContA"/></svg><b id="trContN">3</b></div><small>toque para pular</small>`;
         document.body.appendChild(ov);
         requestAnimationFrame(() => ov.classList.add('on'));
         const tom = (f, dur) => { try { trAudio = trAudio || new (window.AudioContext || window.webkitAudioContext)(); const o = trAudio.createOscillator(), g = trAudio.createGain(); o.frequency.value = f; o.connect(g); g.connect(trAudio.destination); const t = trAudio.currentTime; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.28, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.start(t); o.stop(t + dur + 0.02); } catch (_) {} };
@@ -25789,12 +25828,12 @@ async function comentarioCoachTreino(s, hist, feitas) {
         // progressão contando o treino de hoje
         const ses = [{ kg, completo }, ...(h.sessoes || [])];
         const pr = ex.tipo === 'carga' && kg ? progressaoCarga({ sessoes: ses }) : null;
-        return `- ${ex.nome}: hoje ${ok.length}x${reps[0] || '-'}${kg ? ' com ' + kg + ' kg' : ''}${kgAnt != null && kgAnt ? `, última vez ${kgAnt} kg` : ', primeira vez registrada'}${pr && pr.sobe ? `, PRONTO PRA SUBIR: próxima vez ${pr.kg} kg` : pr && pr.falta ? `, faltam ${pr.falta} treinos completos com essa carga pra subir` : ''}`;
+        return `- ${ex.nome}: hoje ${ok.length}x${reps[0] || '-'}${kg ? ' com ' + kg + ' kg' : ''}${kgAnt != null && kgAnt ? `, última vez ${kgAnt} kg` : ', primeira vez registrada'}${pr && pr.sobe ? `, PRONTO PRA SUBIR: próxima vez ${pr.kg} kg` : pr && pr.falta ? `, faltam ${pr.falta} treinos completos com essa carga para subir` : ''}`;
     });
     const volHoje = feitas.reduce((t, x) => t + x.kg * x.reps, 0);
     const fallback = () => {
         const sub = linhas.find(l => l.includes('PRONTO PRA SUBIR'));
-        if (sub) return `Boa! ${sub.split(':')[0].slice(2)} está pronto pra subir: ${sub.split('próxima vez ')[1]} no próximo treino.`;
+        if (sub) return `Boa! ${sub.split(':')[0].slice(2)} está pronto para subir: ${sub.split('próxima vez ')[1]} no próximo treino.`;
         return `Treino registrado: ${feitas.length} séries. Constância é o que faz a carga subir, segue assim.`;
     };
     try {
@@ -25845,7 +25884,7 @@ REGRAS: de 4 a 8 exercícios conforme o tempo pedido (cerca de 6 a 8 min por exe
         }
     };
 }
-// "Como virar?" no X1: 2 ações práticas pra hoje
+// "Como virar?" no X1: 2 ações práticas para hoje
 async function comoVirarX1(x) {
     const { eu, ele, euPts, elePts } = x1Lados(x);
     const tp = X1_TIPOS[x.tipo] || X1_TIPOS.perfeito;
@@ -25873,13 +25912,13 @@ Dê exatamente 2 ações práticas e possíveis AINDA HOJE (considere a hora) qu
            ${dicas.frase ? `<p class="x1-virar-f">${lim(dicas.frase)}</p>` : ''}`
         : '<p class="tr-dica" style="text-align:center">Não consegui analisar agora. Tenta de novo daqui a pouco.</p>';
 }
-// Nome da tela que está por baixo do treino (o botão "⌄ Feed" volta pra ela)
+// Nome da tela que está por baixo do treino (o botão "⌄ Feed" volta para ela)
 function trNomeTela() {
     const v = state.view || 'feed';
     return v === 'desafio' || v === 'challenge' ? 'Desafios' : v === 'profile' || v === 'user-profile' ? 'Perfil'
         : v === 'progress' ? 'Progresso' : v === 'messages' || v === 'chat' ? 'Mensagens' : v === 'notifications' ? 'Avisos' : 'Feed';
 }
-// 3 exercícios parecidos (mesmo grupo) pra trocar quando o aparelho está ocupado
+// 3 exercícios parecidos (mesmo grupo) para trocar quando o aparelho está ocupado
 function exerciciosParecidos(ex, jaTem = []) {
     const g = ex.grupo && BIBLIO_EX[ex.grupo] ? ex.grupo : Object.keys(BIBLIO_EX).find(k => BIBLIO_EX[k].includes(ex.nome));
     if (!g) return [];
@@ -25902,7 +25941,7 @@ function progressaoCarga(h) {
 // toda pausa começa em 40 s (a pessoa ajusta de 20 em 20 na hora)
 const DESCANSO_PADRAO = 40;
 const descansoEx = () => DESCANSO_PADRAO;
-// Aviso de "descanso acabou" pelo servidor, pra chegar mesmo com a tela bloqueada
+// Aviso de "descanso acabou" pelo servidor, para chegar mesmo com a tela bloqueada
 let trPushAgendado = null;
 // a pausa acabou com o app aberto: o aviso do servidor não precisa chegar
 function trCancelarPushDescanso() {
@@ -26087,10 +26126,10 @@ function novoTreinoFolha(op, escolher) {
     const linha = (k, d, t, s) => `<button class="nt-op" data-nt="${k}"><span class="nt-ic">${SVG_X(d)}</span><span class="nt-t"><b>${t}</b><small>${s}</small></span><span class="nt-seta">${SVG_X('<path d="M9 6l6 6-6 6"/>')}</span></button>`;
     const { f, fechar } = x1Folha(`<h3 class="x1-folha-t" style="margin-bottom:2px">Novo treino</h3><p class="nt-sub">Escolha como quer criar</p>
         ${linha('ficha', '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', 'Foto da ficha', 'A IA lê a ficha da academia')}
-        ${linha('escrever', '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>', 'Descrever pra IA', '"peito e tríceps, 45 min"')}
+        ${linha('escrever', '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>', 'Descrever para IA', '"peito e tríceps, 45 min"')}
         ${linha('zero', '<path d="M12 5v14M5 12h14"/>', 'Montar do zero', 'Você escolhe os exercícios')}
         ${op.ultimo ? linha('ultimo', '<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/>', 'Repetir último', escapeHTML(op.ultimo)) : ''}
-        ${op.coach ? linha('coach', '<path d="M12 3l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.6 6.7 19.5l1.1-6L3.4 9.3l6-.8z"/>', 'Treino do coach', 'O que o coach montou pra hoje') : ''}`, 'trNovo');
+        ${op.coach ? linha('coach', '<path d="M12 3l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.6 6.7 19.5l1.1-6L3.4 9.3l6-.8z"/>', 'Treino do coach', 'O que o coach montou para hoje') : ''}`, 'trNovo');
     f.addEventListener('click', e => { const b = e.target.closest('[data-nt]'); if (!b) return; fechar(); setTimeout(() => escolher(b.dataset.nt), 120); });
 }
 async function abrirModoTreino(preset = null, editar = false) {
@@ -26171,7 +26210,7 @@ async function abrirModoTreino(preset = null, editar = false) {
                 </div>
             </div>`).join('')}</div>
             <button class="tr-add" data-tr="add">+ Adicionar exercício</button>
-            ${!editar && n ? `<button class="trm-salvar" data-tr="salvar-meu">${rotuloSalvar()}</button>` : ''}` : `<p class="tr-dica">Escolha os grupos pra montar a lista de exercícios.</p>`}`
+            ${!editar && n ? `<button class="trm-salvar" data-tr="salvar-meu">${rotuloSalvar()}</button>` : ''}` : `<p class="tr-dica">Escolha os grupos para montar a lista de exercícios.</p>`}`
             : `<p class="tr-dica">O cronômetro começa quando você tocar em começar. No fim, você confere o tempo${['Corrida', 'Caminhada', 'Ciclismo', 'Natação'].includes(m.ativ) ? ' e coloca a distância' : ''}.</p>`}
         </div>
         <div class="x1-rodape"><button class="btn x1-btn trm-ir" data-tr="comecar"${!m.ativ || (musc() && !n) ? ' disabled' : ''}>${editar ? 'Voltar ao treino' : `Continuar${m.ativ ? ` · ${musc() && n ? `${n} ${n === 1 ? 'exercício' : 'exercícios'}` : escapeHTML(m.ativ)}` : ''}${SVG_X('<path d="M9 6l6 6-6 6"/>')}`}</button></div>`;
@@ -26194,7 +26233,7 @@ async function abrirModoTreino(preset = null, editar = false) {
         ex.series.forEach(se => { if (!se.ok) se[k] = v; });
         lembrarCarga(ex.nome, k === 'kg' ? v : (ex.series[0] || {}).kg, k === 'reps' ? v : (ex.series[0] || {}).reps);
     });
-    // arrastar pra reordenar
+    // arrastar para reordenar
     tela.addEventListener('pointerdown', e => {
         const h = e.target.closest('[data-arr]'); if (!h) return;
         e.preventDefault();
@@ -26410,12 +26449,12 @@ async function abrirTreinoVivo() {
     const pintarTudo = () => {
         const feitas = s.exercicios.reduce((t, ex) => t + ex.series.filter(x => x.ok).length, 0);
         const totalSeries = s.exercicios.reduce((t, ex) => t + ex.series.length, 0);
-        const prep = !s.inicio; // ainda não começou: dá pra ajustar tudo antes
+        const prep = !s.inicio; // ainda não começou: dá para ajustar tudo antes
         const tudoFeito = totalSeries > 0 && feitas === totalSeries;
         const estMin = Math.max(10, Math.round((totalSeries * 2.5 + s.exercicios.length * 1.5) / 5) * 5);
         tela.innerHTML = `
         <div class="x1-topo tr-topo2">
-            <button class="tr-voltar" data-tv="minimizar" aria-label="Voltar pro app sem parar o treino">${SVG_X('<path d="M6 9l6 6 6-6"/>')}<span>${escapeHTML(trNomeTela())}</span></button>
+            <button class="tr-voltar" data-tv="minimizar" aria-label="Voltar para o app sem parar o treino">${SVG_X('<path d="M6 9l6 6 6-6"/>')}<span>${escapeHTML(trNomeTela())}</span></button>
             <span class="tr-acoes"><button class="x1-ib" data-tv="menu" aria-label="Opções do treino">${SVG_X(IC_X1.mais)}</button>${prep ? `<button class="tr-concluir tr-play" data-tv="iniciar">${SVG_X('<path d="M8 5v14l11-7z"/>')}Começar</button>` : `<button class="tr-concluir${musc && tudoFeito ? ' brilha' : ''}" data-tv="concluir">Concluir</button>`}</span>
         </div>
         <div class="tr-cab2">
@@ -26423,8 +26462,8 @@ async function abrirTreinoVivo() {
             ${musc && !s.pausadoEm && !prep ? `<button class="x1-ib tr-pausa tr-desc-btn" data-tv="descanso" aria-label="Descanso">${SVG_X('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/>')}</button>` : ''}
             ${musc && !prep ? `<button class="x1-ib tr-pausa${s.pausadoEm ? ' on' : ''}" data-tv="pausa" aria-label="${s.pausadoEm ? 'Continuar' : 'Pausar'}">${s.pausadoEm ? SVG_X('<path d="M8 5v14l11-7z"/>') : SVG_X('<path d="M9 5v14M15 5v14"/>')}</button>` : ''}
         </div>
-        ${prep && musc ? '<div class="tr-pronto">Pronto pra começar. Ajuste, troque ou arraste os exercícios antes.</div>' : ''}
-        ${!lsGet('pulso-tr-dica-voltar') ? `<button class="tr-dica-voltar" data-tv="dica-ok"><span>↑ Toque em <b>${escapeHTML(trNomeTela())}</b> pra usar o app sem parar o treino</span><i>✕</i></button>` : ''}
+        ${prep && musc ? '<div class="tr-pronto">Pronto para começar. Ajuste, troque ou arraste os exercícios antes.</div>' : ''}
+        ${!lsGet('pulso-tr-dica-voltar') ? `<button class="tr-dica-voltar" data-tv="dica-ok"><span>↑ Toque em <b>${escapeHTML(trNomeTela())}</b> para usar o app sem parar o treino</span><i>✕</i></button>` : ''}
         <div class="x1-corpo">
             ${musc ? '<div id="trvLista">' + s.exercicios.map((ex, i) => {
                 const h = hist[ex.nome]; const rec = recordeDe(ex);
@@ -26434,7 +26473,7 @@ async function abrirTreinoVivo() {
                 const colKg = ex.tipo === 'carga' ? 'KG' : ex.tipo === 'corpo' ? 'CARGA' : '';
                 const colReps = ex.tipo === 'tempo' ? 'SEG' : 'REPS';
                 const pronto = ex.series.length && ex.series.every(x => x.ok);
-                // exercício terminado vira uma linha (toque pra abrir de novo)
+                // exercício terminado vira uma linha (toque para abrir de novo)
                 if ((pronto || prep) && !abertos.has(i)) {
                     const kgs = ex.series.map(x => num(x.kg) || 0), mk = Math.max(0, ...kgs);
                     return `<div class="tr-ex tr-feito${prep ? ' prep' : ''}" data-i="${i}"><span class="tr-arr" data-arrv="${i}" aria-label="Arrastar">${SVG_X('<path d="M5 9h14M5 15h14"/>')}</span>
@@ -26444,7 +26483,7 @@ async function abrirTreinoVivo() {
                 }
                 return `<div class="tr-ex" data-i="${i}">
                     <div class="tr-ex-cab"><span class="tr-arr" data-arrv="${i}" aria-label="Arrastar">${SVG_X('<path d="M5 9h14M5 15h14"/>')}</span><button class="tr-ex-nome" data-tv="evolucao" data-i="${i}">${escapeHTML(ex.nome)}${ex.tipo === 'carga' && h && h.ultima ? `<i>${SVG_X('<path d="M4 17l5-5 4 3 7-8"/>')}</i>` : ''}</button><button class="x1-ib mini" data-tv="ex-menu" data-i="${i}" aria-label="Opções">${SVG_X(IC_X1.mais)}</button></div>
-                    ${h && h.ultima ? `<small class="tr-ult">Última: ${h.ultima.length}×${h.ultima[0].reps || '-'}${ex.tipo === 'tempo' ? ' s' : ''}${ex.tipo === 'carga' && h.ultima[0].kg != null ? ' · ' + kgTxt(h.ultima[0].kg) + ' kg' : ''}${sg && sg.sobe && !pronto ? ` · <button class="tr-sug-mini" data-tv="sug" data-i="${i}" data-kg="${sg.kg}">↑ hoje ${kgTxt(sg.kg)} kg <span>usar</span></button>` : sg && sg.falta && !pronto ? ` · <span class="tr-falta"><span class="tr-bol">${[0, 1, 2].map(k => `<i${k < TREINOS_PRA_SUBIR - sg.falta ? ' class="on"' : ''}></i>`).join('')}</span>mais ${sg.falta} ${sg.falta === 1 ? 'treino completo' : 'treinos completos'} pra subir</span>` : ''}</small>` : ''}
+                    ${h && h.ultima ? `<small class="tr-ult">Última: ${h.ultima.length}×${h.ultima[0].reps || '-'}${ex.tipo === 'tempo' ? ' s' : ''}${ex.tipo === 'carga' && h.ultima[0].kg != null ? ' · ' + kgTxt(h.ultima[0].kg) + ' kg' : ''}${sg && sg.sobe && !pronto ? ` · <button class="tr-sug-mini" data-tv="sug" data-i="${i}" data-kg="${sg.kg}">↑ hoje ${kgTxt(sg.kg)} kg <span>usar</span></button>` : sg && sg.falta && !pronto ? ` · <span class="tr-falta"><span class="tr-bol">${[0, 1, 2].map(k => `<i${k < TREINOS_PRA_SUBIR - sg.falta ? ' class="on"' : ''}></i>`).join('')}</span>mais ${sg.falta} ${sg.falta === 1 ? 'treino completo' : 'treinos completos'} para subir</span>` : ''}</small>` : ''}
                     <div class="tr-sets${ex.tipo === 'tempo' ? ' tempo' : ''}"><span class="tr-h">SÉRIE</span><span class="tr-h">${colKg}</span><span class="tr-h">${colReps}</span><span></span>
                     ${ex.series.map((se, j) => `<span class="tr-n${se.pr ? ' pr' : ''}">${se.pr ? '🏆' : j + 1}</span>
                         ${ex.tipo === 'tempo' ? '<span></span>' : `<input class="tr-in${se.ok ? ' ok' : ''}" inputmode="decimal" data-tv="kg" data-i="${i}" data-j="${j}" value="${escapeHTML(se.kg)}" placeholder="${ex.tipo === 'corpo' ? 'corpo' : 'kg'}">`}
@@ -26455,8 +26494,8 @@ async function abrirTreinoVivo() {
                     <button class="tr-mais-serie" data-tv="serie" data-i="${i}">+ Série</button>
                 </div>`;
             }).join('') + `</div><button class="tr-add" data-tv="add">+ Adicionar exercício</button>`
-            : `<div class="tr-cardio"><span class="x1-tipo-ic" style="--c:255,122,77">${SVG_X(ICONES_ATIVIDADE[s.ativ] || IC_X1.corrida)}</span><b class="tr-cron${s.pausadoEm ? ' pausado' : ''}" id="trTempo2">${trTempo(trDecorrido(s))}</b><small class="${s.pausadoEm ? 'pausado' : ''}">${!s.inicio ? escapeHTML(s.ativ) + ' · pronto pra começar' : s.pausadoEm ? 'Treino pausado' : escapeHTML(s.ativ) + ' em andamento'}</small>
-                ${prep ? `<button class="tr-play-grande" data-tv="iniciar" aria-label="Começar">${SVG_X('<path d="M8 5v14l11-7z"/>')}</button><p>Toque pra começar. Antes vem uma contagem de 3 segundos.</p>` : `<div class="tr-ctl"><button data-tv="descartar"><i class="x">${SVG_X('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')}</i>Apagar</button>
+            : `<div class="tr-cardio"><span class="x1-tipo-ic" style="--c:255,122,77">${SVG_X(ICONES_ATIVIDADE[s.ativ] || IC_X1.corrida)}</span><b class="tr-cron${s.pausadoEm ? ' pausado' : ''}" id="trTempo2">${trTempo(trDecorrido(s))}</b><small class="${s.pausadoEm ? 'pausado' : ''}">${!s.inicio ? escapeHTML(s.ativ) + ' · pronto para começar' : s.pausadoEm ? 'Treino pausado' : escapeHTML(s.ativ) + ' em andamento'}</small>
+                ${prep ? `<button class="tr-play-grande" data-tv="iniciar" aria-label="Começar">${SVG_X('<path d="M8 5v14l11-7z"/>')}</button><p>Toque para começar. Antes vem uma contagem de 3 segundos.</p>` : `<div class="tr-ctl"><button data-tv="descartar"><i class="x">${SVG_X('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')}</i>Apagar</button>
                     <button data-tv="pausa"><i class="p">${s.pausadoEm ? SVG_X('<path d="M8 5v14l11-7z"/>') : SVG_X('<path d="M9 5v14M15 5v14"/>')}</i>${s.pausadoEm ? 'Continuar' : 'Pausar'}</button>
                     <button data-tv="concluir"><i>${SVG_X('<path d="M5 12l5 5 9-10"/>')}</i>Concluir</button></div>
                 <p>${s.pausadoEm ? 'O tempo pausado não conta no treino.' : 'A tela fica acesa enquanto o treino estiver aberto.'}</p>`}</div>`}
@@ -26505,7 +26544,7 @@ async function abrirTreinoVivo() {
         const t2 = tela.querySelector('#trTempo2'); if (t2) t2.textContent = trTempo(trDecorrido(s));
     }, 500);
     // tocar no campo seleciona o número: o que digitar substitui (não junta "10" com "20")
-    // arrastar pra mudar a ordem (antes e durante o treino)
+    // arrastar para mudar a ordem (antes e durante o treino)
     tela.addEventListener('pointerdown', e => {
         const h = e.target.closest('[data-arrv]'); if (!h) return;
         e.preventDefault();
@@ -26542,7 +26581,7 @@ async function abrirTreinoVivo() {
     tela.addEventListener('click', async e => {
         const b = e.target.closest('[data-tv]'); if (!b || b.tagName === 'INPUT') return;
         const a = b.dataset.tv, i = Number(b.dataset.i), j = Number(b.dataset.j);
-        if (a === 'minimizar') { salvar(); vibrar(6); lsSet('pulso-tr-dica-voltar', '1'); fecharVivo(); if (!lsGet('pulso-tr-min')) { lsSet('pulso-tr-min', '1'); setTimeout(() => toast('O treino continua. Toque na pílula pra voltar.', 'ok'), 400); } return; }
+        if (a === 'minimizar') { salvar(); vibrar(6); lsSet('pulso-tr-dica-voltar', '1'); fecharVivo(); if (!lsGet('pulso-tr-min')) { lsSet('pulso-tr-min', '1'); setTimeout(() => toast('O treino continua. Toque na pílula para voltar.', 'ok'), 400); } return; }
         if (a === 'menu') {
             const { f, fechar } = x1Folha(`<h3 class="x1-folha-t">${escapeHTML(trTitulo(s))} · ${trTempo(trDecorrido(s))}</h3>
                 ${musc ? '<button class="x1-op" data-m="editar">Editar exercícios</button>' : ''}
@@ -26828,7 +26867,7 @@ function revisarFicha(treinos, aoSalvar) {
         <div class="x1-topo"><button class="x1-ib" data-fr="fechar" aria-label="Fechar">${SVG_X(IC_X1.fechar)}</button><h1>Conferir ficha</h1><span class="x1-ib"></span></div>
         <div class="x1-corpo">
             <div class="fi-resumo"><b>${treinos.length} ${treinos.length === 1 ? 'treino' : 'treinos'} · ${totEx()} exercícios</b>
-                <span>${nDuv ? `<i class="fi-amarelo">${nDuv} ${nDuv === 1 ? 'ponto' : 'pontos'} pra conferir</i> em amarelo` : 'Tudo lido com clareza. Confira e salve.'}</span></div>
+                <span>${nDuv ? `<i class="fi-amarelo">${nDuv} ${nDuv === 1 ? 'ponto' : 'pontos'} para conferir</i> em amarelo` : 'Tudo lido com clareza. Confira e salve.'}</span></div>
             ${treinos.length > 1 ? `<div class="fi-abas${treinos.length <= 4 ? ' cheia' : ''}" style="--n:${treinos.length}">${treinos.map((x, i) => `<button class="fi-aba${i === at ? ' on' : ''}${problema(x) ? ' ruim' : ''}" data-fr="aba" data-i="${i}"><span>${escapeHTML(rotuloAba(x))}</span>${duvidas(x) ? '<i class="fi-pt"></i>' : ''}</button>`).join('')}</div>` : ''}
             <div class="x1-sec fi-sec">NOME DO TREINO<span class="fi-cont${t.nome.length >= 30 ? ' cheio' : ''}" id="fiCont">${t.nome.length}/30</span></div>
             <input class="x1-campo" data-fn="nome" maxlength="30" value="${escapeHTML(t.nome)}" placeholder="Ex: Treino A · Peito e Tríceps">
@@ -26922,7 +26961,7 @@ function nomearTreino(sugestao, aoSalvar, titulo = 'Salvar como meu treino') {
 function salvarModeloTreino(s) {
     const { f, fechar } = x1Folha(`<h3 class="x1-folha-t">Salvar como modelo</h3>
         <input class="x1-campo" id="trModNome" maxlength="30" placeholder="Ex: Treino A, Costas e bíceps" value="${escapeHTML(trTitulo(s))}">
-        <p class="tr-dica">Na próxima vez, é só tocar nele pra montar tudo igual.</p>
+        <p class="tr-dica">Na próxima vez, é só tocar nele para montar tudo igual.</p>
         <div class="x1-duas"><button class="btn x1-btn ghost" data-x1f="fechar">Cancelar</button><button class="btn x1-btn" id="trModOk">Salvar modelo</button></div>`, 'trModelo');
     f.querySelector('#trModOk').onclick = async ev => {
         const nome = f.querySelector('#trModNome').value.trim(); if (!nome) return;
@@ -27040,7 +27079,7 @@ function folhaConcluir(s, hist, aoFechar, feitas, min) {
             if (imageUrl) { removeStoredImage(imageUrl); if (thumbUrl) removeStoredImage(thumbUrl); }
             b.disabled = false; b.textContent = 'Salvar treino';
             const t = String(error.message || '');
-            trErro(t.includes('treino_repetido') ? `Você já registrou ${s.ativ === 'Corrida' ? 'uma corrida' : 'uma ' + s.ativ.toLowerCase()} de ${dur} min hoje. Ajuste os minutos pra salvar.`
+            trErro(t.includes('treino_repetido') ? `Você já registrou ${s.ativ === 'Corrida' ? 'uma corrida' : 'uma ' + s.ativ.toLowerCase()} de ${dur} min hoje. Ajuste os minutos para salvar.`
                 : t.includes('limite_por_hora') ? 'Você registrou bastante coisa na última hora. Tente daqui a pouco.' : msgErro(error));
             return;
         }
@@ -27072,7 +27111,7 @@ function folhaConcluir(s, hist, aoFechar, feitas, min) {
         const resumoTr = `+${Number(pts || 0)} pts · ${s.ativ} de ${dur} min${publicar ? ' · no feed' : ''}${recordes.length ? ' · 🏆 recorde' : ''}`;
         setTimeout(efeitoNoDesafio, 2500);
         if (praStory) {
-            // vai pro editor; o resto (conquistas e esforço) espera o editor fechar
+            // vai para o editor; o resto (conquistas e esforço) espera o editor fechar
             toast(resumoTr, 'ok');
             state.depoisDoStory = () => { checarConquistasNovas(); setTimeout(() => perguntarEsforco(criado.id), 900); };
             publicarStoryTreino(criado, foto, cardRec);
@@ -27122,7 +27161,7 @@ function pintarPilulaTreino() {
 }
 
 // ============================================================
-// PLANO DA SEMANA (visual novo, marca sozinho e remarca o que ficou pra trás)
+// PLANO DA SEMANA (visual novo, marca sozinho e remarca o que ficou para trás)
 // ============================================================
 function planoSemanaHTML(plano, diasFeitos) {
     if (!plano || !Array.isArray(plano.dias)) return '';
@@ -27139,7 +27178,7 @@ function planoSemanaHTML(plano, diasFeitos) {
     });
     const dias = porDia.map((d, i) => ({ ...(d || { foco: 'Descanso', minutos: 0, treino: false }), i, feito: diasFeitos.has(i) }));
     const feitosTotal = [...diasFeitos].length;
-    // treinos que ficaram pra trás: remarca no próximo dia livre (se a meta ainda não fechou)
+    // treinos que ficaram para trás: remarca no próximo dia livre (se a meta ainda não fechou)
     const perdidos = dias.filter(d => d.treino && d.i < hojeIdx && !d.feito);
     const futurosTreino = dias.filter(d => d.treino && d.i >= hojeIdx && !d.feito).length;
     let precisa = Math.max(0, meta - feitosTotal - futurosTreino);
@@ -27169,7 +27208,7 @@ function planoSemanaHTML(plano, diasFeitos) {
             return `<div class="pl-dia${ehHoje ? ' hj' : ''}${!d.treino && !rem ? ' folga' : ''}${passado && d.treino && !d.feito ? ' perdido' : ''}${rem ? ' rem' : ''}">
                 <span class="pl-d">${nomeDia(d.i)}</span><span class="pl-t">${escapeHTML(foco)}${sub ? `<small>${escapeHTML(sub)}</small>` : ''}</span>${marca}</div>`;
         }).join('')}</div>
-        ${perdidos.length && Object.keys(remarcado).length ? `<p class="pl-nota">${SVG_X(IC_X1.estrela)}Perdeu um dia? O plano já remarcou pra frente.</p>` : ''}
+        ${perdidos.length && Object.keys(remarcado).length ? `<p class="pl-nota">${SVG_X(IC_X1.estrela)}Perdeu um dia? O plano já remarcou para frente.</p>` : ''}
         ${treinoHoje ? `<button class="btn x1-btn pl-btn" data-act="tr-comecar">${SVG_X('<path d="M8 5v14l11-7z"/>')}Começar treino de hoje</button>` : ''}
     </div>`;
 }
@@ -27218,7 +27257,7 @@ async function hydrateProteina() {
     const meta = mp.meta;
     const pct = meta ? Math.min(100, Math.round(tot / meta * 100)) : 0;
     const falta = meta ? Math.max(0, meta - tot) : 0;
-    const dica = !meta ? '<button class="ia-link" data-act="m-peso">Registre seu peso</button> pra calcular sua meta de proteína.'
+    const dica = !meta ? '<button class="ia-link" data-act="m-peso">Registre seu peso</button> para calcular sua meta de proteína.'
         : !falta ? 'Meta de proteína batida hoje. Mandou bem!'
         : falta <= 15 ? `Faltam ${falta} g. Um iogurte ou 2 ovos fecham.`
         : falta <= 35 ? `Faltam ${falta} g. Um filé de frango no próximo prato fecha.`
