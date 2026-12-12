@@ -3,7 +3,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot'];
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261340';
+const APP_VERSAO = '20261341';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -3114,6 +3114,14 @@ function perfisDoHorario(horas) {
     return PERFIS_HORA.map(p => { let n = 0; for (let k = p.de; k < p.ate; k++) n += h[k] || 0; return { ...p, n, pc: Math.round(100 * n / tot) }; })
         .filter(p => p.n > 0).sort((a, b) => b.n - a.n);
 }
+// resultado de um desafio, valorizando o esforço: Campeão, Pódio, Top 10 ou Desafio completo
+function tituloDesafioRetro(d, fem) {
+    const pessoas = n => `${n} ${n === 1 ? 'pessoa' : 'pessoas'}`;
+    if (d.pos === 1) return { rot: 'Desafio', tit: fem ? 'Campeã' : 'Campeão', sub: `Na frente de ${pessoas(d.total - 1)}`, curto: fem ? 'Campeã' : 'Campeão' };
+    if (d.pos <= 3) return { rot: 'Pódio', tit: `${d.pos}º lugar`, sub: `Pódio entre ${pessoas(d.total)}`, curto: `${d.pos}º lugar` };
+    if (d.pos <= 10) return { rot: 'Meu melhor desafio', tit: 'Top 10', sub: `${d.pos}º lugar entre ${pessoas(d.total)}`, curto: 'Top 10' };
+    return { rot: 'Meu melhor desafio', tit: 'Desafio completo', sub: `${d.dias ? `Encarei os ${d.dias} dias. ` : ''}${d.pos}º lugar entre ${pessoas(d.total)}`, curto: 'Completo' };
+}
 function retroCardsDoAno(r) {
     const p = state.profile || {};
     const eu = { id: p.id, username: p.username || '', nome: p.display_name || p.username || '', avatar: p.avatar_url || null };
@@ -3129,7 +3137,7 @@ function retroCardsDoAno(r) {
     const pfs = perfisDoHorario(r.horas);
     if (pfs && pfs.length) cs.push({ ...base, s: 'horario', perfis: pfs.slice(0, 3).map(p => ({ nome: p.nome, frase: p.frase, faixa: faixaHoraTxt(p), pc: p.pc })) });
     if (r.forca) cs.push({ ...base, s: 'forca', forca: { id: r.forca.id, nome: String(r.forca.nome || '').split(' ')[0], avatar: r.forca.avatar || null, n: r.forca.n }, curtidas: r.curtidas || 0 });
-    if (Array.isArray(r.desafios) && r.desafios.length) cs.push({ ...base, s: 'desafio', desafios: r.desafios.slice(0, 3).map(d => ({ nome: d.nome, pos: d.pos, total: d.total })), fem: p.sexo === 'F' });
+    if (Array.isArray(r.desafios) && r.desafios.length) cs.push({ ...base, s: 'desafio', desafios: r.desafios.slice(0, 3).map(d => ({ nome: d.nome, pos: d.pos, total: d.total, dias: d.dias || null })), fem: p.sexo === 'F' });
     if (r.x1 && r.x1.jogos) cs.push({ ...base, s: 'x1', jogos: r.x1.jogos, vitorias: r.x1.vitorias || 0, fregues: r.x1.fregues ? { id: r.x1.fregues.id, nome: String(r.x1.fregues.nome || '').split(' ')[0], avatar: r.x1.fregues.avatar || null, n: r.x1.fregues.n } : null });
     cs.push({ ...base, s: 'ranking', percentil: r.percentil || 0, treinos: r.treinos });
     return cs;
@@ -3173,11 +3181,10 @@ function htmlRetroSlide(c) {
         <span class="rs-foto"><img src="${escapeHTML(c.foto.url)}" alt="" crossorigin="anonymous"></span>
         <p class="rs-p">${c.foto.n} ${c.foto.n === 1 ? 'reação' : 'reações'}${c.foto.atividade ? ` · ${escapeHTML(c.foto.atividade)}` : ''}${c.foto.em ? ` · ${MES[new Date(c.foto.em).getMonth()]}` : ''} ❤️</p>`;
     else if (c.s === 'desafio' && c.desafios && c.desafios.length) {
-        const d = c.desafios[0], camp = d.pos === 1;
-        const tit = camp ? `${c.fem ? 'Campeã' : 'Campeão'} 🏆` : `${d.pos}º lugar`;
-        meio = `<span class="rs-rot">${camp ? 'Desafio' : 'Meu melhor desafio'}</span><b class="rs-mid rs-ouro">${tit}</b><span class="rs-un">${escapeHTML(d.nome || '')}</span>
-            <p class="rs-p">${camp ? `Na frente de ${d.total - 1} ${d.total - 1 === 1 ? 'pessoa' : 'pessoas'}` : `Entre ${d.total} pessoas`}</p>
-            ${c.desafios.length > 1 ? `<div class="rs-lista">${c.desafios.slice(1).map(x => `<span><b>${x.pos}º</b> ${escapeHTML(x.nome || '')}</span>`).join('')}</div>` : ''}`;
+        const d = c.desafios[0], T = tituloDesafioRetro(d, c.fem);
+        meio = `<span class="rs-rot">${T.rot}</span><b class="rs-mid rs-ouro">${escapeHTML(T.tit)}</b><span class="rs-un">${escapeHTML(d.nome || '')}</span>
+            <p class="rs-p">${escapeHTML(T.sub)}</p>
+            ${c.desafios.length > 1 ? `<div class="rs-lista">${c.desafios.slice(1).map(x => `<span><b>${escapeHTML(tituloDesafioRetro(x, c.fem).curto)}</b> · ${escapeHTML(x.nome || '')} (${x.pos}º)</span>`).join('')}</div>` : ''}`;
     }
     else if (c.s === 'x1') meio = `<span class="rs-rot">Meus X1</span><b class="rs-big">${c.vitorias}</b><span class="rs-un">${c.vitorias === 1 ? 'vitória' : 'vitórias'} em ${c.jogos} ${c.jogos === 1 ? 'duelo' : 'duelos'} ⚔️</span>
         ${c.fregues && c.fregues.n >= 2 ? `<p class="rs-p">Meu freguês: <b>${escapeHTML(c.fregues.nome)}</b>, ${c.fregues.n} vitórias em cima 😅</p>` : ''}`;
@@ -3197,7 +3204,7 @@ function htmlRetroMini(c) {
     if (c.s === 'horario') { const t = c.manha >= c.tarde && c.manha >= c.noite ? '☀️' : c.noite >= c.tarde ? '🌙' : '🌤️'; return `<span class="rs-mini-r">${RS_NOME[c.s]}</span><span class="rs-mini-n">${t}</span>`; }
     if (c.s === 'foto') return `<span class="rs-mini-img" style="background-image:url('${escapeHTML(c.foto.url)}')"></span><span class="rs-mini-r">${RS_NOME[c.s]}</span><span class="rs-mini-n longo">${c.foto.n} ❤️</span>`;
     const v = c.s === 'treinos' ? c.treinos : c.s === 'modalidade' ? c.modalidade : c.s === 'ofensiva' ? c.ofensiva : c.s === 'forca' ? (c.forca && c.forca.nome)
-        : c.s === 'corpo' ? (c.agua_l >= 1 ? `${c.agua_l} L` : `${c.sono_media}h`) : c.s === 'desafio' ? (c.desafios[0].pos === 1 ? '🏆' : `${c.desafios[0].pos}º`)
+        : c.s === 'corpo' ? (c.agua_l >= 1 ? `${c.agua_l} L` : `${c.sono_media}h`) : c.s === 'desafio' ? tituloDesafioRetro(c.desafios[0], c.fem).curto
         : c.s === 'x1' ? `${c.vitorias} V` : (c.percentil >= 50 ? `Top ${Math.max(1, 100 - c.percentil)}%` : c.treinos);
     const longo = String(v).length > 5;
     return `<span class="rs-mini-r">${RS_NOME[c.s]}</span><span class="rs-mini-n${longo ? ' longo' : ''}">${escapeHTML(String(v ?? ''))}</span>`;
@@ -3462,10 +3469,9 @@ async function desenharRetroSlide(c) {
         mid(c.forca.nome || '', 120); par(`${c.forca.n} ${c.forca.n === 1 ? 'reação' : 'reações'} nos meus posts. No total foram ${Number(c.curtidas || 0).toLocaleString('pt-BR')} 💚`);
     }
     else if (c.s === 'desafio' && c.desafios && c.desafios.length) {
-        const d = c.desafios[0], camp = d.pos === 1;
-        rot(camp ? 'Desafio' : 'Meu melhor desafio'); mid(camp ? `${c.fem ? 'Campeã' : 'Campeão'} 🏆` : `${d.pos}º lugar`, 140, true); un(d.nome || '');
-        par(camp ? `Na frente de ${d.total - 1} ${d.total - 1 === 1 ? 'pessoa' : 'pessoas'}` : `Entre ${d.total} pessoas`);
-        if (c.desafios.length > 1) B.push({ h: 30 + (c.desafios.length - 1) * 62, d: y => c.desafios.slice(1).forEach((x, k) => rvParagrafo(g, `**${x.pos}º** ${x.nome || ''}`, cx, y + 70 + k * 62, 800, 40, 'rgba(255,255,255,.75)', destaque, 62)) });
+        const d = c.desafios[0], T = tituloDesafioRetro(d, c.fem);
+        rot(T.rot); mid(T.tit, 140, true); un(d.nome || ''); par(T.sub);
+        if (c.desafios.length > 1) B.push({ h: 30 + (c.desafios.length - 1) * 62, d: y => c.desafios.slice(1).forEach((x, k) => rvParagrafo(g, `**${tituloDesafioRetro(x, c.fem).curto}** · ${x.nome || ''} (${x.pos}º)`, cx, y + 70 + k * 62, 860, 38, 'rgba(255,255,255,.75)', destaque, 62)) });
     }
     else if (c.s === 'x1') { rot('Meus X1'); big(c.vitorias); un(`${c.vitorias === 1 ? 'vitória' : 'vitórias'} em ${c.jogos} ${c.jogos === 1 ? 'duelo' : 'duelos'} ⚔️`); if (c.fregues && c.fregues.n >= 2) par(`Meu freguês: **${c.fregues.nome}**, ${c.fregues.n} vitórias em cima 😅`); }
     else if (c.s === 'ranking') { if (c.percentil >= 50) { rot('No ranking do ano'); big(`Top ${Math.max(1, 100 - c.percentil)}%`, 230); un('de quem mais treinou no Pulso'); } else { rot(`Meu ${c.ano}`); big(c.treinos || 0); un(`treinos. Em ${Number(c.ano) + 1} tem mais 💪`); } }
