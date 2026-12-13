@@ -7951,7 +7951,8 @@ img.foto-falhou{ opacity:0; }
 /* janela de registrar: branca e sólida (sem o véu cinza do feed por trás) */
 :root[data-theme="light"] #composerSheet .sheet-card, :root[data-theme="light"] #composerSheet.modo-treino .sheet-card{ background:#FFFFFF !important; -webkit-backdrop-filter:none; backdrop-filter:none; }
 /* barra de baixo: branca e sólida, com sombra leve */
-:root[data-theme="light"] .bottomnav, html.nav-compacta[data-theme="light"] .bottomnav{ background:rgba(255,255,255,.96) !important; border-color:rgba(16,21,18,.07) !important; box-shadow:0 1px 2px rgba(16,21,18,.06), 0 10px 28px -10px rgba(16,21,18,.22) !important; }
+/* barra de baixo: vidro fosco (transparente, desfoca e clareia o que está por trás) */
+:root[data-theme="light"] .bottomnav, html.nav-compacta[data-theme="light"] .bottomnav{ background:rgba(255,255,255,.58) !important; -webkit-backdrop-filter:blur(22px) saturate(1.8) !important; backdrop-filter:blur(22px) saturate(1.8) !important; border-color:rgba(255,255,255,.6) !important; box-shadow:0 1px 2px rgba(16,21,18,.06), 0 10px 28px -10px rgba(16,21,18,.25) !important; }
 /* cartões: borda fina e sombra suave para não se misturar com o fundo */
 :root[data-theme="light"] :is(.chart-card, .health-card, .stat-card, .goal-card, .weekly-card, .cfg-grupo, .ch-card, .dc-card, .meta-aviso, .pd-destaque, .x1-novo-card, .ch-hero){
     border:1px solid rgba(16,21,18,.07); box-shadow:0 1px 2px rgba(16,21,18,.04), 0 6px 18px -10px rgba(16,21,18,.14); }
