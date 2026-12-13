@@ -3,7 +3,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', '
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261356';
+const APP_VERSAO = '20261357';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -3083,11 +3083,14 @@ async function talvezPerguntarPausa() {
 }
 
 // ---- Retrospectiva do ano: dezembro inteiro, no topo do feed e em Evolução ----
-const retroAnoAtual = () => new Date().getFullYear();
+// em janeiro ainda é a retrospectiva do ano que passou (o card fica até 02/01)
+const retroAnoAtual = () => { const d = new Date(); return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear(); };
+// liberada para todo mundo de 15/12 às 12:30 (Brasília) até 02/01 às 23:59
+const retroAnoPublica = () => { const a = retroAnoAtual(), t = Date.now(); return t >= Date.UTC(a, 11, 15, 15, 30) && t < Date.UTC(a + 1, 0, 3, 3, 0); };
+const chaveRetroVezes = () => `pulso-retroano-vezes-${state.session ? state.session.user.id : ''}-${retroAnoAtual()}`;
 function retroAnoLiberada() {
     const h = new Date();
-    // aparece para todo mundo de 15/12 às 12:30 (Brasília, 15:30 UTC) até 31/12
-    if (h.getTime() >= Date.UTC(h.getFullYear(), 11, 15, 15, 30) && h.getMonth() === 11) return true;
+    if (retroAnoPublica()) return true;
     return !!(state.profile && state.profile.is_admin && lsGet('pulso-retroano-previa') === '1');
 }
 function retroAnoAvisoHTML(onde) {
@@ -3103,8 +3106,11 @@ function hydrateRetroAno() {
     if (!retroAnoLiberada() || !state.session) { limpar(); return; }
     if (lsGet(`pulso-retroano-x-${state.session.user.id}-${retroAnoAtual()}`) === hojeISO()) return;
     // depois de postar o card some do feed (o admin continua vendo, para testar)
-    const postou = !(state.profile && state.profile.is_admin) && lsGet(`pulso-retroano-postou-${state.session.user.id}-${retroAnoAtual()}`) === '1';
+    // depois de ver 3 vezes sem postar, provavelmente não quer postar: some do feed (pelo aviso ainda abre)
+    const viu3 = (parseInt(lsGet(chaveRetroVezes()) || '0', 10) || 0) >= 3;
+    const postou = !(state.profile && state.profile.is_admin) && (lsGet(`pulso-retroano-postou-${state.session.user.id}-${retroAnoAtual()}`) === '1' || viu3);
     const sl = document.getElementById('retroAnoSlot'); if (sl) sl.innerHTML = postou ? '' : retroAnoAvisoHTML('feed');
+    talvezIntroRetroAno();
     const ev = document.getElementById('retroAnoEvo'); if (ev) ev.innerHTML = retroAnoAvisoHTML('evo');
 }
 const fmtHoras = min => { const h = Math.floor(min / 60), m = min % 60; return h ? `${h}h${m ? String(m).padStart(2, '0') : ''}` : `${m} min`; };
@@ -4284,15 +4290,87 @@ function htmlResumoSlide(card) {
         <div class="rs-pe"><span>Retrospectiva</span><b>Pulso<i>.</i></b></div>
     </div>`;
 }
+// Na primeira vez que a pessoa abre o app depois do lançamento: tela "chegou" (o toque libera a música no iPhone)
+function talvezIntroRetroAno() {
+    if (!state.session || !retroAnoLiberada()) return;
+    const chave = `pulso-retroano-intro-${state.session.user.id}-${retroAnoAtual()}`;
+    if (lsGet(chave) || (parseInt(lsGet(chaveRetroVezes()) || '0', 10) || 0) > 0) return;
+    clearTimeout(talvezIntroRetroAno._t);
+    talvezIntroRetroAno._t = setTimeout(() => {
+        if (lsGet(chave) || document.getElementById('raTela') || document.getElementById('raIntro')) return;
+        if (document.querySelector('.sheet.on, .x1-veu, .rt-tela, .story-viewer.on')) { talvezIntroRetroAno(); return; }   // espera o que estiver aberto
+        lsSet(chave, '1');
+        const ano = retroAnoAtual();
+        const el = document.createElement('div');
+        el.id = 'raIntro'; el.className = 'ra-intro';
+        el.innerHTML = `<div class="ra-intro-luz"></div>
+            <div class="ra-intro-c"><small>Chegou</small><b>${ano}</b><p>Sua Retrospectiva está pronta. Seus treinos, ofensivas e melhores momentos do ano viraram uma história.</p></div>
+            <div class="ra-intro-bt"><button type="button" class="ra-intro-ver">Assistir agora</button><button type="button" class="ra-intro-depois">Depois</button></div>`;
+        document.body.appendChild(el);
+        requestAnimationFrame(() => el.classList.add('on'));
+        const fechar = () => { el.classList.remove('on'); setTimeout(() => el.remove(), 300); };
+        el.querySelector('.ra-intro-ver').onclick = () => { fechar(); abrirRetroAno(); };
+        el.querySelector('.ra-intro-depois').onclick = fechar;
+    }, 1500);
+}
+// Depois de assistir: quem não recebe avisos no celular ganha um convite para ativar (uma vez)
+function talvezConvitePushRetro() {
+    if (!state.session) return;
+    const chave = 'pulso-convite-push-retro-' + state.session.user.id;
+    if (lsGet(chave) || document.querySelector('.sheet.on')) return;
+    const ios = tipoAparelho() === 'iphone';
+    const semSuporte = !('Notification' in window) || !('PushManager' in window);
+    if (!semSuporte && Notification.permission === 'denied') return;
+    const checar = async () => {
+        if (!semSuporte && Notification.permission === 'granted') {
+            try { const reg = await navigator.serviceWorker.ready; if (await reg.pushManager.getSubscription()) return false; } catch (_) {}
+        }
+        return true;
+    };
+    checar().then(precisa => {
+        if (!precisa || document.querySelector('.sheet.on')) return;
+        lsSet(chave, '1');
+        const instalar = semSuporte && ios && !estaInstalado();
+        if (semSuporte && !instalar) return;   // navegador sem avisos e nada a ensinar
+        const sheet = document.createElement('div');
+        sheet.className = 'sheet on'; sheet.id = 'pushRetroSheet';
+        sheet.innerHTML = `<div class="sheet-card">
+            <div class="sheet-handle"></div>
+            <h3 class="sheet-title">Não perca o que vem por aí</h3>
+            <p class="sheet-sub">${instalar
+                ? 'No iPhone, os avisos do Pulso só chegam com o app na tela inicial: toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>. Abra o Pulso por lá e ative os avisos.'
+                : 'Ative os avisos para saber na hora das novidades, dos desafios e de quem mandar força para você. Você escolhe o que recebe em Configurações.'}</p>
+            <div class="sheet-footer">
+                <button class="btn-ghost" data-pr="nao">Agora não</button>
+                <button class="btn-primary" data-pr="sim">${instalar ? 'Ver como instalar' : 'Ativar avisos'}</button>
+            </div></div>`;
+        document.body.appendChild(sheet);
+        sheet.addEventListener('click', async e => {
+            const b = e.target.closest('[data-pr]');
+            if (!b && e.target !== sheet) return;
+            sheet.remove();
+            if (!b || b.dataset.pr !== 'sim') return;
+            if (instalar) { switchView('install'); return; }
+            let perm = Notification.permission;
+            if (perm === 'default') perm = await Notification.requestPermission();
+            if (perm !== 'granted') { toast('O celular não liberou os avisos. Dá para ativar depois em Configurações.', 'err'); return; }
+            try { await ligarPush(); } catch (_) {}
+            localStorage.setItem('pulso-reminder', 'on');
+            sb.from('profiles').update({ reminders_on: true }).eq('id', state.session.user.id).then(() => {});
+            toast('Pronto, vou te avisar ✓', 'ok');
+        });
+    });
+}
 async function abrirRetroAno() {
     tocadorMusica.liberar();   // no iPhone o som precisa ser liberado no toque
+    if (state.session && retroAnoPublica()) { lsSet(chaveRetroVezes(), String((parseInt(lsGet(chaveRetroVezes()) || '0', 10) || 0) + 1)); }
     const old = document.getElementById('raTela'); if (old) old.remove();
     const tela = document.createElement('div');
     tela.id = 'raTela'; tela.className = 'ra-tela';
     tela.innerHTML = '<div class="spinner"></div>';
     document.body.appendChild(tela);
     document.body.style.overflow = 'hidden';
-    const fecharTela = () => { clearTimeout(tela._t); tela.remove(); document.body.style.overflow = ''; tocadorMusica.parar('retro'); };
+    const fecharTela = () => { clearTimeout(tela._t); tela.remove(); document.body.style.overflow = ''; tocadorMusica.parar('retro'); hydrateRetroAno(); setTimeout(talvezConvitePushRetro, 700); };
     let r = null;
     try { const { data } = await sb.rpc('retro_ano', { ano: retroAnoAtual() }); r = data; } catch (_) {}
     if (!document.getElementById('raTela')) return;
@@ -6373,6 +6451,9 @@ async function renderNotifications() {
         } else if (n.kind === 'convite_premiado') {
             emo = '🎁'; texto = `<b>${quem}</b> registrou o primeiro treino. Você ganhou 10 pontos pelo convite`;
             act = ` data-act="view-user" data-uid="${n.actor_id}"`;
+        } else if (n.kind === 'retroano') {
+            emo = '✨'; texto = `<b>Sua Retrospectiva ${retroAnoAtual()} chegou.</b> Toque para assistir`;
+            act = ` data-act="abrir-retroano"`;
         } else if (n.kind === 'acesso_liberado') {
             emo = '🎉'; texto = `Seu acesso ao Pulso foi liberado. Bem-vindo!`;
             act = ` data-act="m-go" data-view="feed"`;
@@ -18902,6 +18983,8 @@ document.addEventListener('click', async e => {
         switchView('menu');
     } else if (act === 'menu-voltar') {
         switchView(state.menuVoltar || 'feed', state.menuVoltarParams || {});
+    } else if (act === 'abrir-retroano') {
+        abrirRetroAno();
     } else if (act === 'm-go') {
         switchView(btn.dataset.view);
     } else if (act === 'm-peso') {

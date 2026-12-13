@@ -7920,7 +7920,7 @@ img.foto-falhou{ opacity:0; }
     --ink-faint:#5E6862;
 }
 :root[data-theme="light"] :is(.hub-org .wl, .liga-card.wl, .hub-org .x1-lista.hub .x1-card, .hub-org .dz-link, .x1-novo-row.wl,
-    .ra-aviso, .nov-c, .gt-nov, .pz-op, .av-emos, .mm-roda-folha){
+    .ra-aviso, .nov-c, .gt-nov, .pz-op, .mm-roda-folha){
     --ink:#F2F5F3; --ink-dim:#A9B2AC; --ink-faint:#8A938D; --line:rgba(255,255,255,.1);
     --bg-card:#141617; --bg-elev:#1A1D1E; --bg-input:#1A1D1E;
     --vital:#35E19B; --vital-2:#2DE0C4; --vital-dim:rgba(53,225,155,.13);
@@ -8010,3 +8010,25 @@ img.foto-falhou{ opacity:0; }
 :root[data-theme="light"] .mod-cat{ background:linear-gradient(150deg, rgba(var(--c),.06), #FFF 58%); }
 :root[data-theme="light"] .mod-cat-t .mod-menos{ filter:brightness(.72) saturate(1.2); }
 :root[data-theme="light"] .mod-t.on b, :root[data-theme="light"] .mod-mais b{ filter:brightness(.72) saturate(1.2); }
+
+/* ---- Ao vivo: reações no modo claro (cinza claro, verde ao tocar) ---- */
+:root[data-theme="light"] .av-emos button{ background:#F1F3F2; border:1px solid rgba(16,21,18,.06); }
+:root[data-theme="light"] .av-emos button:active, :root[data-theme="light"] .av-emos button.on{ background:#E3F7F1; border:1.5px solid #14A574; }
+
+/* ---- Retrospectiva: tela "chegou" na primeira abertura depois do lançamento ---- */
+.ra-intro{ position:fixed; inset:0; z-index:9000; background:#050807; color:#fff; display:flex; flex-direction:column; justify-content:space-between;
+    padding:calc(env(safe-area-inset-top) + 72px) 28px calc(env(safe-area-inset-bottom) + 28px); opacity:0; transition:opacity .3s; overflow:hidden; }
+.ra-intro.on{ opacity:1; }
+.ra-intro-luz{ position:absolute; inset:-20%; background:radial-gradient(60vmax 60vmax at 25% 25%, rgba(52,211,153,.42), transparent 70%), radial-gradient(55vmax 55vmax at 85% 80%, rgba(56,189,248,.26), transparent 70%); pointer-events:none; animation:raIntroLuz 6s ease-in-out infinite alternate; }
+@keyframes raIntroLuz{ to{ transform:translate(6%, 8%) scale(1.08); } }
+.ra-intro-c{ position:relative; }
+.ra-intro-c small{ display:block; font-size:14px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:#6EE7B7; }
+.ra-intro-c b{ display:block; font-size:112px; font-weight:800; line-height:.95; letter-spacing:-.05em; margin:6px 0 18px;
+    background:linear-gradient(120deg,#fff,#6EE7B7 60%,#38BDF8); -webkit-background-clip:text; background-clip:text; color:transparent;
+    transform:translateY(14px); opacity:0; transition:transform .6s .1s cubic-bezier(.2,.8,.2,1), opacity .6s .1s; }
+.ra-intro.on .ra-intro-c b{ transform:none; opacity:1; }
+.ra-intro-c p{ font-size:18px; line-height:1.45; color:rgba(255,255,255,.82); max-width:320px; margin:0; }
+.ra-intro-bt{ position:relative; display:grid; gap:10px; }
+.ra-intro-ver{ height:54px; border-radius:16px; border:0; background:#34D399; color:#062016; font:inherit; font-size:16px; font-weight:700; }
+.ra-intro-depois{ height:46px; border-radius:16px; border:0; background:none; color:rgba(255,255,255,.7); font:inherit; font-size:15px; font-weight:600; }
+@media (prefers-reduced-motion: reduce){ .ra-intro-luz{ animation:none; } }
