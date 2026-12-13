@@ -3,7 +3,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', '
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261353';
+const APP_VERSAO = '20261355';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -58,17 +58,26 @@ const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 const PAL = ['#35E19B','#5FB0FF','#FF7A4D','#C08BFF','#FFC24B','#4FD6C4','#FF6FA5','#8AD65E'];
+const AV_GRAD = ['linear-gradient(135deg,#6EE7B7,#34D399)','linear-gradient(135deg,#5EEAD4,#2DD4BF)','linear-gradient(135deg,#7DD3FC,#38BDF8)','linear-gradient(135deg,#A7F3D0,#5EEAD4)','linear-gradient(135deg,#BEF264,#4ADE80)','linear-gradient(135deg,#99F6E4,#60A5FA)'];
+const gradFor = s => { let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return AV_GRAD[h%AV_GRAD.length]; };
 const colorFor = s => { let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return PAL[h%PAL.length]; };
 const initials = n => String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 const avatarHTML = (p, size='md') => {
     const cls = size==='sm'?'avatar-sm':size==='lg'?'avatar-lg':'avatar-md';
-    const bg = colorFor(String(p?.id || p?.username || 'x'));
+    const bg = gradFor(String(p?.id || p?.username || 'x'));
     // se a foto não abrir (ex: formato do iPhone no Android), mostra a inicial em vez de um círculo vazio
     if (p?.avatar_url) return `<span class="avatar ${cls}" style="background:${bg}"><img src="${p.avatar_url}" data-ini="${initials(p?.display_name || p?.username || '?').replace(/[^\p{L}\p{N}]/gu, '')}" onerror="this.dataset.semFoto='1';this.replaceWith(document.createTextNode(this.dataset.ini||''))"></span>`;
     return `<span class="avatar ${cls}" style="background:${bg}">${initials(p?.display_name || p?.username || '?')}</span>`;
 };
 // Ícones de traço fino usados nos menus
 const ICO = {
+    phone:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
+    imagem:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/>',
+    enviarFora:'<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+    estrela:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
+    fixar:'<path d="M9 4h6l-1 5 3 3v2H7v-2l3-3-1-5zM12 14v6"/>',
+    prato:'<circle cx="12" cy="12" r="6"/><path d="M3 5v5a2 2 0 0 0 2 2V20M3 5v4M5 5v4M21 4c-1.5 0-2.5 2-2.5 5s1 3.5 2.5 3.5V20"/>',
+    camera:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
     peso:'<path d="M12 4v16M7 8h10M6 8l-3 7a3 3 0 0 0 6 0L6 8zM18 8l-3 7a3 3 0 0 0 6 0l-3-7z"/>',
     saude:'<path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 1 0-7.4 7.4L12 21l8.8-8.1a5.2 5.2 0 0 0 0-7.3z"/>',
     historico:'<path d="M3 16l5-5 4 3 8-8M15 6h6v6"/>',
@@ -106,6 +115,8 @@ const ICO = {
     coach:'<rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15.5h5"/>',
     alvo:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
 };
+// ícone de linha dentro de um texto (botões e menus)
+const icIn = (nome) => `<svg class="ic-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[nome] || ''}</svg>`;
 const icon = (nome) => `<svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICO[nome] || ''}</svg>`;
 
 const OBJETIVOS = [
@@ -2089,14 +2100,14 @@ function abrirTrocaSenha() {
             <label>Senha nova</label>
             <div class="pw-wrap">
                 <input type="password" id="pwNova" minlength="6" autocomplete="new-password">
-                <button type="button" class="pw-toggle" data-target="pwNova">👁</button>
+                <button type="button" class="pw-toggle" data-target="pwNova" aria-label="Mostrar senha">${icIn('olho')}</button>
             </div>
         </div>
         <div class="field">
             <label>Repita a senha nova</label>
             <div class="pw-wrap">
                 <input type="password" id="pwNova2" minlength="6" autocomplete="new-password">
-                <button type="button" class="pw-toggle" data-target="pwNova2">👁</button>
+                <button type="button" class="pw-toggle" data-target="pwNova2" aria-label="Mostrar senha">${icIn('olho')}</button>
             </div>
         </div>
         <div id="pwMsg"></div>
@@ -3474,9 +3485,9 @@ function escolherRetroDesafio(d, cards, aoFechar) {
         <button type="button" class="rs-mus rd-mus" data-rd="mus"><span class="rs-mus-capa">🎵</span><span class="rs-mus-tx"><b>Adicionar música</b><small>Opcional · toca nos stories e no post</small></span><span class="rd-mus-x">+</span></button>
         <div class="rs-sec">Onde publicar</div>
         <div class="rs-ondes">
-            <button type="button" class="on" data-onde="story">📱 Story<small>no Pulso</small></button>
-            <button type="button" data-onde="feed">🖼️ Feed<small>no Pulso</small></button>
-            <button type="button" data-onde="fora">📤 Instagram<small>e WhatsApp</small></button>
+            <button type="button" class="on" data-onde="story">${icIn('phone')}Story<small>no Pulso</small></button>
+            <button type="button" data-onde="feed">${icIn('imagem')}Feed<small>no Pulso</small></button>
+            <button type="button" data-onde="fora">${icIn('enviarFora')}Instagram<small>e WhatsApp</small></button>
         </div>
         <input class="rs-leg hidden" id="rdLegenda" maxlength="300" value="Minha retrospectiva do ${escapeHTML(d.nome || 'desafio')} no Pulso 💚" placeholder="Legenda do post (opcional)">
         <button type="button" class="rs-esc-ok" data-rd="ok"></button>
@@ -3662,7 +3673,7 @@ function escolherRetroStories(r, cards, aoFechar, musica = null) {
     const marcados = new Set(cards.map((_, k) => k));
     let comResumo = false, comMusica = !!musica;
     const onde = { story: true, feed: false, fora: false };
-    const ICO = { story: '📱', feed: '🖼️', fora: '📤' };
+    const ICO_ONDE = { story: icIn('phone'), feed: icIn('imagem'), fora: icIn('enviarFora') };
     // marcou "Instagram e WhatsApp": já começa a preparar as imagens e o vídeo
     let preT = null;
     const preaquecer = () => { if (!onde.fora) return; clearTimeout(preT); preT = setTimeout(() => { const esc = cards.filter((_, i) => marcados.has(i)); const l = comResumo ? [...esc, resumo] : esc; if (l.length) prepararForaRetro(l, r); }, 1200); };
@@ -3675,9 +3686,9 @@ function escolherRetroStories(r, cards, aoFechar, musica = null) {
         ${musica ? `<button type="button" class="rs-mus on" data-rs="mus"><span class="rs-mus-capa">${musica.capa ? `<img src="${escapeHTML(musica.capa)}" alt="">` : '🎵'}</span><span class="rs-mus-tx"><b>Com a música</b><small>${escapeHTML(musica.titulo || '')} · ${escapeHTML(musica.artista || '')}</small></span><span class="rs-tog"></span></button>` : ''}
         <div class="rs-sec">Onde publicar</div>
         <div class="rs-ondes">
-            <button type="button" class="on" data-onde="story">${ICO.story} Story<small>no Pulso</small></button>
-            <button type="button" data-onde="feed">${ICO.feed} Feed<small>no Pulso</small></button>
-            <button type="button" data-onde="fora">${ICO.fora} Instagram<small>e WhatsApp</small></button>
+            <button type="button" class="on" data-onde="story">${ICO_ONDE.story}Story<small>no Pulso</small></button>
+            <button type="button" data-onde="feed">${ICO_ONDE.feed}Feed<small>no Pulso</small></button>
+            <button type="button" data-onde="fora">${ICO_ONDE.fora}Instagram<small>e WhatsApp</small></button>
         </div>
         <input class="rs-leg hidden" id="rsLegenda" maxlength="300" value="Minha retrospectiva ${r.ano} no Pulso 💚" placeholder="Legenda do post (opcional)">
         <button type="button" class="rs-esc-ok" data-rs="ok"></button>
@@ -4817,7 +4828,7 @@ async function renderCompare() {
                     <button class="topbar-back" data-act="go-progress">←</button>
                     <div class="topbar-title">Antes e depois</div><div style="width:28px"></div>
                 </div>
-                <div class="grid-empty">Você precisa de pelo menos duas fotos registradas para montar a comparação.</div>
+                ${vazioAcao('camera', 'Falta uma foto para comparar', 'Registre pelo menos duas fotos do corpo para ver o antes e depois.')}
             </div>`;
         return;
     }
@@ -6677,7 +6688,7 @@ function renderInstall() {
             ${jaInstalado
                 ? '<div class="install-ok">✅ Você já está usando o Pulso instalado. Boa!</div>'
                 : `<p class="screen-sub">Colocando o Pulso na tela inicial, ele abre como um aplicativo: em tela cheia, sem a barra do navegador, e com ícone próprio.</p>
-                   <button class="btn-primary ${state.deferredPrompt ? '' : 'hidden'}" id="installNowBtn" data-act="do-install" style="margin-bottom:18px">📲 Instalar agora</button>`}
+                   <button class="btn-primary ${state.deferredPrompt ? '' : 'hidden'}" id="installNowBtn" data-act="do-install" style="margin-bottom:18px">${icIn('instalar')}Instalar agora</button>`}
 
             <div class="install-card${ios ? ' destaque' : ''}">
                 <h4>🍎 iPhone e iPad</h4>
@@ -6936,7 +6947,7 @@ async function renderMealHistory(uid, filtro = 'todas') {
     if (error) { body.innerHTML = `<p style="color:var(--danger-txt, var(--danger))">Erro: ${error.message}</p>`; return; }
     if (!data || data.length === 0) {
         body.innerHTML = isMe ? vazioAcao('alvo', 'Nenhuma refeição ainda', 'Com foto, a IA dá nota para o prato e vale ponto.', 'Registrar refeição', 'data-act="quick-kind" data-kind="meal"')
-            : '<div class="grid-empty">Nenhuma refeição para mostrar.</div>';
+            : vazioAcao('prato', 'Nenhuma refeição por aqui', 'Toque no + e registre um prato com foto. A IA dá a nota.');
         return;
     }
     const notas = data.filter(m => m.meal_score != null).map(m => Number(m.meal_score));
@@ -6954,7 +6965,7 @@ async function renderMealHistory(uid, filtro = 'todas') {
     const FILTROS = [['todas', 'Todas'], ['cafe', 'Café'], ['almoco', 'Almoço'], ['jantar', 'Jantar'], ['lanche', 'Lanche']];
     body.innerHTML = `${media != null ? `<div class="wk-summary">Nota média <b>${br(media)}</b></div>` : ''}
         <div class="ml-filtros">${FILTROS.map(([k, n]) => `<button type="button" class="${k === filtro ? 'on' : ''}" data-ml-f="${k}">${n}</button>`).join('')}</div>
-        ${lista.length ? `<div class="ml-grade">${lista.map(quad).join('')}</div>` : '<div class="grid-empty">Nenhuma refeição desse tipo ainda.</div>'}`;
+        ${lista.length ? `<div class="ml-grade">${lista.map(quad).join('')}</div>` : vazioAcao('prato', 'Nenhuma refeição desse tipo ainda', 'Quando registrar, ela aparece aqui.')}`;
     body.querySelector('.ml-filtros').addEventListener('click', e => { const b = e.target.closest('[data-ml-f]'); if (b) renderMealHistory(uid, b.dataset.mlF); });
 }
 
@@ -9483,7 +9494,7 @@ function renderPost(p) {
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>
                 </button>` : ''}
                 ${isMine ? `<span class="post-coment-off${p.comments_off ? '' : ' hidden'}">comentários desativados</span>` : ''}
-                ${isMine && rCount > 0 ? `<button class="post-btn ghost" data-act="see-likers" data-id="${p.id}">👀 Quem curtiu</button>` : ''}
+                ${isMine && rCount > 0 ? `<button class="post-btn ghost" data-act="see-likers" data-id="${p.id}">${icIn('olho')}Quem curtiu</button>` : ''}
                 <button class="post-btn post-salvar${state.salvos && state.salvos.has(p.id) ? ' on' : ''}" data-act="save-post" data-id="${p.id}" aria-label="Salvar">
                     <svg viewBox="0 0 24 24" fill="${state.salvos && state.salvos.has(p.id) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>
                 </button>
@@ -12752,8 +12763,8 @@ async function renderChallengeDetail(cid) {
             ${pedidosHTML}
             <div id="chEntrada"></div>
 
-            ${ch.status === 'encerrado' && ch.im_member ? `<button class="ch-ver-fim" data-act="ver-encerramento" data-id="${cid}">🏆 Ver o encerramento do desafio</button><button class="ch-ver-fim ch-ver-retro" data-act="ver-retro-desafio" data-id="${cid}">✨ Ver a retrospectiva do desafio</button>` : ''}
-            ${ch.status !== 'encerrado' && ch.im_member && state.profile && state.profile.is_admin ? `<button class="ch-ver-fim ch-previa-adm" data-act="previa-fim-desafio" data-id="${cid}">👀 Prévia do fim do desafio <small>só você vê</small></button>` : ''}
+            ${ch.status === 'encerrado' && ch.im_member ? `<button class="ch-ver-fim" data-act="ver-encerramento" data-id="${cid}">${icIn('medalha')}Ver o encerramento do desafio</button><button class="ch-ver-fim ch-ver-retro" data-act="ver-retro-desafio" data-id="${cid}">${icIn('estrela')}Ver a retrospectiva do desafio</button>` : ''}
+            ${ch.status !== 'encerrado' && ch.im_member && state.profile && state.profile.is_admin ? `<button class="ch-ver-fim ch-previa-adm" data-act="previa-fim-desafio" data-id="${cid}">${icIn('olho')}Prévia do fim do desafio <small>só você vê</small></button>` : ''}
             <div class="chart-card" id="chRanking">
                 <div class="chart-head"><span class="chart-title">Ranking</span>${Object.keys(ontemPos).length && ch.status === 'ativo' ? '<span class="chart-legend">▲▼ desde ontem</span>' : ''}</div>
                 ${semanaRank.length ? '<div class="rk-abas"><button class="on" data-rk="geral">Geral</button><button data-rk="semana">Esta semana</button></div>' : ''}
@@ -15530,7 +15541,7 @@ async function renderPainelDesafio(cidEscolhido) {
             <button class="btn-secondary" data-act="go-gerenciar" data-id="${ch.id}">Gerenciar</button>` : ''}
             <button class="btn-secondary" data-act="go-challenges-lista">Outros desafios</button>
         </div>
-        ${state.profile && state.profile.is_admin && !futuro ? `<button class="ch-ver-fim ch-previa-adm" data-act="previa-fim-desafio" data-id="${ch.id}">👀 Prévia do fim do desafio <small>só você vê</small></button>` : ''}
+        ${state.profile && state.profile.is_admin && !futuro ? `<button class="ch-ver-fim ch-previa-adm" data-act="previa-fim-desafio" data-id="${ch.id}">${icIn('olho')}Prévia do fim do desafio <small>só você vê</small></button>` : ''}
         <div id="chRegrasMembro" class="hidden">${regrasDesafioHTML(ch)}</div>
         </div>
     </div>`;
@@ -16355,7 +16366,7 @@ async function renderDepoimentos(uid, euSigo, nomeAlvo) {
         ${pendentes.length ? `<div class="dep-secao">Esperando sua aprovação (${pendentes.length})</div>${pendentes.map(x => cartao(x, true)).join('')}` : ''}
         ${publicados.length ? `${pendentes.length ? '<div class="dep-secao">Publicados</div>' : ''}${publicados.map(x => cartao(x, false)).join('')}`
             : (meuPendente ? '' : (meu ? vazioAcao('comentario', 'Nenhum depoimento ainda', 'Quando um amigo deixar um depoimento para você, ele aparece aqui para você aprovar.', 'Pedir um depoimento', 'data-act="dep-pedir"')
-                : (euSigo && !jaMandei ? '' : '<div class="grid-empty">Nenhum depoimento ainda.</div>')))}
+                : (euSigo && !jaMandei ? '' : vazioAcao('estrela', 'Nenhum depoimento ainda', 'Os depoimentos dos amigos aparecem aqui.'))))}
     `;
 }
 
@@ -17052,7 +17063,7 @@ function paintCoachChat() {
     const sug = $('#coachSuggestions');
     if (sug) {
         sug.innerHTML = state.coachHistory.length < 2
-            ? '<button class="sug-chip sug-pront" data-act="pront-agora">💬 Como estou hoje</button>' + COACH_SUGGESTIONS.map(s => `<button class="sug-chip" data-act="coach-suggest" data-q="${escapeHTML(s)}">${escapeHTML(s)}</button>`).join('')
+            ? '<button class="sug-chip sug-pront" data-act="pront-agora">' + icIn('coach') + 'Como estou hoje</button>' + COACH_SUGGESTIONS.map(s => `<button class="sug-chip" data-act="coach-suggest" data-q="${escapeHTML(s)}">${escapeHTML(s)}</button>`).join('')
             : '';
     }
 
@@ -18121,7 +18132,7 @@ async function renderUserProfile(uid) {
     const destaquesDele = trancado ? [] : await carregarDestaques(uid);
     let txtSeguir = iFollow ? 'Seguindo' : pedi ? 'Solicitado' : 'Seguir';
 
-    const gridHTML = state.profileGridHTML = posts.map(pp => gridThumb(pp)).join('') || `<div class="grid-empty">${oficial ? 'As novidades do app aparecem aqui.' : 'Nenhuma foto por aqui ainda.'}</div>`;
+    const gridHTML = state.profileGridHTML = posts.map(pp => gridThumb(pp)).join('') || `<div class="grid-empty grid-empty-cta vazio-acao">${icon(oficial ? 'sino' : 'imagem')}<b>${oficial ? 'As novidades do app aparecem aqui' : 'Nenhuma foto por aqui ainda'}</b><span>${oficial ? 'Tudo de novo no Pulso, explicado passo a passo.' : 'Quando postar, aparece aqui.'}</span></div>`;
 
     const { data: mostraBadges } = await sb.rpc('profile_shows_badges', { alvo: uid });
     // "Seguida por": quem você segue e também segue essa pessoa
@@ -18590,9 +18601,10 @@ document.addEventListener('click', async e => {
     }
     if (act === 'silenciar') { hidePostMenu(); alternarSilenciar(btn.dataset.uid, btn.dataset.name); return; }
     if (act === 'react') {
-        vibrar(8);
         const on = btn.classList.contains('on');
+        vibrar(on ? 6 : [10, 30, 14]);
         btn.classList.toggle('on');  // otimista
+        if (!on) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); setTimeout(() => btn.classList.remove('pop'), 500); }
         const span = btn.querySelector('span');
         span.textContent = Number(span.textContent) + (on ? -1 : 1);
 
@@ -20091,7 +20103,7 @@ async function loadComments(postId) {
     if (!list.isConnected) return;   // fechou os comentários antes de carregar
     if (error) { list.innerHTML = `<p style="color:var(--danger-txt, var(--danger))">Erro: ${escapeHTML(error.message)}</p>`; return; }
     if (!comments || comments.length === 0) {
-        list.innerHTML = '<p class="comments-empty">Nenhum comentário ainda. Seja o primeiro!</p>';
+        list.innerHTML = vazioAcao('comentario', 'Nenhum comentário ainda', 'Seja o primeiro a comentar.');
         return;
     }
     const eu = state.session.user.id;
@@ -20217,7 +20229,7 @@ function menuComentario(btn) {
     const donoPost = state.comentPost && state.comentPost.dono === eu;
     const opcoes = [];
     if (meu) opcoes.push(`<button class="post-menu-item" data-act="editar-comentario" data-id="${btn.dataset.id}">${icon('editar')}Editar</button>`);
-    if (donoPost && btn.dataset.raiz === '1') opcoes.push(`<button class="post-menu-item" data-act="fixar-comentario" data-id="${btn.dataset.id}" data-fixar="${btn.dataset.fixado === '1' ? '0' : '1'}">📌 ${btn.dataset.fixado === '1' ? 'Desafixar' : 'Fixar no topo'}</button>`);
+    if (donoPost && btn.dataset.raiz === '1') opcoes.push(`<button class="post-menu-item" data-act="fixar-comentario" data-id="${btn.dataset.id}" data-fixar="${btn.dataset.fixado === '1' ? '0' : '1'}">${icIn('fixar')}${btn.dataset.fixado === '1' ? 'Desafixar' : 'Fixar no topo'}</button>`);
     if (meu || donoPost) opcoes.push(`<button class="post-menu-item danger" data-act="apagar-comentario" data-id="${btn.dataset.id}" data-respostas="${btn.dataset.respostas}">${icon('lixo')}Apagar</button>`);
     if (donoPost && !meu) opcoes.push(`<button class="post-menu-item" data-act="ocultar-comentario" data-id="${btn.dataset.id}" data-ocultar="${btn.dataset.oculto === '1' ? '0' : '1'}">${icon('olho')}${btn.dataset.oculto === '1' ? 'Mostrar de novo' : 'Ocultar'}</button>`);
     if (!meu) opcoes.push(`<button class="post-menu-item" data-act="report-user" data-uid="${btn.dataset.uid}" data-name="${btn.dataset.nome}">${icon('bloquear')}Denunciar</button>`);
@@ -27905,7 +27917,7 @@ function folhaConcluir(s, hist, aoFechar, feitas, min) {
         <button type="button" class="x1-sw trf-pub" id="trStory"><span><b>Postar no story</b><small>${recordes.length ? 'Com o card do recorde. Você ajusta antes de publicar' : 'Você ajusta foto, filtro e card antes de publicar'}</small></span><i class="x1-tg" id="trStoryTg"></i></button>
         <p class="tr-erro" id="trErro" hidden></p>
         <div class="x1-duas"><button class="btn x1-btn ghost" data-x1f="fechar">Voltar</button><button class="btn x1-btn" id="trSalvar">Salvar treino</button></div>
-        ${musc && s.exercicios.length ? '<button class="trf-modelo" id="trModeloBtn">☆ Salvar estes exercícios como modelo</button>' : ''}
+        ${musc && s.exercicios.length ? '<button class="trf-modelo" id="trModeloBtn">' + icIn('estrela') + 'Salvar estes exercícios como modelo</button>' : ''}
         <button class="trf-apagar" id="trApagar">Apagar treino</button>`, 'trFim');
     f.querySelector('#trApagar').onclick = async () => {
         if (!(await confirmar('Apagar este treino? Nada vai ser salvo.', 'Apagar', true))) return;
