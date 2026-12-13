@@ -1,9 +1,29 @@
 // cartões do topo do feed que dependem do momento: não entram na foto salva do feed
+// ---- Topo do feed: no máximo 2 avisos por vez; ao fechar um, o próximo da fila aparece ----
+const ORDEM_AVISOS_FEED = ['pedidosSlot', 'convDesSlot', 'retroAnoSlot', 'fimDesSlot', 'desafioSlot', 'anivSlot', 'conviteSlot', 'prontSlot', 'retroSlot', 'semanaSlot', 'lembrancaSlot', 'resumoSlot'];
+const MAX_AVISOS_FEED = 2;
+function limitarAvisosFeed() {
+    let n = 0;
+    ORDEM_AVISOS_FEED.forEach(id => {
+        const el = document.getElementById(id); if (!el) return;
+        const tem = !!el.innerHTML.trim();
+        if (tem) n++;
+        el.classList.toggle('slot-fila', tem && n > MAX_AVISOS_FEED);
+    });
+}
+let avisosObs = null;
+function vigiarAvisosFeed() {
+    if (avisosObs) avisosObs.disconnect();
+    let t = null;
+    avisosObs = new MutationObserver(() => { clearTimeout(t); t = setTimeout(limitarAvisosFeed, 30); });
+    ORDEM_AVISOS_FEED.forEach(id => { const el = document.getElementById(id); if (el) avisosObs.observe(el, { childList: true, subtree: true, characterData: true }); });
+    limitarAvisosFeed();
+}
 const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', 'foraSlot', 'fimDesSlot'];
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261360';
+const APP_VERSAO = '20261361';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -71,6 +91,9 @@ const avatarHTML = (p, size='md') => {
 };
 // Ícones de traço fino usados nos menus
 const ICO = {
+    brilho: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+    trofeu: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+    bandeiraFim: '<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
     phone:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
     imagem:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/>',
     enviarFora:'<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
@@ -2916,7 +2939,7 @@ async function hydrateRetroFeed() {
         .gte('created_at', ini.toISOString()).lt('created_at', fim.toISOString());
     if (!count || !document.getElementById('retroSlot')) return;
     slot.innerHTML = `<div class="retro-aviso">
-        <span class="ra-emo">✨</span>
+        <span class="ra-emo">${icIn('brilho')}</span>
         <div><b>Seu ${NOME_MES[mes]} no Pulso está pronto</b><small>${count} ${count === 1 ? 'treino' : 'treinos'} e muito mais</small></div>
         <button class="btn-mini" data-act="retro-ver">Ver</button>
         <button class="lb-x" data-act="retro-fechar" aria-label="Fechar">×</button>
@@ -3637,7 +3660,7 @@ async function hydrateFimDesafioFeed() {
     const nm = p => p.id === uid ? 'Você' : escapeHTML(String(p.nome || '').split(' ')[0]);
     const o = pod.length >= 2 ? [pod[1], pod[0], pod[2]].filter(Boolean) : pod;
     alvo.innerHTML = `<div class="fdc-card"><button type="button" class="pdf-x" data-fdc="x" data-id="${ch.id}" aria-label="Fechar">×</button>
-        <div class="fdc-top"><span class="fdc-ic">🏆</span><span class="pdf-tx"><b>${escapeHTML(ch.name || 'O desafio')} acabou</b><small>${eu ? 'Você é o grande campeão do desafio! 👑' : `${escapeHTML(camp.nome || '')} venceu${e.minha_pos ? ` · você ficou em ${e.minha_pos}º` : ''}`}</small></span></div>
+        <div class="fdc-top"><span class="fdc-ic">${icIn('trofeu')}</span><span class="pdf-tx"><b>${escapeHTML(ch.name || 'O desafio')} acabou</b><small>${eu ? 'Você é o grande campeão do desafio! 👑' : `${escapeHTML(camp.nome || '')} venceu${e.minha_pos ? ` · você ficou em ${e.minha_pos}º` : ''}`}</small></span></div>
         <div class="fdc-pod">${o.map(p => `<div class="p${p.pos}">${avatarHTML({ id: p.id, display_name: p.nome, avatar_url: p.avatar }, 'sm')}<small>${nm(p)}</small><b>${p.pos}</b></div>`).join('')}</div>
         <div class="pdf-bts"><button type="button" class="pdf-ok pdf-ok-des" data-fdc="retro" data-id="${ch.id}">Ver a retrospectiva</button><button type="button" class="pdf-ver" data-fdc="res" data-id="${ch.id}">Ver o resultado</button></div></div>`;
 }
@@ -9241,7 +9264,8 @@ async function renderFeed() {
     state.feedBaseHtml = html;
     state.feedTopo = ((posts || [])[0] || {}).created_at || state.feedTopo || null;
     state.resgateEscolha = null;   // cada vez que o feed aparece (abrir, atualizar, voltar de outra aba), sorteia de novo
-    setTimeout(() => { observarVistosFeed(); hydrateForaFeed(); inserirResgatesFeed(posts); vigiarPostsNovos(); }, 300);
+    vigiarAvisosFeed();
+    setTimeout(() => { observarVistosFeed(); hydrateForaFeed(); inserirResgatesFeed(posts); vigiarPostsNovos(); vigiarAvisosFeed(); }, 300);
     // guarda o feed já com os cartões de cima preenchidos, para próxima abertura sair igualzinha
     setTimeout(() => {
         const fv = state.view === 'feed' && c.querySelector('.feed-view:not(.esq-wrap)');
@@ -9608,11 +9632,11 @@ function renderPost(p) {
             <div class="post-actions">
                 <button class="post-btn ${reacted?'on':''}" data-act="react" data-id="${p.id}">
                     <svg viewBox="0 0 24 24" fill="${reacted?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-                    <span>${rCount}</span>
+                    <span>${rCount || ''}</span>
                 </button>
                 <button class="post-btn" data-act="comment" data-id="${p.id}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                    <span>${cCount}</span>
+                    <span>${cCount || ''}</span>
                 </button>
                 ${p.visibility !== 'private' ? `<button class="post-btn" data-act="enviar-post" data-id="${p.id}" data-img="${escapeHTML(p.image_url || '')}" data-user="${escapeHTML(user.username || '')}" data-txt="${escapeHTML(String(p.caption || p.activity_type || '').slice(0, 60))}" data-vis="${escapeHTML(p.visibility || 'public')}" aria-label="Enviar">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>
@@ -12040,7 +12064,7 @@ async function hydrateSemanaFeed() {
         .gte('created_at', sem.ini.toISOString()).lt('created_at', sem.fimX.toISOString());
     if (!count || !document.getElementById('semanaSlot')) return;
     slot.innerHTML = `<div class="retro-aviso sem-aviso" data-act="semana-ver">
-        <span class="ra-emo">✨</span>
+        <span class="ra-emo">${icIn('brilho')}</span>
         <div><b>Sua semana no Pulso está pronta</b><small>${count} ${count === 1 ? 'treino' : 'treinos'}, seu corpo e seus recordes</small></div>
         <button class="btn-mini" data-act="semana-ver">Ver</button>
         <button class="lb-x" data-act="semana-fechar" aria-label="Fechar">×</button>
@@ -13862,9 +13886,17 @@ async function hydrateResumoSemana() {
     const d = await dadosDaSemana();
     state.resumoSemana = d;
     if (!document.getElementById('resumoSlot')) return;
+    if (!d.treinos && !d.pontos && !Number(d.aguaMediaL) && d.sono == null) {
+        slot.innerHTML = `<div class="dc-card resumo-card resumo-vazio">
+            <button class="dc-x" data-act="fechar-resumo" data-chave="${chave}" aria-label="Fechar">×</button>
+            <div class="dc-topo"><span class="dc-emo">${icIn('grafico')}</span><div><b>Sua semana começou</b><small>Bora para o 1º treino?</small></div></div>
+            <button class="btn-mini resumo-vazio-bt" data-act="quick-kind" data-kind="workout">Registrar treino</button>
+        </div>`;
+        return;
+    }
     slot.innerHTML = `<div class="dc-card resumo-card">
         <button class="dc-x" data-act="fechar-resumo" data-chave="${chave}" aria-label="Fechar">×</button>
-        <div class="dc-topo"><span class="dc-emo">📊</span><div><b>Resumo da semana</b><small>${d.ini.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} a ${new Date(Math.min(d.ini.getTime() + 6 * 86400000, Date.now())).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</small></div></div>
+        <div class="dc-topo"><span class="dc-emo">${icIn('grafico')}</span><div><b>Resumo da semana</b><small>${d.ini.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} a ${new Date(Math.min(d.ini.getTime() + 6 * 86400000, Date.now())).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</small></div></div>
         <div class="resumo-grade">
             <div><b>${d.treinos}<small>/${d.meta}</small></b><span>treinos</span><em>${difTxt(d.treinos, d.treinosAnt)}</em></div>
             <div><b>${d.pontos}</b><span>pontos</span><em>${difTxt(d.pontos, d.pontosAnt)}</em></div>
@@ -15025,7 +15057,7 @@ async function hydrateDesafiosFeed() {
         const medalhas = ['🥇', '🥈', '🥉'];
         html += `<div class="dc-card dc-podio" data-act="open-challenge" data-id="${ch.id}">
             <button class="dc-x" data-act="dispensar-card" data-chave="pulso-podio-${ch.id}" aria-label="Fechar">×</button>
-            <div class="dc-topo"><span class="dc-emo">🏁</span><div><b>${escapeHTML(ch.name)} terminou</b><small>${minhaPos ? `Você ficou em ${minhaPos}º de ${r.length}` : 'Veja como ficou'}</small></div></div>
+            <div class="dc-topo"><span class="dc-emo">${icIn('bandeiraFim')}</span><div><b>${escapeHTML(ch.name)} terminou</b><small>${minhaPos ? `Você ficou em ${minhaPos}º de ${r.length}` : 'Veja como ficou'}</small></div></div>
             <div class="dc-podio-lista">${r.slice(0, 3).map((u, i) => `<div class="dc-podio-item${u.user_id === state.session.user.id ? ' eu' : ''}">
                 <span class="dc-medalha">${medalhas[i]}</span>${avatarHTML({ id: u.user_id, display_name: u.display_name, avatar_url: u.avatar_url }, 'sm')}
                 <span class="dc-podio-nome">${u.user_id === state.session.user.id ? 'Você' : escapeHTML(String(u.display_name || '').split(' ')[0])}</span>
@@ -15045,7 +15077,7 @@ async function hydrateDesafiosFeed() {
             : (dias <= 1 ? 'Termina hoje' : `Termina em ${dias} dias`);
         html += `<div class="dc-card" data-act="open-challenge" data-id="${ch.id}">
             <button class="dc-x" data-act="dispensar-card" data-chave="pulso-desafio-${ch.id}" aria-label="Fechar">×</button>
-            <div class="dc-topo"><span class="dc-emo">🏆</span><div><b>${escapeHTML(ch.name)} ${ch.status === 'futuro' ? 'vem aí' : 'está rolando'}</b><small>${quando}</small></div></div>
+            <div class="dc-topo"><span class="dc-emo">${icIn('trofeu')}</span><div><b>${escapeHTML(ch.name)} ${ch.status === 'futuro' ? 'vem aí' : 'está rolando'}</b><small>${quando}</small></div></div>
             <div class="dc-rodape">
                 <div class="dc-social"><span class="dc-avatares">${avataresAmigos(amigos[ch.id])}</span><span>${provaSocial(ch, amigos[ch.id])}</span></div>
                 ${botaoEntrarDesafio(ch, pedidos[ch.id])}
@@ -18701,13 +18733,13 @@ document.addEventListener('click', async e => {
         btn.classList.toggle('on');  // otimista
         if (!on) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); setTimeout(() => btn.classList.remove('pop'), 500); }
         const span = btn.querySelector('span');
-        span.textContent = Number(span.textContent) + (on ? -1 : 1);
+        span.textContent = (Number(span.textContent) + (on ? -1 : 1)) || '';
 
         if (on) {
             await sb.from('reactions').delete().match({ post_id:id, user_id:state.session.user.id, reaction:'❤️' });
         } else {
             const { error } = await sb.from('reactions').insert({ post_id:id, user_id:state.session.user.id, reaction:'❤️' });
-            if (error) { btn.classList.remove('on'); span.textContent = Number(span.textContent) - 1; toast('Erro ao reagir', 'err'); }
+            if (error) { btn.classList.remove('on'); span.textContent = (Number(span.textContent) - 1) || ''; toast('Erro ao reagir', 'err'); }
         }
     } else if (act === 'comment') {
         openCommentSheet(id);
@@ -20366,7 +20398,7 @@ async function apagarComentarioComDesfazer(id, respostas) {
         if (sheet && sheet.dataset.postId) {
             loadComments(sheet.dataset.postId);
             const countSpan = document.querySelector(`.post[data-post-id="${sheet.dataset.postId}"] [data-act="comment"] span`);
-            if (countSpan) countSpan.textContent = String(Math.max(0, Number(countSpan.textContent) - 1 - (Number(respostas) || 0)));
+            if (countSpan) countSpan.textContent = Math.max(0, Number(countSpan.textContent) - 1 - (Number(respostas) || 0)) || '';
         }
     }, 5000);
 }
@@ -23384,9 +23416,9 @@ function destaquesHTML(lista, uid, { temArquivo = true } = {}) {
         const cor = corCapa || (itens.find(i => !i.image_url) || {}).background_color || STORY_BG_PADRAO;
         // se a foto da capa não existir mais, tenta a próxima do destaque; sem nenhuma, fica a cor
         const q = fotos[0] === h.cover_url && String(h.cover_url).includes('#q=') ? capaEnq(h.cover_url) : null;
-        const img = !corCapa && fotos.length ? `<img src="${capaBase(fotos[0])}" alt="" data-alt="${fotos.slice(1).join('|')}" onerror="capaFalhou(this)"${q ? ` style="object-position:${q.x}% ${q.y}%;transform:scale(${q.s})"` : ''}>` : '';
+        const img = !corCapa && fotos.length ? `<img src="${capaBase(fotos[0])}" alt="" data-alt="${fotos.slice(1).join('|')}" onload="this.parentNode.classList.remove('carregando')" onerror="capaFalhou(this)"${q ? ` style="object-position:${q.x}% ${q.y}%;transform:scale(${q.s})"` : ''}>` : '';
         return `<button class="destaque" data-act="abrir-destaque" data-id="${h.id}" data-uid="${uid}">
-            <span class="destaque-capa" style="background:${cor}">${img}</span>
+            <span class="destaque-capa${img ? ' carregando' : ''}" style="background:${cor}">${img}</span>
             <span class="destaque-nome">${escapeHTML(h.title)}</span>
         </button>`;
     }).join('')}${novo}</div>`;
@@ -23433,7 +23465,7 @@ function ligarReordenarDestaques() {
 }
 function capaFalhou(img) {
     const resto = (img.dataset.alt || '').split('|').filter(Boolean);
-    if (!resto.length) { img.remove(); return; }
+    if (!resto.length) { const capa = img.parentNode; img.remove(); if (capa) capa.classList.remove('carregando'); return; }
     img.dataset.alt = resto.slice(1).join('|');
     img.style.cssText = '';
     img.src = capaBase(resto[0]);
