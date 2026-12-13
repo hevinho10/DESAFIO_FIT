@@ -3,7 +3,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', '
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261357';
+const APP_VERSAO = '20261358';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -9364,7 +9364,7 @@ document.addEventListener('click', e => {
     marcarVistoFeed(b.dataset.perdido); openPostSheet(b.dataset.perdido); evento('perdido_abriu', {});
 });
 
-// ===== Resgate no feed: o post de até 10 dias de quem você segue, que ficou lá embaixo, sobe uma vez =====
+// ===== Resgate no feed: o post de até 15 dias de quem você segue, que ficou lá embaixo, sobe uma vez =====
 // 1 no topo e 1 lá pelo 8º post; sorteia de novo cada vez que o feed aparece; cada post volta até 3 vezes por dia;
 // curtiu ou comentou, não volta mais. O feed continua do mais recente para o mais antigo.
 const chaveResgate = () => 'pulso-resgate-' + state.session.user.id;
@@ -9375,12 +9375,11 @@ async function inserirResgatesFeed(postsPagina) {
     if (!state.resgateEscolha) {
         state.resgateEscolha = (async () => {
             const pag = postsPagina || [];
-            const maisVelhoDaPagina = pag.length ? pag[pag.length - 1].created_at : new Date().toISOString();
             const [{ data }, sigo] = await Promise.all([
                 sb.from('posts').select(`id, kind, caption, image_url, activity_type, duration_min, distance_km, muscle_groups, meal_slot, weight_kg, created_at, user_id, visibility, meal_score, meta, comments_off, pinned_at, meal_analysis, achievement_code,
                     user:profiles!user_id!inner (id, username, display_name, avatar_url), reactions (id, user_id), comments (id, user_id)`)
                     .neq('kind', 'story').neq('kind', 'weight').neq('kind', 'meal').eq('in_feed', true).eq('archived', false)
-                    .lt('created_at', maisVelhoDaPagina).gt('created_at', new Date(Date.now() - 10 * 86400000).toISOString())
+                    .gt('created_at', new Date(Date.now() - 15 * 86400000).toISOString())
                     .order('created_at', { ascending: false }).limit(80),
                 seguidosFeed(),
             ]);
@@ -9388,9 +9387,10 @@ async function inserirResgatesFeed(postsPagina) {
             const hoje = hojeISO();
             let vezes = {}; try { vezes = JSON.parse(lsGet(chaveResgate()) || '{}') || {}; } catch (_) {}
             const nHoje = id => { const v = vezes[id]; return v && typeof v === 'object' && v.d === hoje ? v.n : 0; };
-            const naPagina = new Set(pag.map(p => p.id));
-            const cands = filtrarBloqueados(data || []).filter(p => p.user_id !== eu && sigo.has(p.user_id) && !naPagina.has(p.id) && !estaSilenciado(p.user_id)
-                && !(p.meta && p.meta.novidade)
+            // os 4 primeiros já estão à vista; do 5º para baixo (ou fora da página) pode subir, mudando de lugar
+            const noTopo = new Set(pag.slice(0, 4).map(p => p.id));
+            const cands = filtrarBloqueados(data || []).filter(p => p.user_id !== eu && sigo.has(p.user_id) && !noTopo.has(p.id) && !estaSilenciado(p.user_id)
+                && !(p.meta && p.meta.novidade) && p.kind !== 'achievement' && !p.achievement_code
                 && !(p.reactions || []).some(r => r.user_id === eu) && !(p.comments || []).some(c => c.user_id === eu)
                 && nHoje(p.id) < 3);
             // sorteia: cada abertura do app traz outros
@@ -9413,6 +9413,8 @@ async function inserirResgatesFeed(postsPagina) {
     const html = p => renderPost(p).replace(/^(\s*<article class="post)/, '$1 resgatado');
     // tira resgatados de uma escolha anterior (o feed pode ter ficado na tela)
     alvo.querySelectorAll('article.post.resgatado').forEach(el => { if (!escolhidos.find(p => p.id === el.dataset.postId)) el.remove(); });
+    // se o escolhido já está mais abaixo na página, ele muda de lugar (não aparece duas vezes)
+    escolhidos.forEach(p => alvo.querySelectorAll(`article.post:not(.resgatado)[data-post-id="${p.id}"]`).forEach(el => el.remove()));
     // topo
     if (escolhidos[0] && !alvo.querySelector(`article.post.resgatado[data-post-id="${escolhidos[0].id}"]`)) alvo.insertAdjacentHTML('afterbegin', html(escolhidos[0]));
     // lá pelo 8º post
