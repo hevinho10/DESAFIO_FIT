@@ -3,7 +3,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', '
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261348';
+const APP_VERSAO = '20261349';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -1310,7 +1310,7 @@ document.addEventListener('click', e => {
 async function renderAdmin() {
     const c = $('#viewContainer');
     if (!state.profile.is_admin) {
-        c.innerHTML = '<div class="view"><p style="color:var(--danger)">Acesso restrito.</p></div>';
+        c.innerHTML = '<div class="view"><p style="color:var(--danger-txt, var(--danger))">Acesso restrito.</p></div>';
         return;
     }
     c.innerHTML = '<div class="view"><div class="spinner"></div></div>';
@@ -1329,7 +1329,7 @@ async function renderAdmin() {
         && a.last_seen_at && Date.now() - new Date(a.last_seen_at) > 15 * 86400000)
         .sort((x, y) => new Date(x.last_seen_at) - new Date(y.last_seen_at));
 
-    if (ovErr) { c.innerHTML = `<div class="view"><p style="color:var(--danger)">Erro: ${ovErr.message}</p></div>`; return; }
+    if (ovErr) { c.innerHTML = `<div class="view"><p style="color:var(--danger-txt, var(--danger))">Erro: ${ovErr.message}</p></div>`; return; }
     const o = ov?.[0] || {};
 
     const usersHTML = (users || []).map((u, i) => {
@@ -1374,7 +1374,7 @@ async function renderAdmin() {
             </div>
             <div class="health-card" style="text-align:center">
                 <span class="hc-title">⚡ Pontos distribuídos (todo o histórico)</span>
-                <div style="font-family:var(--ff-display); font-size:28px; font-weight:700; color:var(--vital); margin-top:8px">
+                <div style="font-family:var(--ff-display); font-size:28px; font-weight:700; color:var(--vital-txt, var(--vital)); margin-top:8px">
                     ${Math.round(o.pontos_distribuidos_total||0)}
                 </div>
             </div>
@@ -1546,7 +1546,7 @@ function openPeopleSheet(titulo, subtitulo, carregar) {
     carregar().then(({ data, error }) => {
         const body = document.getElementById('peopleBody');
         if (!body) return;
-        if (error) { body.innerHTML = `<p style="color:var(--danger)">Erro: ${error.message}</p>`; return; }
+        if (error) { body.innerHTML = `<p style="color:var(--danger-txt, var(--danger))">Erro: ${error.message}</p>`; return; }
         if (!data || data.length === 0) { body.innerHTML = '<div class="log-empty">Ninguém ainda.</div>'; return; }
         body.innerHTML = data.map(u => `<div class="follow-row" data-act="view-user" data-uid="${u.id}">
             ${avatarHTML(u, 'sm')}
@@ -5287,7 +5287,7 @@ async function renderAchievements(uid) {
     ]);
     const compartilhadas = new Set((jaCompartilhadas || []).map(r => r.code));
     if (!$('#profileTabBody')) return;
-    if (error) { body.innerHTML = `<p style="color:var(--danger)">Erro: ${error.message}</p>`; return; }
+    if (error) { body.innerHTML = `<p style="color:var(--danger-txt, var(--danger))">Erro: ${error.message}</p>`; return; }
 
     // só o que a pessoa já conquistou: nada de cadeado nem "falta X"
     const ganhas = [...agruparNiveis((data || []).filter(a => !conqTrivial(a))), ...extras].filter(a => a.ok);
@@ -6162,7 +6162,7 @@ function renderSearch() {
         timer = setTimeout(async () => {
             const { data, error } = await sb.rpc('search_profiles', { q });
             if (!$('#searchResults')) return;
-            if (error) { box.innerHTML = `<p style="color:var(--danger)">Erro: ${escapeHTML(error.message)}</p>`; return; }
+            if (error) { box.innerHTML = `<p style="color:var(--danger-txt, var(--danger))">Erro: ${escapeHTML(error.message)}</p>`; return; }
             if (!data || data.length === 0) { box.innerHTML = '<div class="log-empty">Ninguém encontrado com esse nome.</div>'; return; }
             box.innerHTML = data.map(u => linhaPessoaBusca(u, false)).join('');
         }, 350);
@@ -6266,7 +6266,7 @@ async function renderNotifications() {
     };
     const box = $('#notifList');
     if (!box) return;
-    if (error) { box.innerHTML = `<p style="color:var(--danger)">Erro: ${error.message}</p>`; return; }
+    if (error) { box.innerHTML = `<p style="color:var(--danger-txt, var(--danger))">Erro: ${error.message}</p>`; return; }
     const pedidosHTML = (pedidos && pedidos.length) ? `<div class="freq-box">
         <div class="freq-titulo"><span>Pedidos para seguir você</span>${pedidos.length > 1 ? `<button class="btn-mini" data-act="aprovar-todos">Aprovar todos</button>` : ''}</div>
         ${pedidos.map(u => `<div class="freq-row" data-act="view-user" data-uid="${u.id}">
@@ -6876,7 +6876,7 @@ async function renderPaginaConfig(page) {
         const { data, error } = await sb.rpc('my_followers_story_visibility');
         const body = document.getElementById('cfgBody');
         if (!body) return;
-        if (error) { body.innerHTML = `<p style="color:var(--danger)">Erro: ${escapeHTML(error.message)}</p>`; return; }
+        if (error) { body.innerHTML = `<p style="color:var(--danger-txt, var(--danger))">Erro: ${escapeHTML(error.message)}</p>`; return; }
         body.innerHTML = (data && data.length) ? `<div class="cfg-grupo">${data.map(u => `<button class="cfg-pessoa" data-act="toggle-hide-story" data-uid="${u.id}" data-on="${u.hidden ? '1' : '0'}">
             ${avatarHTML(u, 'sm')}
             <span class="cfg-pessoa-txt"><b>${escapeHTML(u.display_name)}</b><small>@${escapeHTML(u.username)}</small></span>
@@ -6907,7 +6907,7 @@ async function renderMealHistory(uid, filtro = 'todas') {
     const { data, error } = await qRef.order('created_at', { ascending: false }).limit(90);
 
     if (!$('#profileTabBody')) return;
-    if (error) { body.innerHTML = `<p style="color:var(--danger)">Erro: ${error.message}</p>`; return; }
+    if (error) { body.innerHTML = `<p style="color:var(--danger-txt, var(--danger))">Erro: ${error.message}</p>`; return; }
     if (!data || data.length === 0) {
         body.innerHTML = isMe ? vazioAcao('alvo', 'Nenhuma refeição ainda', 'Com foto, a IA dá nota para o prato e vale ponto.', 'Registrar refeição', 'data-act="quick-kind" data-kind="meal"')
             : '<div class="grid-empty">Nenhuma refeição para mostrar.</div>';
@@ -7091,7 +7091,7 @@ async function renderWorkoutHistory(uid, ano, mes) {
     const { data, error } = await filtro(sb.from('posts').select(campos).eq('user_id', uid).eq('kind', 'workout'))
         .gte('created_at', ini.toISOString()).lt('created_at', fim.toISOString()).order('created_at', { ascending: true }).limit(200);
     if (!$('#profileTabBody') || !state.calTreino || state.calTreino.mes !== mes || state.calTreino.ano !== ano) return;
-    if (error) { body.innerHTML = `<p style="color:var(--danger)">Erro: ${error.message}</p>`; return; }
+    if (error) { body.innerHTML = `<p style="color:var(--danger-txt, var(--danger))">Erro: ${error.message}</p>`; return; }
     const lista = data || [];
     state.wkDados = state.wkDados || {};
     lista.forEach(w => { state.wkDados[w.id] = w; });
@@ -7635,7 +7635,7 @@ async function renderMessages() {
     </div>`;
 
     if (error) {
-        html += `<p style="color:var(--danger); padding:12px 4px">Erro ao carregar conversas: ${error.message}</p>`;
+        html += `<p style="color:var(--danger-txt, var(--danger)); padding:12px 4px">Erro ao carregar conversas: ${error.message}</p>`;
     } else if (!convs || convs.length === 0) {
         html += `<div class="conv-section-label">Pessoas</div>
             ${vazioAcao('mensagem', 'Nenhuma conversa ainda', 'Abra o perfil de alguém e toque em Mensagem.', 'Encontrar pessoas', 'data-act="m-go" data-view="search"')}`;
@@ -7770,7 +7770,7 @@ async function renderChat(conversationId, otherUser) {
         state.chatMessages = await loadChatMessages(conversationId);
         await carregarExtrasDoChat(conversationId);
     } catch (error) {
-        const bx = $('#chatMessages'); if (bx) bx.innerHTML = `<p style="color:var(--danger)">Erro: ${error.message}</p>`;
+        const bx = $('#chatMessages'); if (bx) bx.innerHTML = `<p style="color:var(--danger-txt, var(--danger))">Erro: ${error.message}</p>`;
         return;
     }
     paintChatMessages();
@@ -8918,7 +8918,7 @@ async function renderFeed() {
             else if (!c.querySelector('.feed-view')) c.innerHTML = '<div class="view"><div class="feed-offline">Sem internet agora. Puxe para baixo para tentar de novo.</div></div>';
             return;
         }
-        c.innerHTML = `<div class="view"><p style="color:var(--danger)">Erro ao carregar: ${error.message}</p></div>`; return;
+        c.innerHTML = `<div class="view"><p style="color:var(--danger-txt, var(--danger))">Erro ao carregar: ${error.message}</p></div>`; return;
     }
 
     // Busca os perfis dos autores dos stories numa consulta separada
@@ -12404,7 +12404,7 @@ async function renderChallengeDetail(cid) {
 
     const { data: all } = await sb.rpc('list_challenges');
     const ch = (all || []).find(x => x.id === cid);
-    if (!ch) { c.innerHTML = '<div class="view"><p style="color:var(--danger)">Desafio não encontrado.</p></div>'; return; }
+    if (!ch) { c.innerHTML = '<div class="view"><p style="color:var(--danger-txt, var(--danger))">Desafio não encontrado.</p></div>'; return; }
 
     // Quem não participa não vê ranking nem progresso: só a vitrine
     const podeVerDentro = ch.im_member || ch.created_by === state.session.user.id || state.profile.is_admin;
@@ -14415,7 +14415,7 @@ async function abrirListaDePosts(ids, inicio) {
         `).in('id', ids);
     const lista = v.querySelector('.pv-lista');
     if (!lista) return;
-    if (error) { lista.innerHTML = `<p style="color:var(--danger)">${escapeHTML(msgErro(error))}</p>`; return; }
+    if (error) { lista.innerHTML = `<p style="color:var(--danger-txt, var(--danger))">${escapeHTML(msgErro(error))}</p>`; return; }
     const posts = (data || []).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     lista.innerHTML = posts.map(p => renderPost(p)).join('') || '<div class="log-empty">Nada por aqui.</div>';
     const alvo = lista.querySelector(`.post[data-post-id="${inicio}"]`);
@@ -17043,10 +17043,10 @@ async function renderHealth() {
 
     // Cor do IMC
     const imcColor = !h.imc ? 'var(--ink-dim)'
-        : h.imc < 18.5 ? 'var(--info)'
-        : h.imc < 25 ? 'var(--vital)'
-        : h.imc < 30 ? 'var(--gold)'
-        : 'var(--effort)';
+        : h.imc < 18.5 ? 'var(--info-txt, var(--info))'
+        : h.imc < 25 ? 'var(--vital-txt, var(--vital))'
+        : h.imc < 30 ? 'var(--gold-txt, var(--gold))'
+        : 'var(--effort-txt, var(--effort))';
 
     // Delta de medidas
     function delta(field) {
@@ -17903,7 +17903,7 @@ async function renderActivityLog() {
         else q = q.eq('kind', filter);
 
         const { data: posts, error } = await q;
-        if (error) { list.innerHTML = `<p style="color:var(--danger)">Erro: ${error.message}</p>`; return; }
+        if (error) { list.innerHTML = `<p style="color:var(--danger-txt, var(--danger))">Erro: ${error.message}</p>`; return; }
         if (!posts || posts.length === 0) {
             list.innerHTML = `<div class="grid-empty grid-empty-cta">${icon('historico')}<b>Nada registrado aqui ainda</b><span>Toque no + embaixo para registrar um treino, refeição, água, sono ou peso.</span></div>`;
             return;
@@ -17991,7 +17991,7 @@ async function renderUserProfile(uid) {
 
     const { data: p, error } = await sb.from('profiles').select('*').eq('id', uid).maybeSingle();
     if (error || !p) {
-        c.innerHTML = '<div class="view"><p style="color:var(--danger)">Usuário não encontrado.</p></div>';
+        c.innerHTML = '<div class="view"><p style="color:var(--danger-txt, var(--danger))">Usuário não encontrado.</p></div>';
         return;
     }
 
@@ -20001,7 +20001,7 @@ async function loadComments(postId) {
     let { data: comments, error } = await sb.rpc('post_comments_v2', { pid: postId });
     if (error) ({ data: comments, error } = await sb.rpc('post_comments', { pid: postId }));
     if (!list.isConnected) return;   // fechou os comentários antes de carregar
-    if (error) { list.innerHTML = `<p style="color:var(--danger)">Erro: ${escapeHTML(error.message)}</p>`; return; }
+    if (error) { list.innerHTML = `<p style="color:var(--danger-txt, var(--danger))">Erro: ${escapeHTML(error.message)}</p>`; return; }
     if (!comments || comments.length === 0) {
         list.innerHTML = '<p class="comments-empty">Nenhum comentário ainda. Seja o primeiro!</p>';
         return;
@@ -23667,7 +23667,7 @@ function abrirQuemViuStory() {
     req.then(({ data, error }) => {
         const body = document.getElementById('peopleBody');
         if (!body) return;
-        if (error) { body.innerHTML = `<p style="color:var(--danger)">Erro: ${escapeHTML(error.message)}</p>`; return; }
+        if (error) { body.innerHTML = `<p style="color:var(--danger-txt, var(--danger))">Erro: ${escapeHTML(error.message)}</p>`; return; }
         if (!data || !data.length) { body.innerHTML = '<div class="log-empty">Ninguém viu ainda.</div>'; return; }
         body.innerHTML = data.map(u => `<div class="follow-row" data-act="view-user" data-uid="${u.id}">
             ${avatarHTML(u, 'sm')}
