@@ -5,7 +5,7 @@
 // ============================================================
 
 const CACHE = 'pulso-v104';
-const V = '20261355'; // mesma versão do ?v= do index.html
+const V = '20261356'; // mesma versão do ?v= do index.html
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js';
 const ESTATICOS = [
   './',
@@ -160,6 +160,7 @@ self.addEventListener('push', event => {
       icon: dados.icon || (ofensiva ? './chama-192.png' : './icon-192.png'),
       badge: dados.badge || './icon-192.png',
       ...(ofensiva && !String(dados.tag).startsWith('ofensiva-manha') ? { image: './ofensiva-banner.jpg' } : {}),
+      ...(String(dados.tag || '').startsWith('retroano') ? { image: './retro-banner.jpg' } : {}),
       tag: dados.tag || 'pulso',
       renotify: false,
       data: { url: dados.url || './' },

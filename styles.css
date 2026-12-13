@@ -8002,3 +8002,11 @@ img.foto-falhou{ opacity:0; }
 
 /* avatar sem foto: inicial escura sobre o degradê */
 .avatar{ color:#062016; }
+
+/* ---- Montar treino: botões claros no modo claro + "Mostrar menos" ---- */
+.mod-cat-t .mod-menos{ margin-left:auto; background:none; border:0; padding:4px 2px; font:inherit; font-size:12px; font-weight:600; color:rgb(var(--c)); cursor:pointer; }
+:root[data-theme="light"] .mod-cat .mod-t{ background:#F6F8F7; border-color:rgba(16,21,18,.07); }
+:root[data-theme="light"] .mod-cat .mod-t.on{ background:rgba(var(--c),.12); border-color:rgb(var(--c)); }
+:root[data-theme="light"] .mod-cat{ background:linear-gradient(150deg, rgba(var(--c),.06), #FFF 58%); }
+:root[data-theme="light"] .mod-cat-t .mod-menos{ filter:brightness(.72) saturate(1.2); }
+:root[data-theme="light"] .mod-t.on b, :root[data-theme="light"] .mod-mais b{ filter:brightness(.72) saturate(1.2); }

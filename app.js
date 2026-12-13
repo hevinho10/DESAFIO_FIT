@@ -3,7 +3,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', '
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261355';
+const APP_VERSAO = '20261356';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -181,13 +181,15 @@ const INTENSITY = {
     'Vôlei':0.9,'Basquete':1.0,'Beach tennis':0.9,'Tênis':0.9,
     'Jiu-jitsu':1.0,'Muay thai':1.0,'Boxe':1.0,
     'Trilha':0.8,'Skate':0.8,'Surf':0.9,
+    'Hidroginástica':0.7,'Futevôlei':0.9,'Padel':0.9,'Handebol':1.0,'Judô':1.0,'Karatê':1.0,'Capoeira':1.0,'Zumba':0.8,
+    'Patins':0.8,'Mountain bike':1.0,'Stand up':0.8,'Escalada':1.0,
     'Outro':0.8
 };
 
 // Distância (e ritmo) ou grupos musculares, para o selo do post
-const ATIVIDADES_COM_KM = ['Corrida', 'Caminhada', 'Ciclismo', 'Natação', 'Futebol', 'Spinning', 'Remo', 'Trilha'];
+const ATIVIDADES_COM_KM = ['Corrida', 'Caminhada', 'Ciclismo', 'Natação', 'Futebol', 'Spinning', 'Remo', 'Trilha', 'Patins', 'Mountain bike', 'Stand up'];
 // distância: valor inicial e passo do contador por atividade
-const KM_PADRAO = { 'Corrida': [3, 0.5], 'Caminhada': [2, 0.5], 'Futebol': [5, 0.5], 'Ciclismo': [10, 1], 'Natação': [1, 0.25], 'Spinning': [15, 1], 'Remo': [2, 0.5], 'Trilha': [5, 0.5] };
+const KM_PADRAO = { 'Corrida': [3, 0.5], 'Caminhada': [2, 0.5], 'Futebol': [5, 0.5], 'Ciclismo': [10, 1], 'Natação': [1, 0.25], 'Spinning': [15, 1], 'Remo': [2, 0.5], 'Trilha': [5, 0.5], 'Patins': [5, 0.5], 'Mountain bike': [15, 1], 'Stand up': [2, 0.5] };
 // grupos novos contam nas categorias antigas (equilíbrio muscular e coach)
 const GRUPO_CATEGORIA = { 'Bíceps': 'Braços', 'Tríceps': 'Braços', 'Quadríceps': 'Pernas', 'Posterior': 'Pernas', 'Panturrilha': 'Pernas', 'Lombar': 'Costas' };
 const categoriasMusculares = lista => [...new Set((lista || []).map(g => GRUPO_CATEGORIA[g] || g))];
@@ -205,6 +207,9 @@ const COR_ATIVIDADE = {
     'Vôlei': '95,176,255', 'Basquete': '255,140,60', 'Beach tennis': '250,204,21', 'Tênis': '163,230,53',
     'Jiu-jitsu': '240,110,160', 'Muay thai': '240,110,160', 'Boxe': '240,110,160',
     'Trilha': '132,204,22', 'Skate': '148,163,184', 'Surf': '64,200,230',
+    'Hidroginástica': '64,200,230', 'Futevôlei': '95,176,255', 'Padel': '250,204,21', 'Handebol': '95,176,255',
+    'Judô': '240,110,160', 'Karatê': '240,110,160', 'Capoeira': '240,110,160', 'Zumba': '240,110,160',
+    'Patins': '45,212,191', 'Mountain bike': '132,204,22', 'Stand up': '64,200,230', 'Escalada': '255,166,92',
 };
 // No tema claro, as cores mais apagadas ganham um tom mais forte para não sumirem no branco
 const COR_CLARO = { '53,225,155': '20,165,116', '255,194,75': '206,142,10', '64,200,230': '16,148,186', '95,176,255': '40,118,214',
@@ -3081,7 +3086,8 @@ async function talvezPerguntarPausa() {
 const retroAnoAtual = () => new Date().getFullYear();
 function retroAnoLiberada() {
     const h = new Date();
-    if (h.getMonth() === 11 && h.getDate() >= 20) return true;   // aparece para todo mundo de 20 a 31/12
+    // aparece para todo mundo de 15/12 às 12:30 (Brasília, 15:30 UTC) até 31/12
+    if (h.getTime() >= Date.UTC(h.getFullYear(), 11, 15, 15, 30) && h.getMonth() === 11) return true;
     return !!(state.profile && state.profile.is_admin && lsGet('pulso-retroano-previa') === '1');
 }
 function retroAnoAvisoHTML(onde) {
@@ -7111,7 +7117,9 @@ const WORKOUT_EMOJI = {
     'Musculação':'🏋️', 'Corrida':'🏃', 'Caminhada':'🚶', 'Natação':'🏊', 'Ciclismo':'🚴',
     'Yoga':'🧘', 'Pilates':'🧘', 'Dança':'💃', 'HIIT':'⚡', 'Alongamento':'🤸', 'Futebol':'⚽', 'Outro':'💪',
     'Funcional':'🏋️', 'Crossfit':'🏋️', 'Calistenia':'🤸', 'Spinning':'🚴', 'Remo':'🚣', 'Vôlei':'🏐', 'Basquete':'🏀',
-    'Beach tennis':'🎾', 'Tênis':'🎾', 'Jiu-jitsu':'🥋', 'Muay thai':'🥊', 'Boxe':'🥊', 'Trilha':'🥾', 'Skate':'🛹', 'Surf':'🏄'
+    'Beach tennis':'🎾', 'Tênis':'🎾', 'Jiu-jitsu':'🥋', 'Muay thai':'🥊', 'Boxe':'🥊', 'Trilha':'🥾', 'Skate':'🛹', 'Surf':'🏄',
+    'Hidroginástica':'🏊', 'Futevôlei':'⚽', 'Padel':'🎾', 'Handebol':'🤾', 'Judô':'🥋', 'Karatê':'🥋', 'Capoeira':'🤸', 'Zumba':'💃',
+    'Patins':'🛼', 'Mountain bike':'🚵', 'Stand up':'🏄', 'Escalada':'🧗'
 };
 
 async function renderWorkoutHistory(uid, ano, mes) {
@@ -10292,11 +10300,11 @@ function salvarImagem(blob, nome) {
 // modalidades por grupo (primeiro acesso, perfil de treino e registrar)
 const MODALIDADES_GRUPOS = [
     ['Academia', ['Musculação', 'Funcional', 'Crossfit', 'Calistenia', 'HIIT']],
-    ['Cardio', ['Corrida', 'Caminhada', 'Ciclismo', 'Spinning', 'Natação', 'Remo']],
-    ['Esportes', ['Futebol', 'Vôlei', 'Basquete', 'Beach tennis', 'Tênis']],
-    ['Lutas', ['Jiu-jitsu', 'Muay thai', 'Boxe']],
-    ['Corpo e mente', ['Pilates', 'Yoga', 'Alongamento', 'Dança']],
-    ['Ao ar livre', ['Trilha', 'Skate', 'Surf']],
+    ['Cardio', ['Corrida', 'Caminhada', 'Ciclismo', 'Spinning', 'Natação', 'Remo', 'Hidroginástica']],
+    ['Esportes', ['Futebol', 'Vôlei', 'Basquete', 'Beach tennis', 'Tênis', 'Futevôlei', 'Padel', 'Handebol']],
+    ['Lutas', ['Jiu-jitsu', 'Muay thai', 'Boxe', 'Judô', 'Karatê', 'Capoeira']],
+    ['Corpo e mente', ['Pilates', 'Yoga', 'Alongamento', 'Dança', 'Zumba']],
+    ['Ao ar livre', ['Trilha', 'Skate', 'Surf', 'Patins', 'Mountain bike', 'Stand up', 'Escalada']],
 ];
 const MODALIDADES = MODALIDADES_GRUPOS.flatMap(([, l]) => l);
 const TIPOS_TREINO = [...MODALIDADES, 'Outro'];
@@ -11394,6 +11402,10 @@ const ATIV_MUSC = {
     'HIIT': CORPO_TODO_C, 'Calistenia': CORPO_TODO_C, 'Dança': [...PERNAS_C, 'abs'],
     'Pilates': ['abs', 'lower-back', 'gluteal'], 'Yoga': ['abs', 'lower-back', 'gluteal'], 'Alongamento': ['abs', 'lower-back', 'gluteal'],
     'Skate': PERNAS_C, 'Surf': ['upper-back', 'deltoids', 'abs', 'quadriceps'],
+    'Hidroginástica': [...PERNAS_C, 'abs', 'deltoids'], 'Futevôlei': [...PERNAS_C, 'abs', 'adductors'], 'Padel': [...PERNAS_C, 'abs', 'deltoids'],
+    'Handebol': [...PERNAS_C, 'abs', 'deltoids', 'chest'], 'Judô': CORPO_TODO_C, 'Karatê': CORPO_TODO_C, 'Capoeira': CORPO_TODO_C, 'Zumba': [...PERNAS_C, 'abs'],
+    'Patins': [...PERNAS_C, 'adductors', 'abs'], 'Mountain bike': ['quadriceps', 'gluteal', 'calves', 'hamstring'], 'Stand up': ['upper-back', 'deltoids', 'abs', 'quadriceps'],
+    'Escalada': ['upper-back', 'biceps', 'forearm', 'abs', 'quadriceps'],
 };
 function musculosDoExercicio(nome) {
     const n = semAcento(nome);
@@ -21001,7 +21013,7 @@ async function compartilharConquista(code, onde, extra = null) {
     if (document.getElementById('profileTabBody') && state.view === 'profile') renderAchievements();
 }
 // ---- Modelos do story do treino ----
-const MET_ATIV = { 'Musculação': 5, 'Corrida': 9.8, 'Caminhada': 3.8, 'Ciclismo': 7.5, 'Spinning': 8.5, 'Funcional': 8, 'Crossfit': 8, 'HIIT': 8, 'Natação': 7, 'Futebol': 7, 'Beach tennis': 7, 'Vôlei': 4, 'Basquete': 6.5, 'Pilates': 3, 'Yoga': 2.5, 'Alongamento': 2.3, 'Jiu-jitsu': 7.5, 'Muay thai': 8, 'Boxe': 8, 'Dança': 5, 'Trilha': 6, 'Remo': 7 };
+const MET_ATIV = { 'Musculação': 5, 'Corrida': 9.8, 'Caminhada': 3.8, 'Ciclismo': 7.5, 'Spinning': 8.5, 'Funcional': 8, 'Crossfit': 8, 'HIIT': 8, 'Natação': 7, 'Futebol': 7, 'Beach tennis': 7, 'Vôlei': 4, 'Basquete': 6.5, 'Pilates': 3, 'Yoga': 2.5, 'Alongamento': 2.3, 'Jiu-jitsu': 7.5, 'Muay thai': 8, 'Boxe': 8, 'Dança': 5, 'Trilha': 6, 'Remo': 7, 'Hidroginástica': 5.5, 'Futevôlei': 7, 'Padel': 6, 'Handebol': 8, 'Judô': 10, 'Karatê': 10, 'Capoeira': 7, 'Zumba': 6.5, 'Patins': 7, 'Mountain bike': 8.5, 'Stand up': 6, 'Escalada': 8, 'Skate': 5, 'Surf': 3 };
 async function dadosModelosTreino(post) {
     const eu = state.session.user.id, d = {};
     const seg = new Date(); seg.setHours(0, 0, 0, 0); seg.setDate(seg.getDate() - ((seg.getDay() + 6) % 7));
@@ -24461,9 +24473,21 @@ const ICONES_ATIVIDADE = {
     'Trilha': '<path d="M3 20l6-11 4 6 3-4 5 9z"/>',
     'Skate': '<path d="M3 14h18M6 14l-1 3M18 14l1 3"/><circle cx="7" cy="18.5" r="1.5"/><circle cx="17" cy="18.5" r="1.5"/>',
     'Surf': '<path d="M4 20C8 10 14 5 20 4c-1 6-6 12-16 16zM8 16l8-8"/>',
+    'Hidroginástica': '<path d="M2 18c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><circle cx="12" cy="5" r="2"/><path d="M12 7v7M7 9l5 2 5-2"/>',
+    'Futevôlei': '<circle cx="12" cy="7" r="4"/><path d="M3 20h18M7 20l3-6M17 20l-3-6"/>',
+    'Padel': '<rect x="5" y="3" width="10" height="12" rx="5"/><path d="M10 15v6"/><circle cx="18.5" cy="18" r="1.6"/><path d="M8 7h.01M12 7h.01M8 11h.01M12 11h.01"/>',
+    'Handebol': '<circle cx="16" cy="5" r="2.5"/><circle cx="9" cy="8" r="1.8"/><path d="M9 10v5l-2 5M9 15l3 5M6 12l3-2 4-3"/>',
+    'Judô': '<path d="M7 4l5 4 5-4M7 4v16h10V4M12 8v12M6 13h12"/>',
+    'Karatê': '<circle cx="8" cy="5" r="2"/><path d="M8 7v6l-3 7M8 13l3 7M8 9l11-2"/>',
+    'Capoeira': '<circle cx="12" cy="18" r="2"/><path d="M12 16V9M12 9l-6-5M12 9l6-5M9 21h6"/>',
+    'Zumba': '<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/>',
+    'Patins': '<path d="M6 3v9h9l3 3v1H6"/><circle cx="8" cy="19" r="1.6"/><circle cx="12" cy="19" r="1.6"/><circle cx="16" cy="19" r="1.6"/>',
+    'Mountain bike': '<circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4-7h5l3 7M10 10l3 7M2 8l4-4 3 3"/>',
+    'Stand up': '<path d="M3 19h18"/><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M10 16l2-2 2 2M7 6l11 12"/>',
+    'Escalada': '<path d="M4 21L10 3h10v18"/><circle cx="14" cy="8" r="1.8"/><path d="M14 10v4l-3 3M14 14l3 2M12 11l-3-1"/>',
     'Outro': '<circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/>',
 };
-const NOME_CURTO_ATIV = { 'Ciclismo': 'Bike', 'Beach tennis': 'Beach' };
+const NOME_CURTO_ATIV = { 'Ciclismo': 'Bike', 'Beach tennis': 'Beach', 'Mountain bike': 'MTB', 'Hidroginástica': 'Hidro' };
 
 function montarFormTreino() {
     // atividades em ordem do que a pessoa mais usa
@@ -26949,7 +26973,7 @@ function manterLugar(tela, fn) {
 // ---------- Modalidades: últimas da pessoa + todas por categoria (ordem do mais feito por todo mundo) ----------
 const MOD_CAT = { 'Academia': ['Força', '16,185,129'], 'Cardio': ['Cardio', '95,176,255'], 'Esportes': ['Esportes', '255,194,75'], 'Lutas': ['Lutas', '255,122,77'], 'Corpo e mente': ['Corpo e mente', '192,132,252'], 'Ao ar livre': ['Ao ar livre', '45,212,191'] };
 // ordem de reserva (antes do servidor responder ou se a função não existir)
-const MOD_ORDEM_PADRAO = ['Musculação', 'Caminhada', 'Corrida', 'Funcional', 'Ciclismo', 'Futebol', 'Pilates', 'Beach tennis', 'Crossfit', 'HIIT', 'Spinning', 'Natação', 'Yoga', 'Jiu-jitsu', 'Vôlei', 'Muay thai', 'Alongamento', 'Calistenia', 'Trilha', 'Dança', 'Tênis', 'Boxe', 'Basquete', 'Remo', 'Surf', 'Skate'];
+const MOD_ORDEM_PADRAO = ['Musculação', 'Caminhada', 'Corrida', 'Funcional', 'Ciclismo', 'Futebol', 'Pilates', 'Beach tennis', 'Crossfit', 'HIIT', 'Spinning', 'Natação', 'Yoga', 'Jiu-jitsu', 'Vôlei', 'Muay thai', 'Alongamento', 'Calistenia', 'Trilha', 'Dança', 'Tênis', 'Boxe', 'Basquete', 'Remo', 'Surf', 'Skate', 'Padel', 'Futevôlei', 'Zumba', 'Hidroginástica', 'Patins', 'Mountain bike', 'Judô', 'Karatê', 'Capoeira', 'Handebol', 'Stand up', 'Escalada'];
 const IC_MOD = {
     'Musculação': '<path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/>',
     'Funcional': '<path d="M9 7a3 3 0 1 1 6 0"/><path d="M7 9h10l-1.5 11h-7z"/>',
@@ -26977,6 +27001,18 @@ const IC_MOD = {
     'Trilha': '<path d="M3 20l6-11 4 6 3-4 5 9z"/>',
     'Skate': '<path d="M3 13h18M5 13c0 1.5 1 2 2 2M19 13c0 1.5-1 2-2 2"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/>',
     'Surf': '<path d="M5 20C5 11 11 4 19 4c0 8-7 14-14 16zM9 15l6-6"/>',
+    'Hidroginástica': '<path d="M2 18c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><circle cx="12" cy="5" r="2"/><path d="M12 7v7M7 9l5 2 5-2"/>',
+    'Futevôlei': '<circle cx="12" cy="7" r="4"/><path d="M3 20h18M7 20l3-6M17 20l-3-6"/>',
+    'Padel': '<rect x="5" y="3" width="10" height="12" rx="5"/><path d="M10 15v6"/><circle cx="18.5" cy="18" r="1.6"/><path d="M8 7h.01M12 7h.01M8 11h.01M12 11h.01"/>',
+    'Handebol': '<circle cx="16" cy="5" r="2.5"/><circle cx="9" cy="8" r="1.8"/><path d="M9 10v5l-2 5M9 15l3 5M6 12l3-2 4-3"/>',
+    'Judô': '<path d="M7 4l5 4 5-4M7 4v16h10V4M12 8v12M6 13h12"/>',
+    'Karatê': '<circle cx="8" cy="5" r="2"/><path d="M8 7v6l-3 7M8 13l3 7M8 9l11-2"/>',
+    'Capoeira': '<circle cx="12" cy="18" r="2"/><path d="M12 16V9M12 9l-6-5M12 9l6-5M9 21h6"/>',
+    'Zumba': '<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/>',
+    'Patins': '<path d="M6 3v9h9l3 3v1H6"/><circle cx="8" cy="19" r="1.6"/><circle cx="12" cy="19" r="1.6"/><circle cx="16" cy="19" r="1.6"/>',
+    'Mountain bike': '<circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4-7h5l3 7M10 10l3 7M2 8l4-4 3 3"/>',
+    'Stand up': '<path d="M3 19h18"/><circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M10 16l2-2 2 2M7 6l11 12"/>',
+    'Escalada': '<path d="M4 21L10 3h10v18"/><circle cx="14" cy="8" r="1.8"/><path d="M14 10v4l-3 3M14 14l3 2M12 11l-3-1"/>',
 };
 const icMod = a => SVG_X(IC_MOD[a] || IC_MOD['Funcional']);
 // ordem do mais feito por todo mundo (90 dias); fica guardada 1 dia
@@ -27010,8 +27046,8 @@ function htmlModalidades(sel, recentes, ordem, abertas) {
         const aberta = l.length <= 3 || abertas.has(g) || (sel && l.indexOf(sel) >= 2);
         let tiles = (aberta ? l : l.slice(0, 2)).map(a => tile(a, cor)).join('');
         if (!aberta) tiles += `<button class="mod-t mod-mais" style="--c:${cor}" data-tr="cat" data-c="${g}">${SVG_X('<path d="M12 5v14M5 12h14"/>')}<b>mais</b></button>`;
-        else if (l.length > 3) { const sobra = (3 - l.length % 3) % 3; tiles += Array.from({ length: sobra }, () => `<button class="mod-t mod-mais" style="--c:${cor}" data-tr="cat" data-c="${g}">${SVG_X('<path d="M5 12h14"/>')}<b>menos</b></button>`).join(''); }
-        return `<div class="mod-cat" style="--c:${cor}"><div class="mod-cat-t"><i></i>${escapeHTML(nome)}</div><div class="mod-g3">${tiles}</div></div>`;
+        const menos = aberta && l.length > 3 && abertas.has(g) ? `<button type="button" class="mod-menos" data-tr="cat" data-c="${g}">Mostrar menos</button>` : '';
+        return `<div class="mod-cat" style="--c:${cor}"><div class="mod-cat-t"><i></i>${escapeHTML(nome)}${menos}</div><div class="mod-g3">${tiles}</div></div>`;
     }).join('')}`;
 }
 // "+ Novo": todas as formas de criar um treino num lugar só
