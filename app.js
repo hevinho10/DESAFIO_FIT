@@ -3,7 +3,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', '
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261358';
+const APP_VERSAO = '20261359';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -2441,7 +2441,7 @@ function convsFixadas() {
         alvo = it; segurou = false;
         timer = setTimeout(() => {
             segurou = true;
-            if (navigator.vibrate) navigator.vibrate(10);
+            vibrar(10);
             const id = it.dataset.convId;
             const fix = convsFixadas();
             const ja = fix.includes(id);
@@ -2986,6 +2986,7 @@ function abrirAoVivo(uid, temStory) {
             return;
         }
         const b = e.target.closest('[data-av-emo]'); if (!b) return;
+        vibrar(10); b.classList.add('on');
         f.querySelectorAll('[data-av-emo]').forEach(x => x.disabled = true);
         b.classList.add('on');
         let r = null;
@@ -4601,7 +4602,37 @@ async function enviarFotoAoCoach(file) {
 }
 
 // ---- Toque com vibração leve (Android; no iPhone o navegador ignora) ----
-function vibrar(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (_) {} }
+// ---- Tamanho do texto do iPhone: o app acompanha (Ajustes > Tela e Brilho > Tamanho do Texto) ----
+function aplicarTamanhoTextoSistema() {
+    try {
+        if (!(/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))) return;
+        const t = document.createElement('span');
+        t.style.cssText = 'position:absolute;visibility:hidden;font:-apple-system-body';
+        t.textContent = 'a'; document.body.appendChild(t);
+        const px = parseFloat(getComputedStyle(t).fontSize) || 17; t.remove();
+        const fs = Math.max(0.88, Math.min(1.3, px / 17));   // 17 é o padrão; acima de 1.3 a tela quebraria
+        document.documentElement.style.setProperty('--fs', fs.toFixed(3));
+    } catch (_) {}
+}
+aplicarTamanhoTextoSistema();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) aplicarTamanhoTextoSistema(); });
+const IOS_TOQUE = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let vibrouEm = 0;
+function vibrar(p) {
+    try {
+        if (!IOS_TOQUE) { if (navigator.vibrate) navigator.vibrate(p); return; }
+        const agora = Date.now(); if (agora - vibrouEm < 60) return; vibrouEm = agora;
+        let l = vibrar._l;
+        if (!l) {
+            l = document.createElement('label'); l.setAttribute('aria-hidden', 'true');
+            l.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+            const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1;
+            l.appendChild(i); document.body.appendChild(l); vibrar._l = l;
+            l.addEventListener('click', e => e.stopPropagation());   // não conta como toque fora de menus
+        }
+        l.click();
+    } catch (_) {}
+}
 
 // ---- Puxar para baixo para atualizar (feed, notificações, mensagens, evolução) ----
 (function puxarPraAtualizar() {
@@ -4611,12 +4642,12 @@ function vibrar(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch 
         if (ind) return ind;
         ind = document.createElement('div');
         ind.className = 'ptr';
-        ind.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>';
+        ind.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="ptr-linha" d="M2 12h4.5l2.5-6 4 12 2.5-6H22"/></svg>';
         document.body.appendChild(ind);
         return ind;
     };
     document.addEventListener('touchstart', e => {
-        if (!TELAS[state.view] || window.scrollY > 0 || document.querySelector('.sheet.on, .fab-arco, #storyViewer.on')) { y0 = null; return; }
+        if (!TELAS[state.view] || window.scrollY > 0 || document.querySelector('.sheet.on, .fab-arco, #storyViewer.on, .story-viewer.on, .sc.on, .posts-viewer, #onbTela, .x1-veu, #raTela, #raIntro')) { y0 = null; return; }
         y0 = e.touches[0].clientY; puxou = 0; ativo = false;
     }, { passive: true });
     document.addEventListener('touchmove', e => {
@@ -4627,8 +4658,10 @@ function vibrar(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch 
         puxou = Math.min(110, dy * 0.5);
         const el = indicador();
         el.style.opacity = Math.min(1, puxou / 60);
-        el.style.transform = `translate(-50%, ${puxou}px) rotate(${puxou * 3}deg)`;
-        el.classList.toggle('pronto', puxou >= 64);
+        el.style.transform = `translate(-50%, ${puxou}px)`;
+        el.style.setProperty('--ptr', Math.min(1, puxou / 64));
+        const pronto = puxou >= 64;
+        el.classList.toggle('pronto', pronto);
     }, { passive: true });
     document.addEventListener('touchend', async () => {
         if (y0 == null || !ativo) { y0 = null; return; }
@@ -8252,7 +8285,7 @@ function ligarGestosDoChat(conv) {
         const b = e.target.closest('.cmsg-bubble[data-msg]');
         if (!b) return;
         alvo = b; moveu = false; x0 = e.clientX; y0 = e.clientY;
-        timer = setTimeout(() => { if (!moveu) { abrirMenuMensagem(b.dataset.msg, conv); if (navigator.vibrate) navigator.vibrate(12); } }, 450);
+        timer = setTimeout(() => { if (!moveu) { abrirMenuMensagem(b.dataset.msg, conv); vibrar(12); } }, 450);
     });
     let linha = null, puxou = 0;
     box.addEventListener('pointermove', e => {
@@ -9565,7 +9598,7 @@ function renderPost(p) {
                 <span data-act="view-user" data-uid="${p.user_id}" class="post-head-link">${avatarHTML(user, 'sm')}</span>
                 <div class="post-meta" data-act="view-user" data-uid="${p.user_id}">
                     <div class="post-name">${escapeHTML(user.display_name)}${seloOficial(p.user_id)}</div>
-                    <div class="post-time">${ehOficial(p.user_id) ? `Novidade · ${timeAgo(p.created_at)}` : `@${escapeHTML(user.username)} · ${timeAgo(p.created_at)} <span class="post-privacy-badge" data-privacy-badge>${privacyIcon} ${privacyLabel}</span>`}</div>
+                    <div class="post-time">${ehOficial(p.user_id) ? `Novidade · ${timeAgo(p.created_at)}` : `${timeAgo(p.created_at)}<span class="post-privacy-badge${(p.visibility || 'public') === 'public' ? ' pub' : ''}" data-privacy-badge title="${privacyLabel}" aria-label="${privacyLabel}">${privacyIcon}</span>`}</div>
                     ${musPost ? `<button type="button" class="post-musica" data-act="usar-musica" data-mus='${escapeHTML(JSON.stringify({ id: musPost.id, titulo: musPost.titulo, artista: musPost.artista, capa: musPost.capa || '', ini: musPost.ini, dur: musPost.dur }))}'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span>${escapeHTML(musPost.titulo || '')} · ${escapeHTML(musPost.artista || '')}</span></button>` : ''}
                 </div>
                 ${ehOficial(p.user_id) && p.meta && p.meta.novidade ? '<span class="nov-tag">NOVIDADE</span>' : ''}${menuBtn}
@@ -14196,40 +14229,7 @@ function esqueleto(tipo) {
     return `<div class="view esq-wrap">${b('55%', 26)}${b('30%', 12, 'margin-top:8px')}${b('100%', 170, 'margin-top:18px;border-radius:20px')}${b('100%', 220, 'margin-top:14px;border-radius:20px')}</div>`;
 }
 
-// Puxar para atualizar o feed (arrastar para baixo no topo)
-(function puxarParaAtualizar() {
-    let inicioY = null, puxou = 0, atualizando = false;
-    const ind = document.createElement('div');
-    ind.className = 'ptr';
-    ind.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg>';
-    document.body.appendChild(ind);
-    const pode = () => state.view === 'feed' && window.scrollY <= 0 && !document.querySelector('.sheet.on, .sc.on, .story-viewer.on, .posts-viewer, #onbTela');
-    window.addEventListener('touchstart', e => { inicioY = pode() && !atualizando ? e.touches[0].clientY : null; puxou = 0; }, { passive: true });
-    window.addEventListener('touchmove', e => {
-        if (inicioY == null) return;
-        puxou = Math.max(0, Math.min(110, (e.touches[0].clientY - inicioY) * 0.5));
-        if (puxou > 4) {
-            ind.style.transform = `translate(-50%, ${puxou}px) rotate(${puxou * 3}deg)`;
-            ind.style.opacity = Math.min(1, puxou / 60);
-            ind.classList.toggle('pronto', puxou >= 60);
-        }
-    }, { passive: true });
-    window.addEventListener('touchend', async () => {
-        if (inicioY == null) return;
-        inicioY = null;
-        if (puxou >= 60 && !atualizando) {
-            atualizando = true;
-            ind.classList.add('girando');
-            ind.style.transform = 'translate(-50%, 60px)';
-            try { await renderFeed(); } catch (_) {}
-            atualizando = false;
-            ind.classList.remove('girando', 'pronto');
-        }
-        ind.style.transform = 'translate(-50%, 0)';
-        ind.style.opacity = 0;
-        puxou = 0;
-    });
-})();
+// (o puxar para atualizar do feed fica no puxarPraAtualizar, que vale para todas as telas)
 
 // Selo de Fundador (primeiras 100 contas aprovadas): só no perfil, ao lado do nome
 const SELO_FUNDADOR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.2l1.45 2.95 3.25.47-2.35 2.3.55 3.23L12 14.62l-2.9 1.53.55-3.23-2.35-2.3 3.25-.47z"/></svg>';
@@ -14245,7 +14245,7 @@ const seloHTML = p => p && p.fundador && p.tipo_conta !== 'oficial' ? `<button c
     const abrir = async () => {
         ignorarClique = true;
         limparSelecao();
-        if (navigator.vibrate) navigator.vibrate(12);
+        vibrar(12);
         const manha = new Date().getHours() < 11;
         let mostrarSono = false;
         if (manha) {
@@ -19944,7 +19944,7 @@ document.addEventListener('click', async e => {
         if (postEl) {
             postEl.dataset.visibility = newVis;
             const badge = postEl.querySelector('[data-privacy-badge]');
-            if (badge) badge.innerHTML = `${ICONE_VIS[newVis]} ${meta.label}`;
+            if (badge) { badge.innerHTML = ICONE_VIS[newVis]; badge.title = meta.label; badge.classList.toggle('pub', newVis === 'public'); }
         }
         toast({ public: 'Agora todo mundo vê', followers: 'Agora só seus seguidores veem', private: 'Agora só você vê' }[newVis], 'ok');
         hidePostMenu();
@@ -21895,7 +21895,7 @@ function tornarArrastavel(el, campoPos, aoTocar) {
             sobre = agora;
             lix.classList.toggle('sobre', sobre);
             el.classList.toggle('vai-apagar', sobre);
-            if (sobre && navigator.vibrate) navigator.vibrate(15);
+            if (sobre) vibrar(15);
         }
     });
     const fim = () => {
