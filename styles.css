@@ -7919,8 +7919,7 @@ img.foto-falhou{ opacity:0; }
     --vital-txt:#0A7A4F; --gold-txt:#8F5F00; --info-txt:#1D64A8; --effort-txt:#B23F14; --danger-txt:#C02B2B;
     --ink-faint:#5E6862;
 }
-:root[data-theme="light"] :is(.hub-org .wl, .liga-card.wl, .hub-org .x1-lista.hub .x1-card, .hub-org .dz-link, .x1-novo-row.wl,
-    .ra-aviso, .nov-c, .gt-nov, .pz-op, .mm-roda-folha){
+:root[data-theme="light"] :is(.nov-c:not(.nov-feed), .gt-nov, .pz-op, .mm-roda-folha){
     --ink:#F2F5F3; --ink-dim:#A9B2AC; --ink-faint:#8A938D; --line:rgba(255,255,255,.1);
     --bg-card:#141617; --bg-elev:#1A1D1E; --bg-input:#1A1D1E;
     --vital:#35E19B; --vital-2:#2DE0C4; --vital-dim:rgba(53,225,155,.13);
@@ -8047,7 +8046,7 @@ img.foto-falhou{ opacity:0; }
 
 /* ---- Cards do feed no mesmo padrão: mesma largura, mesmo canto, mesmo espaço, botões numa linha ---- */
 #feedPosts ~ * .fora-card, .fora-card, .fdc-card{ margin:4px 0 12px; }
-#retroAnoSlot .ra-aviso{ width:auto; margin:4px 0 12px; }
+#retroAnoSlot .ra-aviso{ width:100%; margin:4px 0 12px; }
 .resumo-card, .retro-aviso, .pdf-card, .fora-card, .fdc-card, .ra-aviso{ border-radius:20px; }
 .pdf-bts button{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 10px; }
 
@@ -8080,3 +8079,41 @@ img.foto-falhou{ opacity:0; }
 :root[data-theme="light"] .nov-feed .nov-abrir{ background:#FFF; border-color:rgba(var(--c),.55); }
 :root[data-theme="light"] .nov-feed .nov-abrir{ color:color-mix(in srgb, rgb(var(--c)) 60%, #000); }
 :root[data-theme="light"] .nov-feed .nov-t, :root[data-theme="light"] .nov-feed .nv2-t, :root[data-theme="light"] .nov-feed b{ color:#101512; }
+
+/* ======== Modo claro: desafios e retrospectiva em "vidro com brilho" (o layout é o mesmo; o escuro não muda) ======== */
+:root[data-theme="light"] :is(.hub-org .wl, .liga-card.wl, .hub-org .x1-lista.hub .x1-card, .hub-org .dz-link, .x1-novo-row.wl){
+    --gc:16,185,129;
+    background:radial-gradient(120% 140% at 100% 0%, rgba(var(--gc), .20), transparent 58%), linear-gradient(180deg, #FFFFFF, #F7F9F8) !important;
+    border:1px solid rgba(var(--gc), .24) !important;
+    box-shadow:0 1px 2px rgba(16,21,18,.04), 0 10px 24px -14px rgba(var(--gc), .45) !important; color:#101512; }
+:root[data-theme="light"] .liga-card.wl{ --gc:var(--lc); }
+:root[data-theme="light"] .hub-org .cp-card.wl{ background:radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--cc) 22%, transparent), transparent 58%), linear-gradient(180deg, #FFFFFF, #FBF9F9) !important;
+    border-color:color-mix(in srgb, var(--cc) 30%, transparent) !important; box-shadow:0 1px 2px rgba(16,21,18,.04), 0 10px 24px -14px color-mix(in srgb, var(--cc) 55%, transparent) !important; }
+/* faixas de cima: a cor bem suave, pontinhos discretos */
+:root[data-theme="light"] .wl-ban{ background:linear-gradient(120deg, var(--b1, rgba(59,130,246,.18)), var(--b2, rgba(16,185,129,.05))), radial-gradient(rgba(16,21,18,.07) 1px, transparent 0); background-size:auto, 8px 8px; }
+:root[data-theme="light"] .wl-ban.liga{ --b1:rgba(var(--lc), .22); --b2:rgba(var(--lc), .04); }
+:root[data-theme="light"] .wl-ban.x1{ --b1:rgba(16,185,129,.20); --b2:rgba(59,130,246,.08); }
+:root[data-theme="light"] .cp-faixa{ background:linear-gradient(120deg, color-mix(in srgb, var(--cc) 24%, transparent), rgba(16,185,129,.05)), radial-gradient(rgba(16,21,18,.07) 1px, transparent 0); background-size:auto, 8px 8px; }
+:root[data-theme="light"] .wl-dd{ color:#101512; background:rgba(255,255,255,.85); border-color:rgba(16,21,18,.08); box-shadow:0 1px 3px rgba(16,21,18,.08); }
+:root[data-theme="light"] .wl-bar{ background:rgba(16,21,18,.08); }
+:root[data-theme="light"] .wl-bar.liga i{ background:linear-gradient(90deg, rgba(var(--lc), .7), color-mix(in srgb, rgb(var(--lc)) 70%, #000)); box-shadow:none; }
+:root[data-theme="light"] .wl-tx small, :root[data-theme="light"] .hub-org .dz-link small{ color:#5E6862; }
+:root[data-theme="light"] .wl-ch, :root[data-theme="light"] .hub-org .dz-link > i{ color:#9AA39E; }
+:root[data-theme="light"] .wl-tag.sobe{ color:#0A7A4F; } :root[data-theme="light"] .wl-tag.cai{ color:#C02B2B; }
+:root[data-theme="light"] .liga-card.wl .hx{ filter:drop-shadow(0 4px 10px rgba(var(--lc), .35)); }
+/* botão Desafiar e ícones: verde cheio com ícone branco */
+:root[data-theme="light"] .wl-cta{ background:linear-gradient(180deg, #22C58B, #0FA572); border-color:transparent; color:#FFF; box-shadow:0 6px 14px -6px rgba(16,185,129,.7); }
+:root[data-theme="light"] .hub-org .dz-ic{ background:linear-gradient(135deg, #6EE7B7, #10B981) !important; border:0 !important; box-shadow:0 6px 14px -6px rgba(16,185,129,.6) !important; color:#FFF !important; }
+:root[data-theme="light"] .x1-novo-row.wl .x1-nr-duo .x1-av{ box-shadow:0 0 0 2px #FFF, 0 0 0 4px #10B981; }
+
+/* card da retrospectiva (feed e Evolução) */
+:root[data-theme="light"] .ra-aviso{ background:radial-gradient(120% 160% at 100% 0%, rgba(16,185,129,.22), transparent 60%), linear-gradient(180deg, #FFFFFF, #F4FBF8); border:1px solid rgba(16,185,129,.28);
+    box-shadow:0 1px 2px rgba(16,21,18,.04), 0 10px 24px -14px rgba(16,185,129,.5); color:#101512; }
+:root[data-theme="light"] .ra-aviso::before{ background:radial-gradient(circle at 0 50%, rgba(16,185,129,.10), transparent 60%); }
+:root[data-theme="light"] .ra-ano{ color:#0A7A4F; }
+:root[data-theme="light"] .ra-aviso .ra-tx b{ color:#101512; }
+:root[data-theme="light"] .cp-q{ background:#FFF; color:color-mix(in srgb, var(--cc) 62%, #000); }
+:root[data-theme="light"] .wl-cta{ background:linear-gradient(180deg, #12A070, #0A7A4F); }
+:root[data-theme="light"] .ra-aviso .ra-toque, :root[data-theme="light"] .cp-rank{ color:#086B45; }
+:root[data-theme="light"] .hub-org .dz-link small{ color:#4F5853; }
+:root[data-theme="light"] .nov-feed .nov-marca, :root[data-theme="light"] .nov-feed .nv2-marca{ color:#555E59 !important; }
