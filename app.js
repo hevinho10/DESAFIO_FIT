@@ -3,7 +3,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', '
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261349';
+const APP_VERSAO = '20261350';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -3507,7 +3507,7 @@ function escolherRetroDesafio(d, cards, aoFechar) {
     new MutationObserver((_, ob) => { if (!document.body.contains(f)) { ob.disconnect(); if (!postou && aoFechar) aoFechar(false); } }).observe(document.body, { childList: true });
     f.addEventListener('click', ev => {
         const od = ev.target.closest('[data-onde]');
-        if (od) { onde[od.dataset.onde] = !onde[od.dataset.onde]; pintar(); vibrar(5); return; }
+        if (od) { onde[od.dataset.onde] = !onde[od.dataset.onde]; pintar(); vibrar(5); if (onde.fora) setTimeout(() => prepararForaRetro(cards, { ano: d.nome }), 600); return; }
         const b = ev.target.closest('[data-rd]'); if (!b) return;
         if (b.dataset.rd === 'mus') {
             if (musica) { musica = null; pintarMus(); vibrar(5); return; }
@@ -3663,6 +3663,9 @@ function escolherRetroStories(r, cards, aoFechar, musica = null) {
     let comResumo = false, comMusica = !!musica;
     const onde = { story: true, feed: false, fora: false };
     const ICO = { story: '📱', feed: '🖼️', fora: '📤' };
+    // marcou "Instagram e WhatsApp": já começa a preparar as imagens e o vídeo
+    let preT = null;
+    const preaquecer = () => { if (!onde.fora) return; clearTimeout(preT); preT = setTimeout(() => { const esc = cards.filter((_, i) => marcados.has(i)); const l = comResumo ? [...esc, resumo] : esc; if (l.length) prepararForaRetro(l, r); }, 1200); };
     const { f, fechar } = x1Folha(`<div class="rs-esc">
         <b class="rs-esc-t">Compartilhar retrospectiva</b>
         <p class="rs-esc-s">Escolha o que vai e onde publicar.</p>
@@ -3706,12 +3709,12 @@ function escolherRetroStories(r, cards, aoFechar, musica = null) {
     new MutationObserver((_, ob) => { if (!document.body.contains(f)) { ob.disconnect(); if (!postou && aoFechar) aoFechar(false); } }).observe(document.body, { childList: true });
     f.addEventListener('click', e => {
         const od = e.target.closest('[data-onde]');
-        if (od) { onde[od.dataset.onde] = !onde[od.dataset.onde]; pintar(); vibrar(5); return; }
+        if (od) { onde[od.dataset.onde] = !onde[od.dataset.onde]; pintar(); vibrar(5); preaquecer(); return; }
         const b = e.target.closest('[data-rs]'); if (!b) return;
         const k = b.dataset.rs;
-        if (k === 'res') { comResumo = !comResumo; b.classList.toggle('on', comResumo); pintar(); vibrar(5); return; }
+        if (k === 'res') { comResumo = !comResumo; b.classList.toggle('on', comResumo); pintar(); vibrar(5); preaquecer(); return; }
         if (k === 'mus') { comMusica = !comMusica; b.classList.toggle('on', comMusica); vibrar(5); return; }
-        if (k !== 'ok') { const i = Number(k); if (marcados.has(i)) marcados.delete(i); else marcados.add(i); b.classList.toggle('on', marcados.has(i)); pintar(); vibrar(5); return; }
+        if (k !== 'ok') { const i = Number(k); if (marcados.has(i)) marcados.delete(i); else marcados.add(i); b.classList.toggle('on', marcados.has(i)); pintar(); vibrar(5); preaquecer(); return; }
         const escolhidos = cards.filter((_, i) => marcados.has(i));
         if ((!escolhidos.length && !comResumo) || !(onde.story || onde.feed || onde.fora)) return;
         const legenda = (f.querySelector('#rsLegenda').value || '').trim();
@@ -3947,48 +3950,70 @@ async function gerarVideoRetro(telas, progresso) {
     if (!blob.size) return null;
     return new File([blob], `pulso-retrospectiva.${mime.includes('mp4') ? 'mp4' : 'webm'}`, { type: mime });
 }
+// prepara as imagens e o vídeo para fora do Pulso. Começa assim que a pessoa marca "Instagram e WhatsApp",
+// então quando o painel abre o vídeo já está adiantado (o vídeo grava em tempo real: 3 s por tela)
+const preparosFora = new Map();
+const chaveFora = lista => lista.map(c => `${c.tipo || ''}:${c.s || ''}:${c.ano || ''}:${c.des || ''}`).join('|');
+function prepararForaRetro(lista, r) {
+    const k = chaveFora(lista);
+    if (preparosFora.has(k)) return preparosFora.get(k);
+    const prep = { imagens: null, resumoImg: null, video: null, videoFalhou: false, pct: 0, erro: null, ouvintes: new Set(), total: lista.length * 3 };
+    const avisar = () => prep.ouvintes.forEach(f => { try { f(); } catch (_) {} });
+    preparosFora.clear(); preparosFora.set(k, prep);
+    prep.pronto = (async () => {
+        await document.fonts.load(`800 100px "Plus Jakarta Sans"`).catch(() => {});
+        await Promise.all(['400', '500', '600', '700'].map(w => document.fonts.load(`${w} 40px "Plus Jakarta Sans"`).catch(() => {})));
+        const telas = [];
+        for (const c of lista) telas.push(await desenharRetroSlide(c));
+        const imgs = [];
+        for (let i = 0; i < telas.length; i++) { const bl = await blobDoCanvas(telas[i]); imgs.push(new File([bl], `pulso-retrospectiva-${String(i + 1).padStart(2, '0')}.jpg`, { type: 'image/jpeg' })); }
+        const temResumo = lista.find(c => c.tipo !== 'retroslide' || c.s === 'dresumo');
+        if (!temResumo) { const rc = await desenharRetroSlide({ ...cardResumoRetro(r), eu: (lista[0] || {}).eu }); prep.resumoImg = new File([await blobDoCanvas(rc)], 'pulso-retrospectiva-resumo.jpg', { type: 'image/jpeg' }); }
+        else prep.resumoImg = imgs[lista.indexOf(temResumo)];
+        prep.imagens = imgs; avisar();
+        prep.video = await gerarVideoRetro(telas, pc => { prep.pct = pc; avisar(); }).catch(() => null);
+        if (!prep.video) prep.videoFalhou = true;
+        avisar();
+    })().catch(err => { console.error(err); prep.erro = err; preparosFora.delete(k); avisar(); });
+    return prep;
+}
 // painel "Agora leve para fora": Instagram (vídeo) e WhatsApp (imagens), cada um com seu toque
 async function painelForaRetro(corpo, lista, r, txtFeito) {
     const est = { insta: false, whats: false };
-    let imagens = null, video = null, videoPct = 0, videoFalhou = false, resumoImg = null;
+    const prep = prepararForaRetro(lista, r);
+    const restaTxt = () => { const s = Math.max(1, Math.ceil(prep.total * (1 - prep.pct))); return `Fica pronto em ${s <= 5 ? 'instantes' : `uns ${s} s`}`; };
     const pintar = () => {
-        const tudo = est.insta && est.whats;
+        const tudo = est.insta && est.whats, imagens = prep.imagens, video = prep.video, videoFalhou = prep.videoFalhou;
         corpo.innerHTML = `${txtFeito ? `<div class="rf-feito">✓ ${txtFeito}</div>` : ''}
             <h4>${tudo ? 'Tudo certo! 🎉' : 'Agora leve para fora'}</h4>
             <p class="rf-sub">${tudo ? 'Sua retrospectiva foi para o Instagram e para o WhatsApp.' : 'Toque em cada um. Abre o compartilhar do seu celular.'}</p>
             <button type="button" class="rf-bt${est.insta ? ' feito' : ''}" data-rf="insta"${!imagens || (!video && !videoFalhou) ? ' disabled' : ''}>
-                <span class="rf-ic rf-ig">▶</span><span><b>Instagram</b><small>${est.insta ? '✓ Enviado' : !imagens ? 'Preparando...' : video ? `Vídeo com ${lista.length} ${lista.length === 1 ? 'slide' : 'slides'} · ${Math.round(lista.length * 3)} s` : videoFalhou ? 'Imagem com o seu resumo' : `Gerando o vídeo... ${Math.round(videoPct * 100)}%`}</small></span><span class="rf-seta">›</span></button>
+                <span class="rf-ic rf-ig">▶</span><span><b>Instagram</b><small>${est.insta ? '✓ Enviado' : !imagens ? 'Preparando...' : video ? `Vídeo com ${lista.length} ${lista.length === 1 ? 'slide' : 'slides'} · ${Math.round(lista.length * 3)} s` : videoFalhou ? 'Imagem com o seu resumo' : restaTxt()}</small></span><span class="rf-seta">›</span></button>
             <button type="button" class="rf-bt${est.whats ? ' feito' : ''}" data-rf="whats"${!imagens ? ' disabled' : ''}>
                 <span class="rf-ic rf-wa">💬</span><span><b>WhatsApp Status</b><small>${est.whats ? '✓ Enviado' : !imagens ? 'Preparando as imagens...' : `${imagens.length} ${imagens.length === 1 ? 'imagem' : 'imagens'}, uma por slide`}</small></span><span class="rf-seta">›</span></button>
             <button type="button" class="rf-salvar" data-rf="salvar"${!imagens ? ' disabled' : ''}>Salvar na galeria para publicar depois</button>
             ${!video && !videoFalhou && imagens ? '<p class="rf-dica">Deixe o app aberto enquanto o vídeo fica pronto.</p>' : ''}`;
     };
+    if (prep.erro) { corpo.innerHTML = `<h4>Não deu para preparar</h4><p class="rf-sub">Seu celular não conseguiu gerar as imagens. Tente de novo em instantes.</p>`; return; }
     pintar();
+    let fase = '';
+    const ouvinte = () => {
+        if (!document.body.contains(corpo)) { prep.ouvintes.delete(ouvinte); return; }
+        if (prep.erro) { corpo.innerHTML = `<h4>Não deu para preparar</h4><p class="rf-sub">Seu celular não conseguiu gerar as imagens. Tente de novo em instantes.</p>`; prep.ouvintes.delete(ouvinte); return; }
+        const f = `${!!prep.imagens}${!!prep.video}${prep.videoFalhou}`;
+        if (f !== fase) { fase = f; pintar(); return; }
+        const sm = corpo.querySelector('[data-rf="insta"] small');
+        if (sm && !est.insta && prep.imagens && !prep.video && !prep.videoFalhou) { const t = restaTxt(); if (sm.textContent !== t) sm.textContent = t; }
+    };
+    fase = `${!!prep.imagens}${!!prep.video}${prep.videoFalhou}`;
+    prep.ouvintes.add(ouvinte);
     corpo.onclick = async e => {
         const b = e.target.closest('[data-rf]'); if (!b || b.disabled) return;
-        const k = b.dataset.rf;
-        const arquivos = k === 'insta' ? (video ? [video] : resumoImg ? [resumoImg] : imagens.slice(-1)) : k === 'whats' ? imagens : [...(video ? [video] : []), ...imagens];
+        const k = b.dataset.rf, imagens = prep.imagens, video = prep.video;
+        const arquivos = k === 'insta' ? (video ? [video] : prep.resumoImg ? [prep.resumoImg] : imagens.slice(-1)) : k === 'whats' ? imagens : [...(video ? [video] : []), ...imagens];
         const res = await compartilharArquivosRetro(arquivos, k === 'salvar');
         if (res === 'ok' && k !== 'salvar') { est[k] = true; evento('retroano_fora', { onde: k }); vibrar(10); pintar(); }
     };
-    try {
-        await document.fonts.load(`800 100px "Plus Jakarta Sans"`).catch(() => {});
-        await Promise.all(['400', '500', '600', '700'].map(w => document.fonts.load(`${w} 40px "Plus Jakarta Sans"`).catch(() => {})));
-        const telas = [];
-        for (const c of lista) telas.push(await desenharRetroSlide(c));
-        imagens = [];
-        for (let k = 0; k < telas.length; k++) { const bl = await blobDoCanvas(telas[k]); imagens.push(new File([bl], `pulso-retrospectiva-${String(k + 1).padStart(2, '0')}.jpg`, { type: 'image/jpeg' })); }
-        const temResumo = lista.find(c => c.tipo !== 'retroslide' || c.s === 'dresumo');
-        if (!temResumo) { const rc = await desenharRetroSlide({ ...cardResumoRetro(r), eu: (lista[0] || {}).eu }); resumoImg = new File([await blobDoCanvas(rc)], 'pulso-retrospectiva-resumo.jpg', { type: 'image/jpeg' }); }
-        else resumoImg = imagens[lista.indexOf(temResumo)];
-        pintar();
-        video = await gerarVideoRetro(telas, p => { videoPct = p; const s = corpo.querySelector('[data-rf="insta"] small'); if (s && !est.insta) s.textContent = `Gerando o vídeo... ${Math.round(p * 100)}%`; }).catch(() => null);
-        if (!video) videoFalhou = true;
-        if (document.body.contains(corpo)) pintar();
-    } catch (err) {
-        console.error(err);
-        corpo.innerHTML = `<h4>Não deu para preparar</h4><p class="rf-sub">Seu celular não conseguiu gerar as imagens. Tente de novo em instantes.</p>`;
-    }
 }
 async function compartilharArquivosRetro(arquivos, salvar) {
     try {

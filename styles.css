@@ -7936,3 +7936,32 @@ img.foto-falhou{ opacity:0; }
 :root[data-theme="light"] .toast.err{ color:#C02B2B; border-color:rgba(192,43,43,.3); }
 :root[data-theme="light"] .mc-teaser-txt small{ color:#55555D; }
 :root[data-theme="light"] .mc-teaser-txt em{ color:#0B5E75; }
+
+/* ===== Modo claro v2: estados, janelas, navegação, profundidade, seleção, ícones e carregando ===== */
+/* estados ligado/selecionado que a regra antiga do modo claro escondia */
+:root[data-theme="light"] .nc-sw.on{ background:var(--vital); }
+:root[data-theme="light"] .cm-d.on{ color:#06110B; }
+:root[data-theme="light"] .x1-mod.on{ border-color:var(--vital); background:linear-gradient(160deg, rgba(53,225,155,.09), var(--bg-card) 62%); }
+:root[data-theme="light"] .x1-chip.on{ background:rgba(16,185,129,.12); border-color:rgba(16,185,129,.35); }
+:root[data-theme="light"] .tr-ok.on{ background:var(--vital); }
+:root[data-theme="light"] .tr-pausa.on{ background:var(--gold); }
+:root[data-theme="light"] .trm-meu.on{ border-color:var(--vital); background:linear-gradient(160deg, rgba(53,225,155,.09), var(--bg-card) 62%); }
+:root[data-theme="light"] .dep-cor.on{ box-shadow:0 0 0 2px var(--bg-elev), 0 0 0 4px var(--ink); }
+:root[data-theme="light"] .ch-ic.on{ border-color:rgba(16,185,129,.35); }
+/* janela de registrar: branca e sólida (sem o véu cinza do feed por trás) */
+:root[data-theme="light"] #composerSheet .sheet-card, :root[data-theme="light"] #composerSheet.modo-treino .sheet-card{ background:#FFFFFF !important; -webkit-backdrop-filter:none; backdrop-filter:none; }
+/* barra de baixo: branca e sólida, com sombra leve */
+:root[data-theme="light"] .bottomnav, html.nav-compacta[data-theme="light"] .bottomnav{ background:rgba(255,255,255,.96) !important; border-color:rgba(16,21,18,.07) !important; box-shadow:0 1px 2px rgba(16,21,18,.06), 0 10px 28px -10px rgba(16,21,18,.22) !important; }
+/* cartões: borda fina e sombra suave para não se misturar com o fundo */
+:root[data-theme="light"] :is(.chart-card, .health-card, .stat-card, .goal-card, .weekly-card, .cfg-grupo, .ch-card, .dc-card, .meta-aviso, .pd-destaque, .x1-novo-card, .ch-hero){
+    border:1px solid rgba(16,21,18,.07); box-shadow:0 1px 2px rgba(16,21,18,.04), 0 6px 18px -10px rgba(16,21,18,.14); }
+:root[data-theme="light"] :is(.pdf-card, .fdc-card, .fora-card){ box-shadow:0 1px 2px rgba(16,21,18,.04), 0 6px 18px -10px rgba(16,21,18,.14); }
+/* seleção mais clara: o item escolhido vira uma pílula branca com sombra, texto escuro (como no iPhone) */
+:root[data-theme="light"] .ref-slots button.on{ background:#FFFFFF !important; color:#7A5200 !important; box-shadow:0 1px 3px rgba(16,21,18,.12), 0 0 0 1px rgba(217,142,0,.25); }
+:root[data-theme="light"] .ref-slots button.on small{ color:#8F5F00; }
+:root[data-theme="light"] #composerSheet.modo-meal .ref-slots{ background:rgba(16,21,18,.06); }
+/* ícones coloridos com o tom escuro no modo claro */
+:root[data-theme="light"] .ia-ajuda-ref .iar-btn svg{ color:#B07800 !important; }
+/* carregando: cinza suave, sem piscar escuro */
+:root[data-theme="light"] .esq{ background:linear-gradient(90deg, rgba(16,21,18,.045) 0%, rgba(16,21,18,.08) 50%, rgba(16,21,18,.045) 100%); background-size:200% 100%; }
+:root[data-theme="light"] .esq-cartao{ background:#FFFFFF; border-color:rgba(16,21,18,.07); }
