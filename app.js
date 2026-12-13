@@ -3,7 +3,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', '
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261352';
+const APP_VERSAO = '20261353';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -3077,7 +3077,7 @@ function retroAnoAvisoHTML(onde) {
     const ano = retroAnoAtual();
     return `<button type="button" class="ra-aviso${onde === 'evo' ? ' evo' : ''}" data-ra="abrir">
         <span class="ra-ano">${ano}</span>
-        <span class="ra-tx"><b>Veja sua Retrospectiva ${ano}</b></span>
+        <span class="ra-tx"><b>Sua Retrospectiva ${ano}</b><small class="ra-toque">Toque para ver</small></span>
         <span class="ra-seta">›</span></button>`;
 }
 function hydrateRetroAno() {
@@ -9107,6 +9107,7 @@ async function renderFeed() {
     }
     state.feedBaseHtml = html;
     state.feedTopo = ((posts || [])[0] || {}).created_at || state.feedTopo || null;
+    state.resgateEscolha = null;   // cada vez que o feed aparece (abrir, atualizar, voltar de outra aba), sorteia de novo
     setTimeout(() => { observarVistosFeed(); hydrateForaFeed(); inserirResgatesFeed(posts); vigiarPostsNovos(); }, 300);
     // guarda o feed já com os cartões de cima preenchidos, para próxima abertura sair igualzinha
     setTimeout(() => {
@@ -9263,8 +9264,8 @@ document.addEventListener('click', e => {
     marcarVistoFeed(b.dataset.perdido); openPostSheet(b.dataset.perdido); evento('perdido_abriu', {});
 });
 
-// ===== Resgate no feed: o post de até 7 dias de quem você segue, que ficou lá embaixo, sobe uma vez =====
-// 1 no topo e 1 lá pelo 8º post; muda a cada vez que o app abre; cada post volta no máximo 2 vezes;
+// ===== Resgate no feed: o post de até 10 dias de quem você segue, que ficou lá embaixo, sobe uma vez =====
+// 1 no topo e 1 lá pelo 8º post; sorteia de novo cada vez que o feed aparece; cada post volta até 3 vezes por dia;
 // curtiu ou comentou, não volta mais. O feed continua do mais recente para o mais antigo.
 const chaveResgate = () => 'pulso-resgate-' + state.session.user.id;
 async function inserirResgatesFeed(postsPagina) {
@@ -9279,21 +9280,28 @@ async function inserirResgatesFeed(postsPagina) {
                 sb.from('posts').select(`id, kind, caption, image_url, activity_type, duration_min, distance_km, muscle_groups, meal_slot, weight_kg, created_at, user_id, visibility, meal_score, meta, comments_off, pinned_at, meal_analysis, achievement_code,
                     user:profiles!user_id!inner (id, username, display_name, avatar_url), reactions (id, user_id), comments (id, user_id)`)
                     .neq('kind', 'story').neq('kind', 'weight').neq('kind', 'meal').eq('in_feed', true).eq('archived', false)
-                    .lt('created_at', maisVelhoDaPagina).gt('created_at', new Date(Date.now() - 7 * 86400000).toISOString())
+                    .lt('created_at', maisVelhoDaPagina).gt('created_at', new Date(Date.now() - 10 * 86400000).toISOString())
                     .order('created_at', { ascending: false }).limit(80),
                 seguidosFeed(),
             ]);
+            // cada post pode voltar até 3 vezes por dia (no dia seguinte entra de novo na roda)
+            const hoje = hojeISO();
             let vezes = {}; try { vezes = JSON.parse(lsGet(chaveResgate()) || '{}') || {}; } catch (_) {}
+            const nHoje = id => { const v = vezes[id]; return v && typeof v === 'object' && v.d === hoje ? v.n : 0; };
             const naPagina = new Set(pag.map(p => p.id));
             const cands = filtrarBloqueados(data || []).filter(p => p.user_id !== eu && sigo.has(p.user_id) && !naPagina.has(p.id) && !estaSilenciado(p.user_id)
                 && !(p.meta && p.meta.novidade)
                 && !(p.reactions || []).some(r => r.user_id === eu) && !(p.comments || []).some(c => c.user_id === eu)
-                && (vezes[p.id] || 0) < 2);
+                && nHoje(p.id) < 3);
             // sorteia: cada abertura do app traz outros
             for (let i = cands.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cands[i], cands[j]] = [cands[j], cands[i]]; }
-            const escolhidos = cands.slice(0, 2);
-            escolhidos.forEach(p => { vezes[p.id] = (vezes[p.id] || 0) + 1; });
-            const ks = Object.keys(vezes); if (ks.length > 400) ks.slice(0, ks.length - 200).forEach(k => delete vezes[k]);
+            // o que acabou de aparecer não volta logo em seguida (se houver outros)
+            const ult = state.resgateUltimos || new Set();
+            const frescos = cands.filter(p => !ult.has(p.id));
+            const escolhidos = (frescos.length >= 2 ? frescos : [...frescos, ...cands.filter(p => ult.has(p.id))]).slice(0, 2);
+            state.resgateUltimos = new Set(escolhidos.map(p => p.id));
+            escolhidos.forEach(p => { vezes[p.id] = { d: hoje, n: nHoje(p.id) + 1 }; });
+            Object.keys(vezes).forEach(k => { const v = vezes[k]; if (!v || typeof v !== 'object' || v.d !== hoje) delete vezes[k]; });
             lsSet(chaveResgate(), JSON.stringify(vezes));
             state.resgateIds = new Set(escolhidos.map(p => p.id));
             return escolhidos;

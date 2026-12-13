@@ -7966,3 +7966,4 @@ img.foto-falhou{ opacity:0; }
 /* carregando: cinza suave, sem piscar escuro */
 :root[data-theme="light"] .esq{ background:linear-gradient(90deg, rgba(16,21,18,.045) 0%, rgba(16,21,18,.08) 50%, rgba(16,21,18,.045) 100%); background-size:200% 100%; }
 :root[data-theme="light"] .esq-cartao{ background:#FFFFFF; border-color:rgba(16,21,18,.07); }
+.ra-tx small.ra-toque{ color:var(--vital-txt, var(--vital)); font-weight:600; }
