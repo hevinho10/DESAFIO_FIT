@@ -3,7 +3,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', '
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261351';
+const APP_VERSAO = '20261352';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -3077,7 +3077,7 @@ function retroAnoAvisoHTML(onde) {
     const ano = retroAnoAtual();
     return `<button type="button" class="ra-aviso${onde === 'evo' ? ' evo' : ''}" data-ra="abrir">
         <span class="ra-ano">${ano}</span>
-        <span class="ra-tx"><b>Retrospectiva ${ano}</b><small>Seu ano no Pulso em stories. Toque para ver</small></span>
+        <span class="ra-tx"><b>Veja sua Retrospectiva ${ano}</b></span>
         <span class="ra-seta">›</span></button>`;
 }
 function hydrateRetroAno() {
@@ -5574,8 +5574,9 @@ async function loadMoreFeed() {
 
     state.feedOffset = de + (posts || []).length;
     const novos = filtrarBloqueados(posts);
-    if (novos.length) box.insertAdjacentHTML('beforeend', novos.map(p => renderPost(p)).join(''));
-    setTimeout(() => { observarVistosFeed(); inserirPerdidosFeed(); }, 100);
+    const semResgatados = novos.filter(p => !(state.resgateIds && state.resgateIds.has(p.id)));
+    if (semResgatados.length) box.insertAdjacentHTML('beforeend', semResgatados.map(p => renderPost(p)).join(''));
+    setTimeout(() => { observarVistosFeed(); }, 100);
     maisBox.innerHTML = (posts || []).length >= FEED_PAGE
         ? '<button class="btn-secondary feed-more-btn" data-act="load-more-feed">Carregar mais</button>'
         : '<div class="feed-end">Você chegou ao fim 🌿</div>';
@@ -9106,14 +9107,14 @@ async function renderFeed() {
     }
     state.feedBaseHtml = html;
     state.feedTopo = ((posts || [])[0] || {}).created_at || state.feedTopo || null;
-    setTimeout(() => { observarVistosFeed(); hydrateForaFeed(); inserirPerdidosFeed(); vigiarPostsNovos(); }, 300);
+    setTimeout(() => { observarVistosFeed(); hydrateForaFeed(); inserirResgatesFeed(posts); vigiarPostsNovos(); }, 300);
     // guarda o feed já com os cartões de cima preenchidos, para próxima abertura sair igualzinha
     setTimeout(() => {
         const fv = state.view === 'feed' && c.querySelector('.feed-view:not(.esq-wrap)');
         if (!fv) return;
         const tpl = document.createElement('template'); tpl.innerHTML = c.innerHTML;
         limparSlotsVivos(tpl.content);
-        tpl.content.querySelectorAll('.perdido-bloco').forEach(el => el.remove());
+        tpl.content.querySelectorAll('.perdido-bloco, article.post.resgatado').forEach(el => el.remove());
         const full = tpl.innerHTML;
         if (full.length < 400000) lsSet(chaveSnap, JSON.stringify({ base: html, full }));
     }, 6000);
@@ -9262,6 +9263,58 @@ document.addEventListener('click', e => {
     marcarVistoFeed(b.dataset.perdido); openPostSheet(b.dataset.perdido); evento('perdido_abriu', {});
 });
 
+// ===== Resgate no feed: o post de até 7 dias de quem você segue, que ficou lá embaixo, sobe uma vez =====
+// 1 no topo e 1 lá pelo 8º post; muda a cada vez que o app abre; cada post volta no máximo 2 vezes;
+// curtiu ou comentou, não volta mais. O feed continua do mais recente para o mais antigo.
+const chaveResgate = () => 'pulso-resgate-' + state.session.user.id;
+async function inserirResgatesFeed(postsPagina) {
+    const box = document.getElementById('feedPosts');
+    if (!box || !state.session || contaOficial()) return;
+    const eu = state.session.user.id;
+    if (!state.resgateEscolha) {
+        state.resgateEscolha = (async () => {
+            const pag = postsPagina || [];
+            const maisVelhoDaPagina = pag.length ? pag[pag.length - 1].created_at : new Date().toISOString();
+            const [{ data }, sigo] = await Promise.all([
+                sb.from('posts').select(`id, kind, caption, image_url, activity_type, duration_min, distance_km, muscle_groups, meal_slot, weight_kg, created_at, user_id, visibility, meal_score, meta, comments_off, pinned_at, meal_analysis, achievement_code,
+                    user:profiles!user_id!inner (id, username, display_name, avatar_url), reactions (id, user_id), comments (id, user_id)`)
+                    .neq('kind', 'story').neq('kind', 'weight').neq('kind', 'meal').eq('in_feed', true).eq('archived', false)
+                    .lt('created_at', maisVelhoDaPagina).gt('created_at', new Date(Date.now() - 7 * 86400000).toISOString())
+                    .order('created_at', { ascending: false }).limit(80),
+                seguidosFeed(),
+            ]);
+            let vezes = {}; try { vezes = JSON.parse(lsGet(chaveResgate()) || '{}') || {}; } catch (_) {}
+            const naPagina = new Set(pag.map(p => p.id));
+            const cands = filtrarBloqueados(data || []).filter(p => p.user_id !== eu && sigo.has(p.user_id) && !naPagina.has(p.id) && !estaSilenciado(p.user_id)
+                && !(p.meta && p.meta.novidade)
+                && !(p.reactions || []).some(r => r.user_id === eu) && !(p.comments || []).some(c => c.user_id === eu)
+                && (vezes[p.id] || 0) < 2);
+            // sorteia: cada abertura do app traz outros
+            for (let i = cands.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cands[i], cands[j]] = [cands[j], cands[i]]; }
+            const escolhidos = cands.slice(0, 2);
+            escolhidos.forEach(p => { vezes[p.id] = (vezes[p.id] || 0) + 1; });
+            const ks = Object.keys(vezes); if (ks.length > 400) ks.slice(0, ks.length - 200).forEach(k => delete vezes[k]);
+            lsSet(chaveResgate(), JSON.stringify(vezes));
+            state.resgateIds = new Set(escolhidos.map(p => p.id));
+            return escolhidos;
+        })().catch(() => []);
+    }
+    const escolhidos = await state.resgateEscolha;
+    const alvo = document.getElementById('feedPosts');
+    if (!alvo || !escolhidos.length) return;
+    const html = p => renderPost(p).replace(/^(\s*<article class="post)/, '$1 resgatado');
+    // tira resgatados de uma escolha anterior (o feed pode ter ficado na tela)
+    alvo.querySelectorAll('article.post.resgatado').forEach(el => { if (!escolhidos.find(p => p.id === el.dataset.postId)) el.remove(); });
+    // topo
+    if (escolhidos[0] && !alvo.querySelector(`article.post.resgatado[data-post-id="${escolhidos[0].id}"]`)) alvo.insertAdjacentHTML('afterbegin', html(escolhidos[0]));
+    // lá pelo 8º post
+    if (escolhidos[1] && !alvo.querySelector(`article.post.resgatado[data-post-id="${escolhidos[1].id}"]`)) {
+        const arts = [...alvo.querySelectorAll('article.post:not(.resgatado)')];
+        const ap = arts[Math.min(7, arts.length - 1)];
+        if (ap) ap.insertAdjacentHTML('afterend', html(escolhidos[1]));
+    }
+    observarVistosFeed();
+}
 // 4) "Posts novos": chegou post enquanto a pessoa está no feed, aparece a pílula no topo
 let postsNovosT = null;
 function vigiarPostsNovos() {
@@ -9287,6 +9340,8 @@ document.addEventListener('visibilitychange', () => {
     if (state.feedEscondidoEm && Date.now() - state.feedEscondidoEm >= 2 * 86400000) {
         state.feedVoltaDe = undefined; state.foraLista = null; perdidosP = null;
     }
+    // voltou ao app depois de um tempo: o próximo feed traz outros posts resgatados
+    if (state.feedEscondidoEm && Date.now() - state.feedEscondidoEm >= 20 * 60000) { state.resgateEscolha = null; }
 });
 function esconderPilNovos() { const p = document.getElementById('pilNovos'); if (p) p.remove(); }
 document.addEventListener('click', e => {
