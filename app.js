@@ -23,7 +23,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', '
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261363';
+const APP_VERSAO = '20261364';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -383,7 +383,7 @@ async function fotoLegivel(file) {
     if (await navegadorAbre(file)) return file; // iPhone abre HEIC: o compressImage já transforma em JPG
     try { return await heicParaJpg(file); }
     catch (_) {
-        toast('Não consegui abrir essa foto (formato HEIC). No Samsung: Câmera › Configurações › Formatos › desligue "Imagens de alta eficiência".', 'err');
+        toast('Não consegui abrir essa foto, que está no formato HEIC. No Samsung: Câmera › Configurações › Formatos › desligue "Imagens de alta eficiência".', 'err');
         return null;
     }
 }
@@ -445,7 +445,7 @@ async function uploadImage(bucket, file, opts = {}) {
     // última garantia: nunca sobe HEIC (o Android e o computador não abrem)
     if (blob === file && await ehHeic(file)) {
         const jpg = await heicParaJpg(file, true).catch(() => null);
-        if (!jpg) throw new Error('Não consegui converter essa foto (HEIC). Tente outra foto.');
+        if (!jpg) throw new Error('Não consegui converter essa foto HEIC. Tente outra foto.');
         blob = await compressImage(jpg, opts.maxSide || 1200, opts.quality || 0.8);
     }
     const ext = (blob.type === 'image/jpeg' || blob !== file) ? 'jpg' : (file.name.split('.').pop() || 'jpg');
@@ -846,7 +846,7 @@ el$('signupForm').addEventListener('submit', async e => {
     }
     if (!/[a-z]/.test(username)) {
         msg.className = 'auth-msg err';
-        msg.textContent = 'Usuário precisa ter pelo menos uma letra (não pode ser só números).';
+        msg.textContent = 'Usuário precisa ter pelo menos uma letra. Só números não vale.';
         return;
     }
     if (BANNED_NAMES.includes(username) || /^teste/.test(username) || /^test[0-9]*$/.test(username)) {
@@ -875,7 +875,7 @@ el$('signupForm').addEventListener('submit', async e => {
     }
     if (!/[^a-zA-Z0-9]/.test(password)) {
         msg.className = 'auth-msg err';
-        msg.textContent = 'Senha precisa ter pelo menos 1 caractere especial (!@#$%&*...).';
+        msg.textContent = 'Senha precisa ter pelo menos 1 caractere especial, como !@#$%&*.';
         return;
     }
 
@@ -1326,11 +1326,11 @@ async function hydrateAdminFunil() {
     const x1 = f.x1 || {};
     if (x1.abriu) html += funil('Chamar para o X1', [['Abriu', x1.abriu], ['Enviou', x1.enviou]]);
     const se = f.semana || {};
-    if (se.perguntou) html += funil('"Como é sua semana?" (depois do 1º treino)', [['Perguntou', se.perguntou], ['Montou', se.montou]], se.depois ? `${se.depois} tocaram em "Depois".` : '');
+    if (se.perguntou) html += funil('"Como é sua semana?" depois do 1º treino', [['Perguntou', se.perguntou], ['Montou', se.montou]], se.depois ? `${se.depois} tocaram em "Depois".` : '');
     const ab = f.abertura || [];
     if (ab.length) {
         const linha = (et, cache) => { const x = ab.find(a => a.etapa === et && a.cache === cache); return x ? `${br(x.ms / 1000, 1)}s <small>(${x.vezes}x)</small>` : '-'; };
-        html += `<div class="chart-card fn-card"><b class="fn-t">Tempo para abrir (mediana)</b>
+        html += `<div class="chart-card fn-card"><b class="fn-t">Tempo para abrir, mediana</b>
             <div class="fn-tab"><span></span><span>1ª vez</span><span>Com feed salvo</span>
             <span>Perfil</span><b>${linha('perfil', false)}</b><b>${linha('perfil', true)}</b>
             <span>Tela pronta</span><b>${linha('tela', false)}</b><b>${linha('tela', true)}</b></div></div>`;
@@ -1401,9 +1401,9 @@ async function renderAdmin() {
             <div class="adm-painel${(state.abaAdmin || 'geral') === 'geral' ? '' : ' hidden'}" data-painel="geral">
             <div class="stat-grid">
                 <div class="stat-card"><div class="num">${o.total_usuarios||0}</div><div class="lbl">Total de usuários</div></div>
-                <div class="stat-card"><div class="num">${o.novos_7d||0}</div><div class="lbl">Novos (7 dias)</div></div>
+                <div class="stat-card"><div class="num">${o.novos_7d||0}</div><div class="lbl">Novos em 7 dias</div></div>
                 <div class="stat-card"><div class="num">${o.ativos_hoje||0}</div><div class="lbl">Ativos hoje</div></div>
-                <div class="stat-card"><div class="num">${o.ativos_7d||0}</div><div class="lbl">Ativos (7 dias)</div></div>
+                <div class="stat-card"><div class="num">${o.ativos_7d||0}</div><div class="lbl">Ativos em 7 dias</div></div>
             </div>
             <div class="stat-grid" style="margin-top:10px">
                 <div class="stat-card"><div class="num">${o.total_treinos||0}</div><div class="lbl">Treinos totais</div></div>
@@ -1412,7 +1412,7 @@ async function renderAdmin() {
                 <div class="stat-card"><div class="num">${o.maior_streak_atual||0}</div><div class="lbl">Maior streak ativo</div></div>
             </div>
             <div class="health-card" style="text-align:center">
-                <span class="hc-title">⚡ Pontos distribuídos (todo o histórico)</span>
+                <span class="hc-title">⚡ Pontos distribuídos em todo o histórico</span>
                 <div style="font-family:var(--ff-display); font-size:28px; font-weight:700; color:var(--vital-txt, var(--vital)); margin-top:8px">
                     ${Math.round(o.pontos_distribuidos_total||0)}
                 </div>
@@ -1434,7 +1434,7 @@ async function renderAdmin() {
                     <div class="nc-info" data-act="view-user" data-uid="${a.id}"><b>${escapeHTML(a.display_name || '')}</b><small>sem abrir há uns ${Math.floor((Date.now() - new Date(a.last_seen_at)) / 86400000)} dias</small></div>
                     <button class="btn-mini" data-act="start-chat" data-uid="${a.id}" data-name="${escapeHTML(a.display_name || '')}" data-username="${escapeHTML(a.username || '')}" data-avatar="${a.avatar_url || ''}">Mandar mensagem</button>
                 </div>`).join('') : '<p class="faixa-nota">Todo mundo abriu o app nos últimos 15 dias. 🎉</p>'}
-                <p class="faixa-nota">Conta a partir do último acesso registrado (o app registra a cada 15 dias).</p>
+                <p class="faixa-nota">Conta a partir do último acesso registrado. O app registra a cada 15 dias.</p>
             </div>
             </div>
 
@@ -1463,7 +1463,7 @@ async function renderAdmin() {
             </div>
             <h3 class="edit-section-title" style="margin-top:22px">Backup</h3>
             <div class="chart-card">
-                <p class="faixa-txt" style="margin-top:0">Baixa uma cópia dos dados do app (perfis, registros, desafios, stories) num arquivo. As fotos não entram no arquivo; elas continuam guardadas no Supabase. Faça pelo menos uma vez por semana e guarde num lugar seguro (Google Drive, por exemplo).</p>
+                <p class="faixa-txt" style="margin-top:0">Baixa uma cópia dos dados do app num arquivo: perfis, registros, desafios e stories. As fotos não entram no arquivo; elas continuam guardadas no Supabase. Faça pelo menos uma vez por semana e guarde num lugar seguro, como o Google Drive.</p>
                 <button class="btn-mini" data-act="admin-backup" style="margin-top:12px">Baixar backup agora</button>
                 <p class="faixa-nota" id="backupInfo"></p>
             </div>
@@ -1618,7 +1618,7 @@ function openOnboarding() {
                     <button type="button" class="step-btn" data-dir="+">+</button>
                 </div>
             </div>
-            <div class="field ob-peso-destaque"><label>Peso hoje (kg)</label>
+            <div class="field ob-peso-destaque"><label>Peso hoje em kg</label>
                 <div class="stepper" data-target="obPeso" data-min="30" data-max="250" data-step="0.5" data-default="75">
                     <button type="button" class="step-btn" data-dir="-">−</button>
                     <input type="number" id="obPeso" step="0.5" inputmode="decimal">
@@ -1628,7 +1628,7 @@ function openOnboarding() {
             </div>
         </div>
 
-        <div class="field"><label>Meta de peso (kg)</label>
+        <div class="field"><label>Meta de peso em kg</label>
             <div class="stepper" data-target="obMeta" data-min="30" data-max="250" data-step="0.5" data-default="70">
                 <button type="button" class="step-btn" data-dir="-">−</button>
                 <input type="number" id="obMeta" step="0.5" inputmode="decimal">
@@ -1721,7 +1721,7 @@ async function openEditPostSheet(id) {
                 <div class="field"><label>Atividade</label>
                     <select id="epType">${tipos.map(t => `<option ${p.activity_type === t ? 'selected' : ''}>${t}</option>`).join('')}</select>
                 </div>
-                <div class="field"><label>Duração (min)</label>
+                <div class="field"><label>Duração em minutos</label>
                     <div class="stepper" data-target="epDur" data-min="5" data-max="240" data-step="5" data-default="45">
                         <button type="button" class="step-btn" data-dir="-">−</button>
                         <input type="number" id="epDur" value="${p.duration_min || 45}" inputmode="numeric">
@@ -1735,7 +1735,7 @@ async function openEditPostSheet(id) {
             <select id="epSlot">${Object.entries(slots).map(([v, n]) => `<option value="${v}" ${p.meal_slot === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
         </div>`;
     } else if (p.kind === 'weight') {
-        campos = `<div class="field"><label>Peso (kg)</label>
+        campos = `<div class="field"><label>Peso em kg</label>
             <div class="stepper" data-target="epKg" data-min="30" data-max="250" data-step="0.1" data-default="70">
                 <button type="button" class="step-btn" data-dir="-">−</button>
                 <input type="number" id="epKg" step="0.1" value="${p.weight_kg || ''}" inputmode="decimal">
@@ -1799,7 +1799,7 @@ const TERMOS_ATUALIZADO = '1º de outubro de 2026';
 function contatoHTML() {
     return CONTATO_EMAIL
         ? `pelo e-mail <b>${CONTATO_EMAIL}</b> ou por mensagem ao administrador dentro do app`
-        : 'por mensagem ao administrador dentro do app (perfil @heverton)';
+        : 'por mensagem ao administrador dentro do app, no perfil @heverton';
 }
 function paginaTexto(titulo, secoes) {
     $('#viewContainer').innerHTML = `
@@ -2904,7 +2904,7 @@ async function abrirRetrospecto() {
                 ${bloco(r.treinos, r.treinos === 1 ? 'treino' : 'treinos')}
                 ${bloco(`${h}h${m ? String(m).padStart(2, '0') : ''}`, 'de atividade')}
                 ${bloco(r.dias, r.dias === 1 ? 'dia ativo' : 'dias ativos')}
-                ${bloco(r.melhorSeq, 'dias seguidos (recorde)')}
+                ${bloco(r.melhorSeq, 'dias seguidos, recorde')}
                 ${r.km ? bloco(br(r.km), 'km') : ''}
                 ${bloco(r.pontos, 'pontos')}
             </div>
@@ -3058,11 +3058,11 @@ function pausaTreinoBase(p) {
     const gosto = ((state.profile || {}).train_likes || ['Caminhada'])[0];
     const tipo = v => TIPOS_TREINO.includes(v) ? v : 'Outro';
     if (p.motivo === 'tempo') return { base: true, tipo: tipo('Funcional'), minutos: 15, titulo: 'Treino rápido · 15 min', porque: 'Você contou que está sem tempo: 15 minutos já mantêm o ritmo.',
-        blocos: [{ nome: 'Circuito (3 voltas)', itens: ['Agachamento · 15', 'Flexão (pode ser no joelho) · 10', 'Polichinelo · 30 s', 'Prancha · 30 s'] }] };
+        blocos: [{ nome: 'Circuito · 3 voltas', itens: ['Agachamento · 15', 'Flexão, pode ser no joelho · 10', 'Polichinelo · 30 s', 'Prancha · 30 s'] }] };
     if (p.motivo === 'dor') return { base: true, leve: true, tipo: tipo('Caminhada'), minutos: 20, titulo: 'Mobilidade e caminhada · 20 min', porque: 'Você contou que está com dor: hoje é só movimento leve, sem forçar. Se a dor continuar, procure um profissional.',
         blocos: [{ nome: 'Mobilidade', itens: ['Círculos de ombro e quadril · 1 min cada', 'Gato e vaca · 10', 'Alongamento leve · 5 min'] }, { nome: 'Caminhada', itens: ['Caminhada leve · 10 min, no seu ritmo'] }] };
     if (p.motivo === 'viagem') return { base: true, tipo: tipo('Funcional'), minutos: 20, titulo: 'Sem equipamento · 20 min', porque: 'Você está viajando: dá para fazer no quarto, sem nada.',
-        blocos: [{ nome: 'Circuito (4 voltas)', itens: ['Agachamento · 15', 'Flexão · 10', 'Afundo alternado · 12', 'Prancha · 40 s', 'Abdominal · 15'] }] };
+        blocos: [{ nome: 'Circuito · 4 voltas', itens: ['Agachamento · 15', 'Flexão · 10', 'Afundo alternado · 12', 'Prancha · 40 s', 'Abdominal · 15'] }] };
     return { base: true, tipo: tipo(gosto), minutos: 10, titulo: `Só 10 min de ${String(gosto).toLowerCase()}`, porque: 'Meta pequena de propósito: hoje vale só voltar. O resto vem.',
         blocos: [{ nome: 'Hoje', itens: [`${gosto} leve · 10 min`, 'Se quiser mais, continue. Se não, já valeu.'] }] };
 }
@@ -3525,7 +3525,7 @@ function escolherRetroDesafio(d, cards, aoFechar) {
             <button type="button" data-onde="feed">${icIn('imagem')}Feed<small>no Pulso</small></button>
             <button type="button" data-onde="fora">${icIn('enviarFora')}Instagram<small>e WhatsApp</small></button>
         </div>
-        <input class="rs-leg hidden" id="rdLegenda" maxlength="300" value="Minha retrospectiva do ${escapeHTML(d.nome || 'desafio')} no Pulso 💚" placeholder="Legenda do post (opcional)">
+        <input class="rs-leg hidden" id="rdLegenda" maxlength="300" value="Minha retrospectiva do ${escapeHTML(d.nome || 'desafio')} no Pulso 💚" placeholder="Legenda do post, se quiser">
         <button type="button" class="rs-esc-ok" data-rd="ok"></button>
         <p class="rs-esc-dica"></p>
     </div>`, 'rdEscolha');
@@ -3726,7 +3726,7 @@ function escolherRetroStories(r, cards, aoFechar, musica = null) {
             <button type="button" data-onde="feed">${ICO_ONDE.feed}Feed<small>no Pulso</small></button>
             <button type="button" data-onde="fora">${ICO_ONDE.fora}Instagram<small>e WhatsApp</small></button>
         </div>
-        <input class="rs-leg hidden" id="rsLegenda" maxlength="300" value="Minha retrospectiva ${r.ano} no Pulso 💚" placeholder="Legenda do post (opcional)">
+        <input class="rs-leg hidden" id="rsLegenda" maxlength="300" value="Minha retrospectiva ${r.ano} no Pulso 💚" placeholder="Legenda do post, se quiser">
         <button type="button" class="rs-esc-ok" data-rs="ok"></button>
         <p class="rs-esc-dica"></p>
     </div>`, 'rsEscolha');
@@ -5649,7 +5649,7 @@ function openReportSheet(uid, nome, postId) {
         <div class="report-list">
             ${motivos.map(([v, t]) => `<button type="button" class="report-opt" data-reason="${v}">${t}</button>`).join('')}
         </div>
-        <div class="field" style="margin-top:12px"><label>Quer contar mais? (opcional)</label>
+        <div class="field" style="margin-top:12px"><label>Quer contar mais?</label>
             <textarea id="repDetails" maxlength="300" placeholder="O que aconteceu"></textarea>
         </div>
         <div id="repMsg"></div>
@@ -6269,8 +6269,8 @@ async function refreshMealSlots() {
     [...sel.options].forEach(op => {
         const bloqueado = op.value !== 'lanche' && usados.has(op.value);
         op.disabled = bloqueado;
-        const base = op.textContent.replace(' (já registrado hoje)', '');
-        op.textContent = bloqueado ? base + ' (já registrado hoje)' : base;
+        const base = op.textContent.replace(' · já registrado hoje', '');
+        op.textContent = bloqueado ? base + ' · já registrado hoje' : base;
         if (!bloqueado && primeiroLivre === null) primeiroLivre = op.value;
     });
     if (sel.selectedOptions[0] && sel.selectedOptions[0].disabled && primeiroLivre) sel.value = primeiroLivre;
@@ -6538,7 +6538,7 @@ async function renderNotifications() {
             emo = '✨'; texto = `<b>${quem}</b> publicou o seu depoimento no perfil`;
             act = ` data-act="view-user" data-uid="${n.actor_id}"`;
         } else if (n.kind === 'dados_corrigidos') {
-            emo = '🛠️'; texto = 'O administrador corrigiu alguns dados seus (como peso ou meta). Se algo parecer estranho, fale com ele.';
+            emo = '🛠️'; texto = 'O administrador corrigiu alguns dados seus, como peso ou meta. Se algo parecer estranho, fale com ele.';
         } else if (n.kind === 'treino_com') {
             const m = n.meta || {};
             emo = '🤝';
@@ -6585,7 +6585,7 @@ async function renderNotifications() {
                 : n.kind === 'x1_aceito' ? `<b>${quem}</b> aceitou seu X1. Valendo${ate ? ' até ' + escapeHTML(ate) : ''}!`
                 : n.kind === 'x1_passou' ? `<b>${quem}</b> te passou no X1${m.placar ? '. ' + escapeHTML(m.placar) : ''}`
                 : m.empate ? `Seu X1 com <b>${quem}</b> acabou empatado${m.placar ? ': ' + escapeHTML(m.placar) : ''}`
-                : m.venceu ? `Você venceu o X1 contra <b>${quem}</b>${m.desistiu ? ' (desistiu)' : m.placar ? ': ' + escapeHTML(m.placar) : ''} 🏆`
+                : m.venceu ? `Você venceu o X1 contra <b>${quem}</b>${m.desistiu ? ', que desistiu' : m.placar ? ': ' + escapeHTML(m.placar) : ''} 🏆`
                 : `<b>${quem}</b> venceu o X1${m.placar ? ': ' + escapeHTML(m.placar) : ''}. Revanche?`;
             if (n.kind === 'x1_convite' && n.vezes > 1) texto += ` <span class="nt-vezes">(${n.vezes} vezes)</span>`;
             const stX = x1Vivos && m.x1 ? x1Vivos[m.x1] : undefined;
@@ -6861,7 +6861,7 @@ function renderInstall() {
                 <h4>💻 Computador</h4>
                 <ol class="install-steps">
                     <li>No Chrome ou Edge, olhe a barra de endereço.</li>
-                    <li>Clique no ícone de <b>instalar</b> (uma telinha com uma seta), à direita do endereço.</li>
+                    <li>Clique no ícone de <b>instalar</b>, uma telinha com uma seta, à direita do endereço.</li>
                     <li>Confirme em <b>Instalar</b>.</li>
                 </ol>
             </div>
@@ -7745,7 +7745,7 @@ function showChatMenu(anchor) {
     menu.innerHTML = `
         <button class="post-menu-item" data-act="chat-tema" data-id="${anchor.dataset.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18c1.7 0 2-1.2 1.2-2.2-.9-1.1-.3-2.8 1.3-2.8H17a4 4 0 0 0 4-4c0-5-4-9-9-9z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>Tema da conversa</button>
         ${anchor.dataset.grupo ? `<button class="post-menu-item" data-grupo-mudo="${anchor.dataset.id}">${state.chatGrupo && state.chatGrupo.silenciado ? '🔔 Ativar avisos do grupo' : '🔕 Silenciar o grupo'}</button>
-        <button class="post-menu-item" data-grupo-limpar="${anchor.dataset.id}">${icon('lixo')}Limpar conversa (só para você)</button>
+        <button class="post-menu-item" data-grupo-limpar="${anchor.dataset.id}">${icon('lixo')}Limpar conversa só para você</button>
         ${state.chatGrupo && state.chatGrupo.gestor ? `<button class="post-menu-item danger" data-grupo-apagar="${anchor.dataset.id}">${icon('lixo')}Apagar grupo para todos</button>` : ''}`
         : `<button class="post-menu-item danger" data-act="clear-chat" data-id="${anchor.dataset.id}">${icon('lixo')}Apagar conversa</button>`}
     `;
@@ -8211,7 +8211,7 @@ function htmlSaudeGrupo(sg) {
         <div class="chart-head"><span class="chart-title">✦ Saúde do grupo</span><span class="chart-legend">médias do grupo</span></div>
         ${blocos.join('')}
         ${frases.map(f => `<p class="sg2-txt">${f}</p>`).join('')}
-        <p class="chart-foot" style="text-align:left">Baseado nos registros do app (peso, altura e treinos) e nas faixas da OMS. Não é diagnóstico. Ninguém é identificado.</p>
+        <p class="chart-foot" style="text-align:left">Baseado no seu peso, altura e treinos registrados no app e nas faixas da OMS. Não é diagnóstico. Ninguém é identificado.</p>
     </div>`;
 }
 function grupoSubTxt(g, n) {
@@ -8674,7 +8674,7 @@ function formatCoachContext(ctx) {
         if (pj.peso.semanasNoRitmo != null) add('Semanas para chegar na meta nesse ritmo', Math.ceil(pj.peso.semanasNoRitmo));
         if (pj.peso.precisa != null) add('Ritmo necessário para cumprir o prazo', kgTxt(pj.peso.precisa), ' kg por semana');
     }
-    if (pj.treino) add('Média de treinos por semana (últimas 4)', String(pj.treino.media).replace('.', ','));
+    if (pj.treino) add('Média de treinos por semana nas últimas 4', String(pj.treino.media).replace('.', ','));
     add('Nome', ctx.nome);
     add('Idade', ctx.idade, ' anos');
     add('Sexo', ctx.sexo === 'M' ? 'masculino' : ctx.sexo === 'F' ? 'feminino' : null);
@@ -11313,7 +11313,7 @@ function montarEvolucao(d) {
                 <div><b>${num1(maior)} km</b><span>mais longo</span></div>
                 ${melhor ? `<div><b>${fmtPace(melhor)}</b><span>melhor ritmo</span></div>` : `<div><b>${cardios.length}</b><span>${cardios.length === 1 ? 'treino' : 'treinos'}</span></div>`}
             </div>
-            ${paceMin.length >= 3 ? `<div class="chart-sub">Ritmo da corrida (min/km, quanto menor melhor)</div>${lineChart(paceMin, { id: 'pace', unit: 'min/km', decimals: 1 })}` : ''}
+            ${paceMin.length >= 3 ? `<div class="chart-sub">Ritmo da corrida em min/km · quanto menor, melhor</div>${lineChart(paceMin, { id: 'pace', unit: 'min/km', decimals: 1 })}` : ''}
         </div>`;
     }
 
@@ -14432,7 +14432,7 @@ function abrirTrocarUsuario() {
         st.className = 'un-st';
         if (val === (p.username || '').toLowerCase()) { st.textContent = ''; return; }
         if (val.length < 3) { st.textContent = 'Muito curto'; st.className = 'un-st err'; return; }
-        if (!/^[a-z0-9_]+$/.test(val) || !/[a-z]/.test(val)) { st.textContent = 'Use só letras, números e _ (com pelo menos 1 letra)'; st.className = 'un-st err'; return; }
+        if (!/^[a-z0-9_]+$/.test(val) || !/[a-z]/.test(val)) { st.textContent = 'Use só letras, números e _, com pelo menos 1 letra'; st.className = 'un-st err'; return; }
         st.textContent = 'Verificando…';
         timer = setTimeout(async () => {
             const { data } = await sb.rpc('check_username_available', { uname: val });
@@ -14870,11 +14870,11 @@ async function abrirEditarDadosAdmin(uid) {
         ${campo('adUser', 'Usuário', p.username, 'text', 'maxlength="30" autocapitalize="off"')}
         <div class="badge-secao">Corpo</div>
         <div class="field-row">
-            ${campo('adPesoIni', 'Peso inicial (kg)', p.peso_inicial, 'number', 'step="0.1" min="25" max="300" inputmode="decimal"')}
+            ${campo('adPesoIni', 'Peso inicial em kg', p.peso_inicial, 'number', 'step="0.1" min="25" max="300" inputmode="decimal"')}
             ${campo('adAltura', 'Altura (m)', p.altura, 'number', 'step="0.01" min="1" max="2.5" inputmode="decimal"')}
         </div>
         <div class="field-row">
-            ${campo('adMeta', 'Meta de peso (kg)', p.target_weight, 'number', 'step="0.1" min="25" max="300" inputmode="decimal"')}
+            ${campo('adMeta', 'Meta de peso em kg', p.target_weight, 'number', 'step="0.1" min="25" max="300" inputmode="decimal"')}
             ${campo('adPrazo', 'Prazo da meta', p.goal_deadline, 'date')}
         </div>
         <div class="badge-secao">Pesagens</div>
@@ -14901,7 +14901,7 @@ async function abrirEditarDadosAdmin(uid) {
         const num = id => { const v = sheet.querySelector('#' + id).value; return v === '' ? null : Number(v); };
         const pesagens = [...sheet.querySelectorAll('.adm-peso')].map(l => ({ id: l.dataset.pid, kg: Number(l.querySelector('.ap-kg').value), apagar: apagar.has(l.dataset.pid) }));
         const invalida = pesagens.find(w => !w.apagar && !(w.kg >= 25 && w.kg <= 300));
-        if (invalida) { toast('Peso fora do possível (25 a 300 kg). Confira as pesagens.', 'err'); return; }
+        if (invalida) { toast('Peso fora do possível: use entre 25 e 300 kg. Confira as pesagens.', 'err'); return; }
         const btn = sheet.querySelector('#adSalvar');
         btnCarregando(btn, true);
         const { error } = await sb.rpc('admin_salvar_dados', { alvo: uid, dados: {
@@ -16256,7 +16256,7 @@ async function abrirExplicacaoOfensiva() {
         <div class="of-itens">
             <p><b>Como manter:</b> registre qualquer coisa por dia: treino, refeição, água, sono, peso ou story.</p>
             <p><b>Escudo 🛡️:</b> perdeu um dia? Um escudo por semana segura a sequência sozinho. ${temEscudo ? '<span class="of-ok">Seu escudo desta semana está disponível.</span>' : '<span class="of-usado">Seu escudo desta semana já foi usado.</span>'}</p>
-            <p><b>Bônus:</b> 3 dias (+2), 7 dias (+5), 14 dias (+10) e 30 dias (+20).</p>
+            <p><b>Bônus:</b> 3 dias +2, 7 dias +5, 14 dias +10 e 30 dias +20.</p>
         </div>
         <button class="btn-secondary" data-act="go-rules" style="width:100%">Como ganhar pontos</button>
     </div>`;
@@ -16641,7 +16641,7 @@ function abrirEscreverDepoimento(uid, nome, editando = null) {
 async function abrirPedirDepoimento() {
     const lupa = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>';
     const { f } = x1Folha(`<h3 class="x1-folha-t">Pedir um depoimento</h3>
-        <p class="dep-sub">Só aparecem amigos (vocês se seguem). A pessoa recebe um aviso e escreve direto no seu perfil.</p>
+        <p class="dep-sub">Só aparecem amigos, quem segue você e você segue de volta. A pessoa recebe um aviso e escreve direto no seu perfil.</p>
         <label class="pd-busca">${lupa}<input id="pdBusca" type="search" placeholder="Buscar amigo" autocomplete="off" autocapitalize="off"></label>
         <div class="pd-lista" id="pdLista">${esqueletoAba('depoimentos')}</div>`, 'pedirDepSheet');
     const { data, error } = await sb.rpc('amigos_para_depoimento');
@@ -16771,7 +16771,7 @@ function openNewChallengeSheet() {
         </div>
         <div class="nd-corpo">
             <input type="text" id="ncName" class="nd-nome" maxlength="60" placeholder="Nome do desafio">
-            <textarea id="ncDesc" class="nd-desc" maxlength="200" rows="1" placeholder="Descrição (opcional)"></textarea>
+            <textarea id="ncDesc" class="nd-desc" maxlength="200" rows="1" placeholder="Descrição, se quiser"></textarea>
 
             <div class="nd-rot">Capa</div>
             <div id="ncCapa"></div>
@@ -16814,7 +16814,7 @@ function openNewChallengeSheet() {
                 <button type="button" class="nd-extra" data-extra="entrada">${ic('<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v5M17.5 9.5v5"/>')}<span>Valor da entrada</span><small>opcional</small></button>
                 <div class="nd-extra-corpo hidden" id="ncEntradaBox">
                     <label class="nc-reais"><span>R$</span><input type="number" id="ncEntrada" min="0" max="100000" step="1" inputmode="decimal" placeholder="ex: 20"></label>
-                    <p class="nd-dica">Quanto cada um paga para participar. O pagamento é por fora (Pix, dinheiro); aqui você só marca quem já pagou.</p>
+                    <p class="nd-dica">Quanto cada um paga para participar. O pagamento é por fora, por Pix ou dinheiro; aqui você só marca quem já pagou.</p>
                 </div>
                 <button type="button" class="nd-extra" data-extra="regras">${ic('<path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h5"/>')}<span>Regras e prêmio</span><small>opcional</small></button>
                 <div class="nd-extra-corpo hidden" id="ncRegrasBox">
@@ -17025,7 +17025,7 @@ async function renderProfile() {
             <div class="goal-numbers">
                 <div class="goal-num"><span class="v">${kgTxt(Number(goal.peso_inicial))}</span><span class="l">Inicial</span></div>
                 <div class="goal-num"><span class="v current">${kgTxt(Number(goal.peso_atual))}</span><span class="l">Atual</span></div>
-                <div class="goal-num"><span class="v">${kgTxt(Number(goal.meta))}</span><span class="l">Meta (kg)</span></div>
+                <div class="goal-num"><span class="v">${kgTxt(Number(goal.meta))}</span><span class="l">Meta em kg</span></div>
             </div>
             <div class="goal-track"><div class="goal-fill" style="width:${pct}%"></div></div>
             <div class="goal-pct">${pct}% da meta</div>
@@ -17459,7 +17459,7 @@ function openFamilySheet() {
             <p class="sheet-sub">Privado. Ajuda o coach a dar conselhos melhores.</p>
 
             <div class="field">
-                <label>Casos na família (pais, irmãos, avós)</label>
+                <label>Casos na família: pais, irmãos, avós</label>
                 <div class="cond-grid" id="famGrid">
                     ${FAMILY_CONDITIONS.map(f => `
                         <button type="button" class="cond-btn ${fam.includes(f.id)?'on':''}" data-group="fam" data-id="${f.id}">
@@ -17587,14 +17587,14 @@ function openBodyDataSheet() {
         </div>
 
         <div class="field-row">
-            <div class="field"><label>Peso inicial (kg)</label>
+            <div class="field"><label>Peso inicial em kg</label>
                 <div class="stepper" data-target="bdPesoIni" data-min="30" data-max="250" data-step="0.5" data-default="75">
                     <button type="button" class="step-btn" data-dir="-">−</button>
                     <input type="number" id="bdPesoIni" step="0.5" value="${p.peso_inicial || ''}" inputmode="decimal">
                     <button type="button" class="step-btn" data-dir="+">+</button>
                 </div>
             </div>
-            <div class="field"><label>Meta de peso (kg)</label>
+            <div class="field"><label>Meta de peso em kg</label>
                 <div class="stepper" data-target="bdMeta" data-min="30" data-max="250" data-step="0.5" data-default="70">
                     <button type="button" class="step-btn" data-dir="-">−</button>
                     <input type="number" id="bdMeta" step="0.5" value="${p.target_weight || ''}" inputmode="decimal">
@@ -17782,7 +17782,7 @@ function openWeightLogSheet() {
     document.getElementById('weightLogSave').onclick = async () => {
         const btn = document.getElementById('weightLogSave');
         const kg = parseFloat(document.getElementById('wlKg').value);
-        if (!kg || kg < 25 || kg > 300) { toast('Esse peso não parece certo. Confira e tente de novo (entre 25 e 300 kg).', 'err'); return; }
+        if (!kg || kg < 25 || kg > 300) { toast('Esse peso não parece certo. Confira e tente de novo. Use entre 25 e 300 kg.', 'err'); return; }
 
         btn.disabled = true; btn.textContent = 'Salvando...';
         try {
@@ -17841,14 +17841,14 @@ function openMeasureSheet() {
                 </div>
 
                 <div class="field-row">
-                    <div class="field"><label>Cintura (cm)</label>
+                    <div class="field"><label>Cintura em cm</label>
                         <div class="stepper" data-target="msCintura" data-min="40" data-max="200" data-step="0.5" data-default="85">
                             <button type="button" class="step-btn" data-dir="-">−</button>
                             <input type="number" id="msCintura" step="0.5" inputmode="decimal">
                             <button type="button" class="step-btn" data-dir="+">+</button>
                         </div>
                     </div>
-                    <div class="field"><label>Quadril (cm)</label>
+                    <div class="field"><label>Quadril em cm</label>
                         <div class="stepper" data-target="msQuadril" data-min="40" data-max="200" data-step="0.5" data-default="98">
                             <button type="button" class="step-btn" data-dir="-">−</button>
                             <input type="number" id="msQuadril" step="0.5" inputmode="decimal">
@@ -17858,14 +17858,14 @@ function openMeasureSheet() {
                 </div>
 
                 <div class="field-row">
-                    <div class="field"><label>Peito (cm)</label>
+                    <div class="field"><label>Peito em cm</label>
                         <div class="stepper" data-target="msPeito" data-min="40" data-max="200" data-step="0.5" data-default="95">
                             <button type="button" class="step-btn" data-dir="-">−</button>
                             <input type="number" id="msPeito" step="0.5" inputmode="decimal">
                             <button type="button" class="step-btn" data-dir="+">+</button>
                         </div>
                     </div>
-                    <div class="field"><label>Braço (cm)</label>
+                    <div class="field"><label>Braço em cm</label>
                         <div class="stepper" data-target="msBraco" data-min="15" data-max="80" data-step="0.5" data-default="32">
                             <button type="button" class="step-btn" data-dir="-">−</button>
                             <input type="number" id="msBraco" step="0.5" inputmode="decimal">
@@ -17875,14 +17875,14 @@ function openMeasureSheet() {
                 </div>
 
                 <div class="field-row">
-                    <div class="field"><label>Coxa (cm)</label>
+                    <div class="field"><label>Coxa em cm</label>
                         <div class="stepper" data-target="msCoxa" data-min="25" data-max="100" data-step="0.5" data-default="55">
                             <button type="button" class="step-btn" data-dir="-">−</button>
                             <input type="number" id="msCoxa" step="0.5" inputmode="decimal">
                             <button type="button" class="step-btn" data-dir="+">+</button>
                         </div>
                     </div>
-                    <div class="field"><label>Panturrilha (cm)</label>
+                    <div class="field"><label>Panturrilha em cm</label>
                         <div class="stepper" data-target="msPantu" data-min="20" data-max="70" data-step="0.5" data-default="37">
                             <button type="button" class="step-btn" data-dir="-">−</button>
                             <input type="number" id="msPantu" step="0.5" inputmode="decimal">
@@ -18071,7 +18071,7 @@ function showMealResult(an, pts, limitReached, postId = null, imageUrl = null, r
             ${an.ajustado ? '' : limitReached
                 ? `<div class="mr-limit-note">Você já registrou essa refeição hoje, então essa não somou pontos. A análise continua sendo sua.</div>`
                 : `<div class="mr-points">+${pts} ${pts === 1 ? 'ponto' : 'pontos'}</div>`}
-            ${refStory ? `<button class="mr-story" id="mealResultStory">Ajustar e postar no story (24h)</button>
+            ${refStory ? `<button class="mr-story" id="mealResultStory">Ajustar e postar no story</button>
             <button class="mr-agora-nao" id="mealResultClose">Agora não</button>` : '<button class="btn-primary" id="mealResultClose">Fechar</button>'}
         </div>
     `;
@@ -19109,7 +19109,7 @@ document.addEventListener('click', async e => {
         btn.disabled = true;
         const { error } = await sb.rpc('admin_set_access', { alvo: btn.dataset.uid, status: btn.dataset.status });
         if (error) { toast(erroParaAdmin(error), 'err'); btn.disabled = false; return; }
-        toast(btn.dataset.status === 'aprovado' ? 'Acesso liberado ✓' : 'Cadastro recusado (fica bloqueado)', 'ok');
+        toast(btn.dataset.status === 'aprovado' ? 'Acesso liberado ✓' : 'Cadastro recusado e bloqueado', 'ok');
         hydrateNovosCadastros();
     } else if (act === 'admin-exigir-aprovacao') {
         const ligar = btn.dataset.on !== '1';
@@ -20672,7 +20672,7 @@ function lerPacoteNovidade(txt) {
             ? { u: '@' + ((state.profile && state.profile.username) || 'voce'), txt: String((x.user && x.user.txt) || x.userTxt || '').slice(0, 60), av: (state.profile && state.profile.avatar_url) || '' }
             : { u: String(x.user.u || '').slice(0, 30), txt: String(x.user.txt || '').slice(0, 60), av: String(x.user.av || '').slice(0, 400) } } : {}),
     }));
-    if (!slides.length) throw new Error('O pacote não tem nenhuma tela (slides).');
+    if (!slides.length) throw new Error('O pacote não tem nenhum slide.');
     const capa = /^ic:[a-z-]+:[a-z]+$/.test(String(j.capa || '')) ? String(j.capa) : '';
     return { slides, legenda: String(j.legenda || '').slice(0, 2000), destaque: String(j.destaque || '').trim().slice(0, 20), capa };
 }
@@ -20692,7 +20692,7 @@ function abrirPublicarNovidade() {
         const precisa = pac ? pac.slides.filter(x => imgLocal(x.img)).length : 0, falta = faltando();
         tela.innerHTML = `<div class="x1-topo"><button class="x1-ib" data-np="fechar" aria-label="Fechar">${SVG_X(IC_X1.fechar)}</button><h1>Publicar como Pulso</h1><span class="x1-ib"></span></div>
         <div class="x1-corpo">
-            ${!state.oficialId ? '<p class="tr-erro">A conta oficial ainda não foi marcada no banco (seção 43). Publicar vai falhar.</p>' : ''}
+            ${!state.oficialId ? '<p class="tr-erro">A conta oficial ainda não foi marcada no banco. Rode a seção 43. Publicar vai falhar.</p>' : ''}
             <div class="x1-sec">PACOTE DA NOVIDADE</div>
             <textarea class="obj-input np-txt" id="npTxt" rows="${pac ? 3 : 7}" spellcheck="false" placeholder='Cole aqui o pacote que o Claude mandou ({ "slides": [...] })'>${escapeHTML(state.npTxt || '')}</textarea>
             <div class="np-acoes"><button class="np-b" data-np="colar">Colar</button>${state.npTxt ? '<button class="np-b" data-np="limpar">Limpar</button>' : ''}</div>
@@ -20735,7 +20735,7 @@ function abrirPublicarNovidade() {
         const b = e.target.closest('[data-np-ap]'); if (!b) return;
         const tipo = b.dataset.npAp;
         const pergunta = tipo === 'tudo' ? 'Apagar TODOS os stories, posts e destaques do Pulso? Não dá para desfazer.'
-            : tipo === 'destaque' ? 'Apagar esse destaque do perfil do Pulso (com todas as telas dele)?' : `Apagar esse ${tipo === 'story' ? 'story' : 'post'} do Pulso?`;
+            : tipo === 'destaque' ? 'Apagar esse destaque do perfil do Pulso, com todas as telas dele?' : `Apagar esse ${tipo === 'story' ? 'story' : 'post'} do Pulso?`;
         if (!(await confirmar(pergunta))) return;
         b.disabled = true;
         const { data: n, error } = await sb.rpc('admin_apagar_pulso', { p_tipo: tipo, p_id: tipo === 'tudo' ? null : b.dataset.id });
@@ -20755,7 +20755,7 @@ function abrirPublicarNovidade() {
             if (imgUrl[k]) URL.revokeObjectURL(imgUrl[k]);
             imgs[k] = f; imgUrl[k] = URL.createObjectURL(f);
         });
-        if (sem) toast(`${sem} ${sem === 1 ? 'imagem sobrou' : 'imagens sobraram'} (o pacote não tem tela para elas)`, 'info');
+        if (sem) toast(`${sem} ${sem === 1 ? 'imagem sobrou' : 'imagens sobraram'}. O pacote não tem tela para elas`, 'info');
         pintar();
     });
     tela.addEventListener('input', e => {
@@ -23575,7 +23575,7 @@ async function abrirEditorDestaque(hid = null, preSelecionado = null, modo = nul
                 <div class="ed-cores">${Object.entries(CAPA_CORES).map(([k, c]) => `<button type="button" data-cor-capa="${k}" class="${k === corSel ? 'on' : ''}" style="background:${c}" aria-label="${k}"></button>`).join('')}</div>
                 <div class="ed-segs">${Object.keys(CAPA_SEGMENTOS).map(k => `<button type="button" data-seg-capa="${k}" class="${k === segCapa ? 'on' : ''}">${CAPA_SEG_NOME[k]}</button>`).join('')}</div>
                 <div class="ed-icones">${CAPA_SEGMENTOS[segCapa].map(k => `<button type="button" data-ic-capa="${k}" class="${k === icSel ? 'on' : ''}" aria-label="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${CAPA_ICONES[k]}</svg></button>`).join('')}</div>`}
-                <input type="text" id="edNome" class="obj-input ed-nome" maxlength="20" placeholder="Nome do destaque (opcional)" value="${escapeHTML(nome)}">
+                <input type="text" id="edNome" class="obj-input ed-nome" maxlength="20" placeholder="Nome do destaque, se quiser" value="${escapeHTML(nome)}">
                 ${hid ? '<button class="cfg-row cfg-perigo ed-excluir" id="edExcluir"><span class="cfg-txt">Excluir destaque</span></button>' : ''}
             </div>`;
         const guardarNome = () => { const el = document.getElementById('edNome'); if (el) nome = el.value; };
@@ -24519,9 +24519,9 @@ function setComposerKind(kind) {
     updatePrivacyChip();
 
     const hint = $('#photoHint');
-    if (kind === 'workout') hint.textContent = '(opcional, +3 pts se anexar)';
-    else if (kind === 'meal') hint.textContent = '(só com foto a IA analisa e vale 1 ponto)';
-    else if (kind === 'post') hint.textContent = '(obrigatória)';
+    if (kind === 'workout') hint.textContent = 'Opcional, vale +3 pts';
+    else if (kind === 'meal') hint.textContent = 'Só com foto a IA analisa e vale 1 ponto';
+    else if (kind === 'post') hint.textContent = 'Obrigatória';
     $('#pCaption').placeholder = kind === 'post' ? 'Escreva uma legenda...' : 'Conta para a gente como foi...';
     setTimeout(() => restaurarRascunho('pCaption'), 0);
 
@@ -24971,7 +24971,7 @@ function updateDestUI() {
     let hint = '';
     if (!isStory && !isPost) {
         if (state.composerDest === 'feed') hint = 'Vai aparecer no feed e nas fotos do seu perfil.';
-        else if (kind === 'meal') hint = 'Fica na sua aba de refeições do perfil (não vai para o feed). Escolha abaixo quem pode ver.';
+        else if (kind === 'meal') hint = 'Fica na sua aba de refeições do perfil e não vai para o feed. Escolha abaixo quem pode ver.';
         else hint = 'Fica no seu histórico de treinos, que aparece no seu perfil.';
         if (!hasPhoto && kind !== 'meal') hint += ' Para publicar no feed, adicione uma foto.';
     }
@@ -25361,7 +25361,7 @@ el$('composerSubmit').addEventListener('click', async () => {
             await loadScore();
 
             closeComposer();
-            toast(ganhos > 0 ? `+${ganhos} pontos! Story publicado` : 'Story publicado (limite diário de pontos atingido)', 'ok');
+            toast(ganhos > 0 ? `+${ganhos} pontos! Story publicado` : 'Story publicado. O limite de pontos de hoje já foi atingido', 'ok');
             if (state.view === 'feed') await renderFeed();
             return;
         }
@@ -26141,7 +26141,7 @@ async function abrirCriarX1(alvo, base = {}) {
             <div class="x1-chips" id="x1Dur">${X1_DUR_NOVO.map(k => `<button type="button" class="x1-chip${k === dur ? ' on' : ''}" data-x1="dur" data-d="${k}">${X1_DUR[k]}</button>`).join('')}</div>
             <div class="x1-sec">QUANDO COMEÇA</div>
             <div id="x1Cal">${calHTML()}</div>
-            <div class="x1-sec">VALENDO <span>(opcional)</span></div>
+            <div class="x1-sec">VALENDO <span>opcional</span></div>
             <input class="x1-campo" id="x1Prenda" maxlength="60" placeholder="Ex: quem perder paga o açaí" value="${escapeHTML(base.prenda || '')}">
             <button type="button" class="x1-sw x1-chk" data-x1="mostrar"><span><b>Mostrar para os seguidores</b><small>Card no feed por 24 h quando acabar, se os dois deixarem</small></span><i class="x1-tg on" id="x1Tg"></i></button>
         </div>
@@ -27505,11 +27505,11 @@ async function abrirTreinoVivo() {
             <span class="tr-acoes"><button class="x1-ib" data-tv="menu" aria-label="Opções do treino">${SVG_X(IC_X1.mais)}</button>${prep ? `<button class="tr-concluir tr-play" data-tv="iniciar">${SVG_X('<path d="M8 5v14l11-7z"/>')}Começar</button>` : `<button class="tr-concluir${musc && tudoFeito ? ' brilha' : ''}" data-tv="concluir">Concluir</button>`}</span>
         </div>
         <div class="tr-cab2">
-            <div class="tr-tit2"><b>${escapeHTML(trTitulo(s))}</b><small class="${s.pausadoEm ? 'pausado' : ''}">${s.pausadoEm ? 'Pausado · ' : ''}<span id="trTempo">${trTempo(trDecorrido(s))}</span>${musc ? (prep ? ` · ${totalSeries} ${totalSeries === 1 ? 'série' : 'séries'} · cerca de ${estMin} min` : ` · ${feitas} de ${totalSeries} ${totalSeries === 1 ? 'série' : 'séries'}`) : ''}</small></div>
+            <div class="tr-tit2"><b>${escapeHTML(trTitulo(s))}</b><small class="${s.pausadoEm ? 'pausado' : ''}">${s.pausadoEm ? 'Pausado · ' : ''}${prep ? '<span id="trTempo" hidden></span>Ainda não começou' : `<span id="trTempo">${trTempo(trDecorrido(s))}</span>`}${musc ? (prep ? ` · ${totalSeries} ${totalSeries === 1 ? 'série' : 'séries'} · cerca de ${estMin} min` : ` · ${feitas} de ${totalSeries} ${totalSeries === 1 ? 'série' : 'séries'}`) : ''}</small></div>
             ${musc && !s.pausadoEm && !prep ? `<button class="x1-ib tr-pausa tr-desc-btn" data-tv="descanso" aria-label="Descanso">${SVG_X('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/>')}</button>` : ''}
             ${musc && !prep ? `<button class="x1-ib tr-pausa${s.pausadoEm ? ' on' : ''}" data-tv="pausa" aria-label="${s.pausadoEm ? 'Continuar' : 'Pausar'}">${s.pausadoEm ? SVG_X('<path d="M8 5v14l11-7z"/>') : SVG_X('<path d="M9 5v14M15 5v14"/>')}</button>` : ''}
         </div>
-        ${prep && musc ? '<div class="tr-pronto">Pronto para começar. Ajuste, troque ou arraste os exercícios antes.</div>' : ''}
+        ${prep ? `<div class="tr-pronto2"><span><b>O tempo ainda não está contando</b><small>Começa quando você tocar em Começar</small></span><button type="button" class="tr-trocar" data-tv="trocar">${SVG_X('<path d="M7 7h11l-3-3M17 17H6l3 3"/>')}Trocar</button></div>` : ''}
         ${!lsGet('pulso-tr-dica-voltar') ? `<button class="tr-dica-voltar" data-tv="dica-ok"><span>↑ Toque em <b>${escapeHTML(trNomeTela())}</b> para usar o app sem parar o treino</span><i>✕</i></button>` : ''}
         <div class="x1-corpo">
             ${musc ? '<div id="trvLista">' + s.exercicios.map((ex, i) => {
@@ -27625,19 +27625,26 @@ async function abrirTreinoVivo() {
         lembrarCarga(s.exercicios[i].nome, se.kg, se.reps);
         salvar();
     });
+    // ainda não começou: nada a perder, volta direto para escolher outro treino
+    const trocarTreinoPronto = () => { if (s.inicio) return; trSet(null); fecharVivo(); setTimeout(() => abrirModoTreino(), 230); };
     tela.addEventListener('click', async e => {
         const b = e.target.closest('[data-tv]'); if (!b || b.tagName === 'INPUT') return;
         const a = b.dataset.tv, i = Number(b.dataset.i), j = Number(b.dataset.j);
         if (a === 'minimizar') { salvar(); vibrar(6); lsSet('pulso-tr-dica-voltar', '1'); fecharVivo(); if (!lsGet('pulso-tr-min')) { lsSet('pulso-tr-min', '1'); setTimeout(() => toast('O treino continua. Toque na pílula para voltar.', 'ok'), 400); } return; }
+        if (a === 'trocar') { vibrar(6); trocarTreinoPronto(); return; }
         if (a === 'menu') {
-            const { f, fechar } = x1Folha(`<h3 class="x1-folha-t">${escapeHTML(trTitulo(s))} · ${trTempo(trDecorrido(s))}</h3>
+            const prepM = !s.inicio;
+            const { f, fechar } = x1Folha(`<h3 class="x1-folha-t">${escapeHTML(trTitulo(s))}${prepM ? '' : ' · ' + trTempo(trDecorrido(s))}</h3>
+                ${prepM ? '<button class="x1-op" data-m="trocar">Trocar treino</button>' : ''}
                 ${musc ? '<button class="x1-op" data-m="editar">Editar exercícios</button>' : ''}
-                <button class="x1-op perigo" data-m="apagar">Apagar treino</button>
+                ${prepM ? '<button class="x1-op" data-m="descartar">Descartar</button>' : '<button class="x1-op perigo" data-m="apagar">Apagar treino</button>'}
                 <button class="x1-op" data-x1f="fechar">Cancelar</button>`, 'trMenu');
             f.addEventListener('click', async ev => {
                 const op = ev.target.closest('[data-m]'); if (!op) return;
                 fechar();
                 if (op.dataset.m === 'depois') fecharVivo();
+                else if (op.dataset.m === 'trocar') trocarTreinoPronto();
+                else if (op.dataset.m === 'descartar') { trSet(null); fecharVivo(); toast('Treino descartado', 'ok'); }
                 else if (op.dataset.m === 'editar') { salvar(); clearInterval(trRelogio); x1FecharTela('treinoVivo'); setTimeout(() => abrirModoTreino(null, true), 190); }
                 else if (await confirmar('Apagar este treino? Nada vai ser salvo.', 'Apagar', true)) { trSet(null); fecharVivo(); toast('Treino apagado', 'ok'); }
             });
@@ -27802,18 +27809,18 @@ const grupoDoEx = n => (Object.entries(BIBLIO_EX).find(([g, l]) => g !== 'Corpo 
 // m: músculos (os p primeiros são os principais) · d: 3 dicas curtas
 const COMO_FAZER = {
     'Supino reto': { p: 1, m: ['Peito', 'Tríceps', 'Ombros'], d: ['Deite com os olhos embaixo da barra e os pés firmes no chão.', 'Desça a barra até a linha do peito, cotovelos levemente para baixo.', 'Empurre para cima sem tirar o quadril do banco.'] },
-    'Supino inclinado': { p: 1, m: ['Peito (parte de cima)', 'Ombros', 'Tríceps'], d: ['Banco entre 30 e 45 graus, escápulas encaixadas no apoio.', 'Desça a barra até a parte de cima do peito, com controle.', 'Suba sem travar os cotovelos lá em cima.'] },
+    'Supino inclinado': { p: 1, m: ['Peito superior', 'Ombros', 'Tríceps'], d: ['Banco entre 30 e 45 graus, escápulas encaixadas no apoio.', 'Desça a barra até a parte de cima do peito, com controle.', 'Suba sem travar os cotovelos lá em cima.'] },
     'Crucifixo': { p: 1, m: ['Peito', 'Ombros'], d: ['Cotovelos levemente dobrados durante todo o movimento.', 'Abra os braços até sentir o peito alongar, sem passar da linha do ombro.', 'Feche como se fosse abraçar uma árvore.'] },
     'Crossover': { p: 1, m: ['Peito', 'Ombros'], d: ['Um pé à frente e o tronco levemente inclinado.', 'Traga as mãos para a frente do corpo, cotovelos fixos.', 'Volte devagar, sentindo o peito abrir.'] },
     'Flexão': { p: 1, m: ['Peito', 'Tríceps', 'Ombros', 'Abdômen'], d: ['Mãos um pouco mais abertas que os ombros.', 'Corpo em linha reta da cabeça ao calcanhar, abdômen firme.', 'Desça até o peito quase tocar o chão e empurre.'] },
-    'Puxada frontal': { p: 1, m: ['Costas', 'Bíceps', 'Ombros (parte de trás)'], d: ['Pegada aberta, peito alto e leve inclinação para trás.', 'Puxe a barra até a parte de cima do peito, levando os cotovelos para baixo.', 'Suba controlando, sem deixar o peso puxar você.'] },
+    'Puxada frontal': { p: 1, m: ['Costas', 'Bíceps', 'Ombro posterior'], d: ['Pegada aberta, peito alto e leve inclinação para trás.', 'Puxe a barra até a parte de cima do peito, levando os cotovelos para baixo.', 'Suba controlando, sem deixar o peso puxar você.'] },
     'Remada curvada': { p: 1, m: ['Costas', 'Bíceps', 'Lombar'], d: ['Joelhos levemente dobrados e tronco inclinado, coluna reta.', 'Puxe a barra em direção ao umbigo, cotovelos perto do corpo.', 'Desça com controle, sem arredondar as costas.'] },
     'Remada baixa': { p: 1, m: ['Costas', 'Bíceps'], d: ['Sente com o peito alto e os joelhos levemente dobrados.', 'Puxe até a barriga, juntando as escápulas no final.', 'Estenda os braços devagar, sem jogar o tronco para a frente.'] },
     'Barra fixa': { p: 1, m: ['Costas', 'Bíceps', 'Abdômen'], d: ['Pegada um pouco mais aberta que os ombros.', 'Puxe o corpo até o queixo passar da barra, sem balançar.', 'Desça até quase estender os braços, devagar.'] },
     'Desenvolvimento': { p: 1, m: ['Ombros', 'Tríceps'], d: ['Costas apoiadas, halteres na altura das orelhas.', 'Empurre para cima até quase estender os braços.', 'Desça devagar até a linha das orelhas.'] },
-    'Elevação lateral': { p: 1, m: ['Ombros (lateral)'], d: ['Em pé, cotovelos levemente dobrados.', 'Suba os braços para os lados até a altura dos ombros.', 'Desça devagar, sem dar impulso com o corpo.'] },
-    'Elevação frontal': { p: 1, m: ['Ombros (frente)'], d: ['Em pé, abdômen firme e halteres à frente das coxas.', 'Suba um braço (ou os dois) à frente até a altura dos ombros.', 'Desça com controle, sem balançar o tronco.'] },
-    'Crucifixo inverso': { p: 1, m: ['Ombros (parte de trás)', 'Costas (parte de cima)'], d: ['Tronco inclinado à frente, coluna reta.', 'Abra os braços para os lados, cotovelos levemente dobrados.', 'Junte as escápulas no alto e desça devagar.'] },
+    'Elevação lateral': { p: 1, m: ['Ombro lateral'], d: ['Em pé, cotovelos levemente dobrados.', 'Suba os braços para os lados até a altura dos ombros.', 'Desça devagar, sem dar impulso com o corpo.'] },
+    'Elevação frontal': { p: 1, m: ['Ombro frontal'], d: ['Em pé, abdômen firme e halteres à frente das coxas.', 'Suba um braço, ou os dois, à frente até a altura dos ombros.', 'Desça com controle, sem balançar o tronco.'] },
+    'Crucifixo inverso': { p: 1, m: ['Ombro posterior', 'Parte alta das costas'], d: ['Tronco inclinado à frente, coluna reta.', 'Abra os braços para os lados, cotovelos levemente dobrados.', 'Junte as escápulas no alto e desça devagar.'] },
     'Rosca direta': { p: 1, m: ['Bíceps', 'Antebraço'], d: ['Em pé, cotovelos colados ao corpo.', 'Suba a barra dobrando só o cotovelo, sem balançar.', 'Desça até quase estender os braços.'] },
     'Rosca alternada': { p: 1, m: ['Bíceps', 'Antebraço'], d: ['Um braço de cada vez, cotovelo parado ao lado do corpo.', 'Gire a palma para cima enquanto sobe o halter.', 'Desça devagar antes de trocar de braço.'] },
     'Rosca martelo': { p: 1, m: ['Bíceps', 'Antebraço'], d: ['Palmas viradas uma para a outra, como quem segura um martelo.', 'Suba dobrando o cotovelo, sem mexer o ombro.', 'Desça com controle até estender os braços.'] },
@@ -27824,12 +27831,12 @@ const COMO_FAZER = {
     'Mergulho': { p: 1, m: ['Tríceps', 'Peito', 'Ombros'], d: ['Braços estendidos nas barras, corpo firme.', 'Desça dobrando os cotovelos até uns 90 graus.', 'Empurre de volta sem deixar os ombros subirem.'] },
     'Abdominal': { p: 1, m: ['Abdômen'], d: ['Deitado, joelhos dobrados e pés no chão.', 'Suba o tronco tirando só as escápulas do chão.', 'Não puxe o pescoço com as mãos.'] },
     'Prancha': { p: 1, m: ['Abdômen', 'Lombar', 'Ombros'], d: ['Antebraços no chão, cotovelos embaixo dos ombros.', 'Corpo em linha reta, sem subir nem baixar o quadril.', 'Respire normalmente e segure firme o abdômen.'] },
-    'Prancha lateral': { p: 1, m: ['Abdômen (lateral)', 'Ombros'], d: ['Apoie um antebraço no chão, cotovelo embaixo do ombro.', 'Suba o quadril até o corpo ficar em linha reta.', 'Segure sem deixar o quadril cair.'] },
+    'Prancha lateral': { p: 1, m: ['Oblíquos', 'Ombros'], d: ['Apoie um antebraço no chão, cotovelo embaixo do ombro.', 'Suba o quadril até o corpo ficar em linha reta.', 'Segure sem deixar o quadril cair.'] },
     'Elevação de pernas': { p: 1, m: ['Abdômen', 'Quadril'], d: ['Pendurado na barra, corpo parado.', 'Suba as pernas usando o abdômen, sem balançar.', 'Desça devagar até a posição inicial.'] },
     'Hiperextensão': { p: 1, m: ['Lombar', 'Glúteos', 'Posterior'], d: ['Quadril apoiado no aparelho e pés presos.', 'Desça o tronco com a coluna reta.', 'Suba até alinhar o corpo, sem passar da linha.'] },
     'Levantamento terra': { p: 2, m: ['Posterior', 'Glúteos', 'Lombar', 'Costas'], d: ['Pés embaixo da barra, mãos logo fora das pernas.', 'Coluna reta, empurre o chão com os pés para subir.', 'A barra sobe colada às pernas. Desça do mesmo jeito.'] },
     'Elevação pélvica': { p: 1, m: ['Glúteos', 'Posterior'], d: ['Costas apoiadas no banco e a barra sobre o quadril.', 'Suba o quadril até o corpo ficar reto do ombro ao joelho.', 'Aperte o glúteo lá em cima e desça devagar.'] },
-    'Abdução': { p: 1, m: ['Glúteos (lateral)'], d: ['Sente com as costas bem apoiadas.', 'Abra as pernas contra o aparelho com controle.', 'Volte devagar, sem deixar os pesos baterem.'] },
+    'Abdução': { p: 1, m: ['Glúteo médio'], d: ['Sente com as costas bem apoiadas.', 'Abra as pernas contra o aparelho com controle.', 'Volte devagar, sem deixar os pesos baterem.'] },
     'Agachamento búlgaro': { p: 2, m: ['Quadríceps', 'Glúteos', 'Posterior'], d: ['Pé de trás apoiado no banco, pé da frente bem à frente.', 'Desça o joelho de trás em direção ao chão.', 'Suba empurrando com o pé da frente.'] },
     'Agachamento': { p: 2, m: ['Quadríceps', 'Glúteos', 'Posterior', 'Abdômen'], d: ['Pés na largura dos ombros, pontas levemente para fora.', 'Desça como se fosse sentar, joelhos na direção dos pés.', 'Peito aberto e coluna neutra. Suba empurrando o chão.'] },
     'Leg press': { p: 2, m: ['Quadríceps', 'Glúteos', 'Posterior'], d: ['Costas e quadril bem apoiados no encosto.', 'Desça até os joelhos formarem uns 90 graus.', 'Empurre com o pé todo, sem travar os joelhos no final.'] },
@@ -27841,12 +27848,12 @@ const COMO_FAZER = {
     'Panturrilha em pé': { p: 1, m: ['Panturrilha'], d: ['Ponta dos pés no degrau e calcanhares para fora.', 'Suba o máximo que conseguir e segure um instante.', 'Desça até alongar bem a panturrilha.'] },
     'Panturrilha sentado': { p: 1, m: ['Panturrilha'], d: ['Sentado, apoio sobre os joelhos e ponta dos pés na plataforma.', 'Suba os calcanhares o máximo que conseguir.', 'Desça devagar até alongar.'] },
     "Supino com halteres": { p: 1, m: ["Peito", "Tríceps", "Ombros"], d: ["Halteres na linha do peito, punhos firmes.", "Desça até os cotovelos ficarem um pouco abaixo do banco.", "Suba juntando os halteres acima do peito, sem bater um no outro."] },
-    "Supino inclinado com halteres": { p: 1, m: ["Peito (parte de cima)", "Ombros", "Tríceps"], d: ["Banco entre 30 e 45 graus, costas bem apoiadas.", "Desça os halteres até a linha da parte de cima do peito.", "Suba em linha reta, sem arquear a lombar."] },
-    "Supino declinado": { p: 1, m: ["Peito (parte de baixo)", "Tríceps"], d: ["Pés presos no apoio e quadril firme no banco.", "Desça a barra até a parte de baixo do peito.", "Empurre para cima com controle."] },
+    "Supino inclinado com halteres": { p: 1, m: ["Peito superior", "Ombros", "Tríceps"], d: ["Banco entre 30 e 45 graus, costas bem apoiadas.", "Desça os halteres até a linha da parte de cima do peito.", "Suba em linha reta, sem arquear a lombar."] },
+    "Supino declinado": { p: 1, m: ["Peito inferior", "Tríceps"], d: ["Pés presos no apoio e quadril firme no banco.", "Desça a barra até a parte de baixo do peito.", "Empurre para cima com controle."] },
     "Supino máquina": { p: 1, m: ["Peito", "Tríceps", "Ombros"], d: ["Ajuste o banco para as pegadas ficarem na linha do peito.", "Empurre sem travar os cotovelos no final.", "Volte devagar até sentir o peito alongar."] },
     "Voador": { p: 1, m: ["Peito", "Ombros"], d: ["Costas apoiadas e cotovelos levemente dobrados.", "Feche os braços à frente do peito, apertando no final.", "Abra devagar até a linha dos ombros."] },
-    "Crucifixo inclinado": { p: 1, m: ["Peito (parte de cima)", "Ombros"], d: ["Banco inclinado, cotovelos levemente dobrados.", "Abra os braços até sentir o peito alongar.", "Feche em arco, como se abraçasse algo grande."] },
-    "Crucifixo na polia baixa": { p: 1, m: ["Peito (parte de cima)", "Ombros"], d: ["Puxe os cabos de baixo para cima, à frente do corpo.", "Cotovelos levemente dobrados o tempo todo.", "Volte devagar, sem deixar os pesos baterem."] },
+    "Crucifixo inclinado": { p: 1, m: ["Peito superior", "Ombros"], d: ["Banco inclinado, cotovelos levemente dobrados.", "Abra os braços até sentir o peito alongar.", "Feche em arco, como se abraçasse algo grande."] },
+    "Crucifixo na polia baixa": { p: 1, m: ["Peito superior", "Ombros"], d: ["Puxe os cabos de baixo para cima, à frente do corpo.", "Cotovelos levemente dobrados o tempo todo.", "Volte devagar, sem deixar os pesos baterem."] },
     "Flexão inclinada": { p: 1, m: ["Peito", "Tríceps", "Ombros"], d: ["Mãos apoiadas num banco ou degrau.", "Corpo reto da cabeça aos pés.", "Desça o peito até o banco e empurre."] },
     "Pullover": { p: 1, m: ["Costas", "Peito", "Tríceps"], d: ["Deitado, segure um halter com as duas mãos acima do peito.", "Leve o peso para trás da cabeça, braços levemente dobrados.", "Volte usando o peito e as costas, sem dobrar mais os cotovelos."] },
     "Remada unilateral": { p: 1, m: ["Costas", "Bíceps"], d: ["Um joelho e uma mão apoiados no banco, coluna reta.", "Puxe o halter em direção ao quadril.", "Desça até estender o braço, sem girar o tronco."] },
@@ -27860,8 +27867,8 @@ const COMO_FAZER = {
     "Desenvolvimento com barra": { p: 1, m: ["Ombros", "Tríceps"], d: ["Barra na altura do queixo, pegada um pouco mais aberta que os ombros.", "Empurre para cima sem arquear a lombar.", "Desça até a linha do queixo."] },
     "Desenvolvimento Arnold": { p: 1, m: ["Ombros", "Tríceps"], d: ["Comece com as palmas viradas para você, na altura do peito.", "Suba girando os punhos até as palmas ficarem para a frente.", "Desça girando de volta."] },
     "Remada alta": { p: 1, m: ["Ombros", "Trapézio"], d: ["Barra à frente das coxas, pegada um pouco fechada.", "Puxe a barra rente ao corpo até a altura do peito.", "Cotovelos sempre acima das mãos. Desça devagar."] },
-    "Elevação lateral na polia": { p: 1, m: ["Ombros (lateral)"], d: ["Cabo passando à frente do corpo, cotovelo levemente dobrado.", "Suba o braço para o lado até a altura do ombro.", "Desça devagar, sem deixar o peso puxar."] },
-    "Face pull": { p: 1, m: ["Ombros (parte de trás)", "Costas (parte de cima)"], d: ["Corda na altura do rosto.", "Puxe em direção ao rosto, abrindo os cotovelos.", "Junte as escápulas no final e volte devagar."] },
+    "Elevação lateral na polia": { p: 1, m: ["Ombro lateral"], d: ["Cabo passando à frente do corpo, cotovelo levemente dobrado.", "Suba o braço para o lado até a altura do ombro.", "Desça devagar, sem deixar o peso puxar."] },
+    "Face pull": { p: 1, m: ["Ombro posterior", "Parte alta das costas"], d: ["Corda na altura do rosto.", "Puxe em direção ao rosto, abrindo os cotovelos.", "Junte as escápulas no final e volte devagar."] },
     "Rosca concentrada": { p: 1, m: ["Bíceps"], d: ["Sentado, cotovelo apoiado na parte de dentro da coxa.", "Suba o halter dobrando só o cotovelo.", "Desça devagar até estender o braço."] },
     "Rosca na polia": { p: 1, m: ["Bíceps", "Antebraço"], d: ["Em pé, cotovelos colados ao corpo.", "Suba a barra da polia dobrando os cotovelos.", "Desça devagar, sem deixar os ombros irem à frente."] },
     "Rosca inversa": { p: 1, m: ["Antebraço", "Bíceps"], d: ["Pegue a barra com as palmas para baixo.", "Suba dobrando os cotovelos, punhos firmes.", "Desça com controle."] },
@@ -27869,12 +27876,12 @@ const COMO_FAZER = {
     "Tríceps coice": { p: 1, m: ["Tríceps"], d: ["Tronco inclinado, braço colado ao corpo.", "Estenda o cotovelo levando o halter para trás.", "Volte devagar até 90 graus."] },
     "Tríceps banco": { p: 1, m: ["Tríceps", "Ombros"], d: ["Mãos no banco atrás do corpo, pernas à frente.", "Desça dobrando os cotovelos até uns 90 graus.", "Empurre de volta usando o tríceps."] },
     "Tríceps unilateral": { p: 1, m: ["Tríceps"], d: ["Um braço de cada vez, cotovelo fixo.", "Estenda o braço até o final do movimento.", "Volte devagar, sem mexer o ombro."] },
-    "Abdominal infra": { p: 1, m: ["Abdômen (parte de baixo)"], d: ["Deitado, mãos apoiadas ao lado do corpo ou no banco.", "Suba as pernas usando o abdômen.", "Desça devagar sem encostar os pés no chão."] },
-    "Abdominal oblíquo": { p: 1, m: ["Abdômen (lateral)"], d: ["Deitado de lado, joelhos dobrados.", "Suba o tronco em direção ao quadril.", "Desça devagar e troque de lado."] },
-    "Abdominal bicicleta": { p: 1, m: ["Abdômen", "Abdômen (lateral)"], d: ["Deitado, mãos atrás da cabeça sem puxar o pescoço.", "Leve o cotovelo em direção ao joelho oposto.", "Alterne os lados num ritmo controlado."] },
+    "Abdominal infra": { p: 1, m: ["Abdômen inferior"], d: ["Deitado, mãos apoiadas ao lado do corpo ou no banco.", "Suba as pernas usando o abdômen.", "Desça devagar sem encostar os pés no chão."] },
+    "Abdominal oblíquo": { p: 1, m: ["Oblíquos"], d: ["Deitado de lado, joelhos dobrados.", "Suba o tronco em direção ao quadril.", "Desça devagar e troque de lado."] },
+    "Abdominal bicicleta": { p: 1, m: ["Abdômen", "Oblíquos"], d: ["Deitado, mãos atrás da cabeça sem puxar o pescoço.", "Leve o cotovelo em direção ao joelho oposto.", "Alterne os lados num ritmo controlado."] },
     "Abdominal na polia": { p: 1, m: ["Abdômen"], d: ["Ajoelhado, corda ao lado da cabeça.", "Curve o tronco para baixo usando o abdômen.", "Volte devagar, sem soltar a tensão."] },
     "Abdominal remador": { p: 1, m: ["Abdômen"], d: ["Deitado, braços estendidos atrás da cabeça.", "Suba tronco e pernas ao mesmo tempo, abraçando os joelhos.", "Volte devagar à posição inicial."] },
-    "Russian twist": { p: 1, m: ["Abdômen (lateral)", "Abdômen"], d: ["Sentado, tronco inclinado para trás e pés no ar ou no chão.", "Gire o tronco de um lado para o outro.", "Mantenha o abdômen firme o tempo todo."] },
+    "Russian twist": { p: 1, m: ["Oblíquos", "Abdômen"], d: ["Sentado, tronco inclinado para trás e pés no ar ou no chão.", "Gire o tronco de um lado para o outro.", "Mantenha o abdômen firme o tempo todo."] },
     "Mountain climber": { p: 1, m: ["Abdômen", "Ombros", "Quadríceps"], d: ["Posição de prancha alta, mãos embaixo dos ombros.", "Traga um joelho de cada vez em direção ao peito.", "Quadril baixo e ritmo constante."] },
     "Agachamento no Smith": { p: 2, m: ["Quadríceps", "Glúteos"], d: ["Barra apoiada nas costas, pés um pouco à frente.", "Desça até as coxas ficarem paralelas ao chão.", "Suba empurrando com o pé todo."] },
     "Hack": { p: 2, m: ["Quadríceps", "Glúteos"], d: ["Costas bem apoiadas e ombros embaixo do apoio.", "Desça até uns 90 graus nos joelhos.", "Empurre sem travar os joelhos lá em cima."] },
@@ -27984,24 +27991,29 @@ function abrirComoFazer(nome) {
     const chave = comoFazerDe(nome); if (!chave) return;
     const c = COMO_FAZER[chave], s = COMO_SLUG(chave);
     const { f, fechar } = x1Folha(`<div class="como-cab"><div><h3 class="x1-folha-t">${escapeHTML(nome)}</h3><small>Como fazer</small></div><button type="button" class="como-x" data-x1f="fechar" aria-label="Fechar">${SVG_X(IC_X1.fechar)}</button></div>
-        <div class="como-foto carregando">
+        <div class="como-foto carregando no-puxar">
             <img class="como-a on" src="exercicios/${s}-0.webp" alt="${escapeHTML(chave)}: posição inicial" decoding="async">
             <img class="como-b" src="exercicios/${s}-1.webp" alt="${escapeHTML(chave)}: posição final" decoding="async">
-            <span class="como-fase"><i class="on">1 · Início</i><i>2 · Fim</i></span>
         </div>
+        <div class="como-seg" role="tablist"><button type="button" class="on" data-como-f="0" role="tab" aria-selected="true">1 · Início</button><button type="button" data-como-f="1" role="tab" aria-selected="false">2 · Fim</button></div>
         <div class="como-musc">${c.m.map((m, i) => `<span class="${i < c.p ? 'pri' : ''}">${escapeHTML(m)}</span>`).join('')}</div>
         <ol class="como-dicas">${c.d.map(t => `<li>${escapeHTML(t)}</li>`).join('')}</ol>`, 'comoFolha');
-    const foto = f.querySelector('.como-foto'), a = f.querySelector('.como-a'), b = f.querySelector('.como-b'), fases = f.querySelectorAll('.como-fase i');
-    let prontas = 0;
-    const pronta = () => { if (++prontas >= 1) foto.classList.remove('carregando'); };
-    [a, b].forEach(im => { if (im.complete && im.naturalWidth) pronta(); else { im.onload = pronta; im.onerror = () => { foto.classList.add('sem-foto'); }; } });
-    let fim = false;
-    const t = setInterval(() => {
-        if (!document.body.contains(f)) { clearInterval(t); return; }
-        if (!b.complete || !b.naturalWidth) return;   // só alterna quando as duas chegaram
-        fim = !fim; a.classList.toggle('on', !fim); b.classList.toggle('on', fim);
-        fases[0].classList.toggle('on', !fim); fases[1].classList.toggle('on', fim);
-    }, 1100);
+    const foto = f.querySelector('.como-foto'), imgs = [f.querySelector('.como-a'), f.querySelector('.como-b')], bts = f.querySelectorAll('[data-como-f]');
+    const a = imgs[0];
+    if (a.complete && a.naturalWidth) foto.classList.remove('carregando');
+    else { a.onload = () => foto.classList.remove('carregando'); a.onerror = () => { foto.classList.add('sem-foto'); f.querySelector('.como-seg').hidden = true; }; }
+    // a foto só troca quando a pessoa pede (tocar no seletor ou deslizar)
+    let atual = 0;
+    const mostrar = k => {
+        if (k === atual) return; atual = k; vibrar(5);
+        imgs.forEach((im, i) => im.classList.toggle('on', i === k));
+        bts.forEach((b, i) => { b.classList.toggle('on', i === k); b.setAttribute('aria-selected', i === k ? 'true' : 'false'); });
+    };
+    bts.forEach((b, i) => b.addEventListener('click', () => mostrar(i)));
+    let x0 = null;
+    foto.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    foto.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) mostrar(dx < 0 ? 1 : 0); });
+    foto.addEventListener('click', () => mostrar(atual ? 0 : 1));
     evento('como_fazer', { ex: chave });
     return fechar;
 }
@@ -28044,7 +28056,7 @@ function importarFicha(aoSalvar) {
     const pintar = () => {
         const n = fotos.length;
         corpo.innerHTML = `<h3 class="x1-folha-t">Importar ficha da academia</h3>
-            <p class="tr-dica fi-intro">Tire foto da ficha. A IA separa os treinos (A, B, C), lê séries e repetições, e você confere antes de salvar.</p>
+            <p class="tr-dica fi-intro">Tire foto da ficha. A IA separa os treinos A, B, C, lê séries e repetições, e você confere antes de salvar.</p>
             ${n ? `<div class="fi-fotos">${fotos.map((x, i) => `<div class="fi-foto"><img src="${x.url}" alt=""><span>${i + 1}</span><button data-fi="tirar" data-i="${i}" aria-label="Tirar foto">${SVG_X(IC_X1.fechar)}</button></div>`).join('')}
                 ${n < FICHA_MAX_FOTOS ? `<button class="fi-mais" data-fi="mais">${SVG_X('<path d="M12 5v14M5 12h14"/>')}<small>Página</small></button>` : ''}</div>
                 <p class="fi-nota">${n === 1 ? 'Ficha com frente e verso? Adicione a outra página.' : `${n} páginas da mesma ficha.`}</p>`
@@ -28272,7 +28284,7 @@ function folhaConcluir(s, hist, aoFechar, feitas, min) {
         <div class="tr-fim-stats">
             <label><small>Minutos</small><input class="tr-in" id="trMin" inputmode="numeric" value="${min}"></label>
             ${musc ? `<div><small>Séries</small><b>${feitas.length}</b></div>${recordes.length ? `<div class="tr-fim-rec"><small>Recorde${recordes.length > 1 ? 's' : ''}</small><b>🏆 ${recordes.length}</b></div>` : `<div><small>Exercícios</small><b>${exFeitos}<i>/${s.exercicios.length}</i></b></div>`}`
-            : distancia ? `<label><small>Distância (km)</small><input class="tr-in" id="trKm" inputmode="decimal" placeholder="0,0"></label>` : ''}
+            : distancia ? `<label><small>Distância em km</small><input class="tr-in" id="trKm" inputmode="decimal" placeholder="0,0"></label>` : ''}
         </div>
         ${musc && feitas.length ? '<div class="trf-coach" id="trCoach"><span>✦</span><p>O coach está olhando seu treino…</p></div>' : ''}
         ${recordes.length ? `<div class="tr-pr tr-pr-fim"><span>🏆 ${recordes.length === 1 ? `Novo recorde no ${escapeHTML(recordes[0].ex.toLowerCase())}: ${br(recordes[0].kg, Number.isInteger(recordes[0].kg) ? 0 : 1)} kg` : `${recordes.length} recordes novos hoje`}</span></div>` : ''}
@@ -28283,7 +28295,7 @@ function folhaConcluir(s, hist, aoFechar, feitas, min) {
             </div><p class="trf-pts">Com foto: <b>+3 pts</b></p>
             <div class="trf-prev hidden" id="trFotoPrev"><img alt=""><button type="button" id="trFotoX" aria-label="Tirar foto">${SVG_X(IC_X1.fechar)}</button></div>
         </div>
-        <div class="trf-leg"><textarea id="trLegenda" rows="1" maxlength="2200" placeholder="Legenda (opcional)"></textarea><div class="cm-sugestoes hidden" id="trLegSug"></div></div>
+        <div class="trf-leg"><textarea id="trLegenda" rows="1" maxlength="2200" placeholder="Legenda, se quiser"></textarea><div class="cm-sugestoes hidden" id="trLegSug"></div></div>
         <button type="button" class="x1-sw trf-pub" id="trPub"><span><b>Publicar no feed</b><small>Sem foto, vai como card do treino</small></span><i class="x1-tg" id="trPubTg"></i></button>
         <button type="button" class="x1-sw trf-pub" id="trStory"><span><b>Postar no story</b><small>${recordes.length ? 'Com o card do recorde. Você ajusta antes de publicar' : 'Você ajusta foto, filtro e card antes de publicar'}</small></span><i class="x1-tg" id="trStoryTg"></i></button>
         <p class="tr-erro" id="trErro" hidden></p>
@@ -28525,7 +28537,7 @@ async function hydrateProteina() {
         : !falta ? 'Meta de proteína batida hoje. Mandou bem!'
         : falta <= 15 ? `Faltam ${falta} g. Um iogurte ou 2 ovos fecham.`
         : falta <= 35 ? `Faltam ${falta} g. Um filé de frango no próximo prato fecha.`
-        : `Faltam ${falta} g. Capriche na proteína das próximas refeições (frango, ovos, peixe, carne ou feijão).`;
+        : `Faltam ${falta} g. Capriche na proteína das próximas refeições: frango, ovos, peixe, carne ou feijão.`;
     slot.innerHTML = `<div class="chart-card prot-card">
         <div class="prot-cab"><span class="chart-title">Proteína de hoje</span><span class="prot-n"><b>${tot}</b> ${meta ? `/ ${meta} g` : 'g'}</span></div>
         ${meta ? `<div class="prot-bar"><i style="width:${pct}%"></i></div>` : ''}

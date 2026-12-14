@@ -8181,3 +8181,23 @@ img.foto-falhou{ opacity:0; }
 .trm-ficha-s{ flex:none; color:var(--ink-faint); } .trm-ficha-s svg{ width:18px; height:18px; }
 :root[data-theme="light"] .trm-ficha{ background:radial-gradient(120% 160% at 100% 0%, rgba(16,185,129,.18), transparent 60%), #FFF; }
 :root[data-theme="light"] .trm-vazio2 .trm-ficha-t small{ color:#4F5853; }
+/* Como fazer: foto parada; troca pelo seletor (estilo iPhone), deslizando ou tocando na foto */
+.como-fase{ display:none; }
+.como-foto{ cursor:pointer; }
+.como-seg{ display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:10px; padding:4px; border-radius:14px; background:var(--bg-elev); }
+.como-seg button{ height:36px; border:0; border-radius:10px; background:none; color:var(--ink-dim); font-family:inherit; font-size:calc(13px * var(--fs, 1)); font-weight:700; transition:background .2s, color .2s; }
+.como-seg button.on{ background:var(--bg-card); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.25); }
+:root[data-theme="light"] .como-seg{ background:#EEF1EF; }
+:root[data-theme="light"] .como-seg button.on{ background:#FFF; color:#101512; box-shadow:0 1px 3px rgba(16,21,18,.14); }
+:root[data-theme="light"] .como-seg button{ color:#4F5853; }
+
+/* ---- Treino pronto, ainda não começou: deixa claro e dá para trocar ---- */
+.tr-pronto2{ display:flex; align-items:center; gap:10px; margin:0 16px 10px; padding:10px 10px 10px 12px; border-radius:14px; background:rgba(53,225,155,.08); border:1px solid rgba(53,225,155,.28); }
+.tr-pronto2 > span{ flex:1; min-width:0; }
+.tr-pronto2 b{ display:block; font-size:calc(13px * var(--fs, 1)); color:var(--ink); }
+.tr-pronto2 small{ display:block; margin-top:1px; font-size:calc(12px * var(--fs, 1)); color:var(--ink-dim); }
+.tr-trocar{ position:relative; flex:none; display:flex; align-items:center; gap:5px; height:34px; padding:0 12px; border-radius:11px; border:0; background:var(--ink); color:var(--bg, #000); font-family:inherit; font-size:calc(13px * var(--fs, 1)); font-weight:700; }
+.tr-trocar svg{ width:15px; height:15px; }
+.tr-trocar::after{ content:''; position:absolute; inset:-5px; }
+:root[data-theme="light"] .tr-pronto2{ background:#EEF9F4; border-color:rgba(16,185,129,.3); }
+:root[data-theme="light"] .tr-trocar{ background:#101512; color:#FFF; }
