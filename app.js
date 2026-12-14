@@ -23,7 +23,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', '
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261367';
+const APP_VERSAO = '20261368';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -26709,8 +26709,8 @@ function x1FeedHTML(m) {
 // ============================================================
 const BIBLIO_EX = {
     'Peito': ['Supino reto', 'Supino inclinado', 'Crucifixo', 'Crossover', 'Flexão', 'Supino com halteres', 'Supino inclinado com halteres', 'Supino declinado', 'Supino máquina', 'Voador', 'Crucifixo inclinado', 'Crucifixo na polia baixa', 'Flexão inclinada'],
-    'Costas': ['Puxada frontal', 'Remada curvada', 'Remada baixa', 'Barra fixa', 'Pullover', 'Remada unilateral', 'Remada cavalinho', 'Puxada com triângulo', 'Barra fixa supinada', 'Pulldown braço estendido', 'Remada baixa unilateral', 'Encolhimento'],
-    'Ombros': ['Desenvolvimento', 'Elevação lateral', 'Elevação frontal', 'Crucifixo inverso', 'Desenvolvimento com barra', 'Desenvolvimento Arnold', 'Remada alta', 'Elevação lateral na polia', 'Face pull'],
+    'Costas': ['Puxada frontal', 'Remada curvada', 'Remada baixa', 'Barra fixa', 'Pullover', 'Remada unilateral', 'Remada cavalinho', 'Puxada com triângulo', 'Barra fixa supinada', 'Pulldown braço estendido', 'Remada baixa unilateral', 'Encolhimento', 'Remada máquina'],
+    'Ombros': ['Desenvolvimento', 'Elevação lateral', 'Elevação frontal', 'Crucifixo inverso', 'Desenvolvimento com barra', 'Desenvolvimento Arnold', 'Remada alta', 'Elevação lateral na polia', 'Face pull', 'Desenvolvimento máquina', 'Voador invertido'],
     'Bíceps': ['Rosca direta', 'Rosca alternada', 'Rosca martelo', 'Rosca scott', 'Rosca concentrada', 'Rosca na polia', 'Rosca inversa'],
     'Tríceps': ['Tríceps corda', 'Tríceps testa', 'Tríceps francês', 'Mergulho', 'Tríceps na barra', 'Tríceps coice', 'Tríceps banco', 'Tríceps unilateral'],
     'Abdômen': ['Abdominal', 'Prancha', 'Elevação de pernas', 'Abdominal infra', 'Abdominal oblíquo', 'Abdominal bicicleta', 'Abdominal na polia', 'Abdominal remador', 'Russian twist', 'Mountain climber'],
@@ -27815,7 +27815,7 @@ const FICHA_APELIDOS = {
     'flexora': 'Mesa flexora', 'flexora deitada': 'Mesa flexora', 'mesa flexora': 'Mesa flexora', 'flexora sentada': 'Cadeira flexora',
     'agachamento livre': 'Agachamento', 'agachamento com barra': 'Agachamento', 'afundo com halteres': 'Afundo', 'passada': 'Afundo', 'bulgaro': 'Agachamento búlgaro',
     'elevacao lateral com halteres': 'Elevação lateral', 'elevacao frontal com halteres': 'Elevação frontal', 'desenvolvimento com halteres': 'Desenvolvimento', 'desenvolvimento militar': 'Desenvolvimento',
-    'crucifixo invertido': 'Crucifixo inverso', 'voador inverso': 'Crucifixo inverso', 'peck deck': 'Voador', 'voador': 'Voador', 'crucifixo com halteres': 'Crucifixo',
+    'crucifixo invertido': 'Crucifixo inverso', 'voador inverso': 'Voador invertido', 'fly': 'Voador', 'fly maquina': 'Voador', 'fly invertido': 'Voador invertido', 'puxada': 'Puxada frontal', 'puxada neutra': 'Puxada com triângulo', 'gemeos': 'Panturrilha em pé', 'avanco': 'Afundo', 'peck deck': 'Voador', 'voador': 'Voador', 'crucifixo com halteres': 'Crucifixo',
     'rosca direta com barra': 'Rosca direta', 'rosca biceps': 'Rosca direta', 'rosca alternada com halteres': 'Rosca alternada', 'rosca concentrada': 'Rosca concentrada',
     'triceps na corda': 'Tríceps corda', 'triceps pulley corda': 'Tríceps corda', 'triceps testa com barra': 'Tríceps testa', 'triceps frances com halter': 'Tríceps francês', 'paralelas': 'Mergulho',
     'abdominal supra': 'Abdominal', 'abdominal reto': 'Abdominal', 'prancha isometrica': 'Prancha', 'elevacao de pernas na barra': 'Elevação de pernas',
@@ -27929,11 +27929,25 @@ const COMO_FAZER = {
     "Cadeira adutora": { p: 1, m: ["Adutores"], d: ["Sente com as costas apoiadas.", "Feche as pernas contra o aparelho.", "Abra devagar, sem deixar os pesos baterem."] },
     "Flexora em pé": { p: 1, m: ["Posterior"], d: ["Em pé, apoio logo acima do calcanhar.", "Dobre o joelho trazendo o pé em direção ao glúteo.", "Desça devagar e troque de perna."] },
     "Panturrilha no leg press": { p: 1, m: ["Panturrilha"], d: ["Ponta dos pés na parte de baixo da plataforma.", "Empurre com a ponta dos pés, sem dobrar os joelhos.", "Volte até alongar bem a panturrilha."] },
+    'Remada máquina': { p: 1, m: ['Costas', 'Bíceps'], d: ['Peito apoiado e pés firmes.', 'Puxe as pegadas até a lateral do corpo, cotovelos para trás.', 'Volte devagar até estender os braços.'] },
+    'Desenvolvimento máquina': { p: 1, m: ['Ombros', 'Tríceps'], d: ['Ajuste o banco para as pegadas ficarem na altura dos ombros.', 'Empurre para cima sem travar os cotovelos.', 'Desça com controle até a linha dos ombros.'] },
+    'Voador invertido': { p: 1, m: ['Ombro posterior', 'Parte alta das costas'], d: ['Sente de frente para o aparelho, peito apoiado.', 'Abra os braços para trás, cotovelos levemente dobrados.', 'Junte as escápulas no final e volte devagar.'] },
     "Kettlebell swing": { p: 2, m: ["Glúteos", "Posterior", "Ombros", "Abdômen"], d: ["Pés afastados, kettlebell entre as pernas.", "Leve o quadril para trás e jogue o quadril à frente para subir o peso.", "Os braços só acompanham. Quem trabalha é o quadril."] },
 };
 const COMO_SLUG = n => normEx(n).replace(/ /g, '-');
 // nomes escritos de outros jeitos (fichas, coach, digitados) → exercício do Como fazer
 const COMO_PADROES = [
+    [/^fly invertido|^voador invertido|^crucifixo inverso (na )?maquina|^peck deck invertido/, 'Voador invertido'],
+    [/^fly( peitoral| na maquina| maquina)?$|^crucifixo (na )?maquina|^peck deck( peitoral)?$/, 'Voador'],
+    [/^fly inclinado/, 'Crucifixo inclinado'], [/^fly (com |c )?halter|^fly reto/, 'Crucifixo'], [/^fly (na |no )?(polia|cabo|cross)/, 'Crossover'],
+    [/^flexao( de bracos?)?$|^flexao (no chao|tradicional)/, 'Flexão'],
+    [/^puxada neutra/, 'Puxada com triângulo'], [/^puxada$|^puxada (no |na )?(pulley|polia|maquina)|^pulley( costas| frente)?$|^puxador/, 'Puxada frontal'],
+    [/^remada (na |no )?(maquina|articulada|aparelho)/, 'Remada máquina'],
+    [/^desenvolvimento (na |no )?(maquina|articulado|aparelho)/, 'Desenvolvimento máquina'], [/^desenvolvimento (com |c )?halter/, 'Desenvolvimento'],
+    [/^biceps (direto|com barra|na barra)/, 'Rosca direta'], [/^biceps alternado/, 'Rosca alternada'], [/^biceps martelo/, 'Rosca martelo'], [/^biceps scott/, 'Rosca scott'],
+    [/^biceps concentrado/, 'Rosca concentrada'], [/^biceps (na |no )?(polia|cabo)/, 'Rosca na polia'],
+    [/^lombar( no banco| banco romano)?$|^extensao lombar|^banco romano/, 'Hiperextensão'], [/^leg horizontal/, 'Leg press'],
+    [/^avanco$|^avanco (com |c )?halter/, 'Afundo'], [/^gemeos( em pe)?$/, 'Panturrilha em pé'], [/^passada (na )?pista/, 'Passada andando'],
     [/^supino (reto )?(com |c )?halter/, "Supino com halteres"],
     [/^supino inclinado (com |c )?halter/, "Supino inclinado com halteres"],
     [/^supino declinado/, "Supino declinado"],
