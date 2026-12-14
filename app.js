@@ -23,7 +23,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', '
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261361';
+const APP_VERSAO = '20261363';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -11517,9 +11517,9 @@ const EX_MUSC = [
     [/triceps|mergulho|paralela|frances|coice de triceps/, ['triceps'], ['chest']],
     [/antebraco|punho|farmer|pegada/, ['forearm'], []],
     [/prancha lateral|obliquo|russian|bicicleta|lenhador/, ['obliques'], ['abs']],
-    [/abdominal|abdomen|prancha|crunch|elevacao de pernas|infra|canivete|roda/, ['abs'], ['obliques']],
+    [/abdominal|abdomen|prancha|crunch|elevacao de pernas|infra|canivete|roda|mountain climber|escalador/, ['abs'], ['obliques']],
     [/levantamento terra|terra romeno|good morning/, ['hamstring', 'lower-back', 'gluteal'], ['trapezius', 'forearm']],
-    [/hiperextens|lombar|extensao lombar/, ['lower-back'], ['gluteal', 'hamstring']],
+    [/hiperextens|lombar|extensao lombar|superman/, ['lower-back'], ['gluteal', 'hamstring']],
     [/stiff|flexora|posterior|nordic|mesa flexora/, ['hamstring'], ['gluteal']],
     [/elevacao pelvica|hip thrust|ponte|gluteo|coice|abducao|abdutora|kickback/, ['gluteal'], ['hamstring']],
     [/bulgaro|afundo|passada|avanco|lunge|subida no banco|step/, ['quadriceps', 'gluteal'], ['adductors', 'hamstring']],
@@ -26708,21 +26708,21 @@ function x1FeedHTML(m) {
 // MODO TREINO AO VIVO (monta primeiro, depois começa: séries, descanso, recordes)
 // ============================================================
 const BIBLIO_EX = {
-    'Peito': ['Supino reto', 'Supino inclinado', 'Crucifixo', 'Crossover', 'Flexão'],
-    'Costas': ['Puxada frontal', 'Remada curvada', 'Remada baixa', 'Barra fixa'],
-    'Ombros': ['Desenvolvimento', 'Elevação lateral', 'Elevação frontal', 'Crucifixo inverso'],
-    'Bíceps': ['Rosca direta', 'Rosca alternada', 'Rosca martelo', 'Rosca scott'],
-    'Tríceps': ['Tríceps corda', 'Tríceps testa', 'Tríceps francês', 'Mergulho'],
-    'Abdômen': ['Abdominal', 'Prancha', 'Elevação de pernas'],
-    'Lombar': ['Hiperextensão', 'Levantamento terra'],
-    'Glúteos': ['Elevação pélvica', 'Abdução', 'Agachamento búlgaro'],
-    'Quadríceps': ['Agachamento', 'Leg press', 'Cadeira extensora', 'Afundo'],
-    'Posterior': ['Mesa flexora', 'Stiff', 'Cadeira flexora'],
-    'Panturrilha': ['Panturrilha em pé', 'Panturrilha sentado'],
-    'Corpo todo': ['Agachamento', 'Supino reto', 'Remada curvada', 'Desenvolvimento', 'Burpee'],
+    'Peito': ['Supino reto', 'Supino inclinado', 'Crucifixo', 'Crossover', 'Flexão', 'Supino com halteres', 'Supino inclinado com halteres', 'Supino declinado', 'Supino máquina', 'Voador', 'Crucifixo inclinado', 'Crucifixo na polia baixa', 'Flexão inclinada'],
+    'Costas': ['Puxada frontal', 'Remada curvada', 'Remada baixa', 'Barra fixa', 'Pullover', 'Remada unilateral', 'Remada cavalinho', 'Puxada com triângulo', 'Barra fixa supinada', 'Pulldown braço estendido', 'Remada baixa unilateral', 'Encolhimento'],
+    'Ombros': ['Desenvolvimento', 'Elevação lateral', 'Elevação frontal', 'Crucifixo inverso', 'Desenvolvimento com barra', 'Desenvolvimento Arnold', 'Remada alta', 'Elevação lateral na polia', 'Face pull'],
+    'Bíceps': ['Rosca direta', 'Rosca alternada', 'Rosca martelo', 'Rosca scott', 'Rosca concentrada', 'Rosca na polia', 'Rosca inversa'],
+    'Tríceps': ['Tríceps corda', 'Tríceps testa', 'Tríceps francês', 'Mergulho', 'Tríceps na barra', 'Tríceps coice', 'Tríceps banco', 'Tríceps unilateral'],
+    'Abdômen': ['Abdominal', 'Prancha', 'Elevação de pernas', 'Abdominal infra', 'Abdominal oblíquo', 'Abdominal bicicleta', 'Abdominal na polia', 'Abdominal remador', 'Russian twist', 'Mountain climber'],
+    'Lombar': ['Hiperextensão', 'Levantamento terra', 'Superman'],
+    'Glúteos': ['Elevação pélvica', 'Abdução', 'Agachamento búlgaro', 'Agachamento sumô', 'Levantamento terra sumô', 'Glúteo na polia', 'Ponte de glúteo', 'Elevação pélvica unilateral', 'Cadeira adutora'],
+    'Quadríceps': ['Agachamento', 'Leg press', 'Cadeira extensora', 'Afundo', 'Agachamento no Smith', 'Hack', 'Agachamento goblet', 'Agachamento frontal', 'Agachamento com salto', 'Passada andando', 'Avanço reverso', 'Subida no banco'],
+    'Posterior': ['Mesa flexora', 'Stiff', 'Cadeira flexora', 'Good morning', 'Flexora em pé'],
+    'Panturrilha': ['Panturrilha em pé', 'Panturrilha sentado', 'Panturrilha no leg press'],
+    'Corpo todo': ['Agachamento', 'Supino reto', 'Remada curvada', 'Desenvolvimento', 'Burpee', 'Kettlebell swing'],
 };
 // sem carga (peso do corpo) e por tempo (segundos)
-const EX_CORPO = ['Flexão', 'Barra fixa', 'Mergulho', 'Abdominal', 'Elevação de pernas', 'Hiperextensão', 'Burpee'];
+const EX_CORPO = ['Flexão', 'Barra fixa', 'Mergulho', 'Abdominal', 'Elevação de pernas', 'Hiperextensão', 'Burpee', 'Flexão inclinada', 'Barra fixa supinada', 'Superman', 'Tríceps banco', 'Abdominal infra', 'Abdominal oblíquo', 'Abdominal bicicleta', 'Abdominal remador', 'Russian twist', 'Mountain climber', 'Agachamento com salto', 'Ponte de glúteo', 'Elevação pélvica unilateral'];
 const EX_TEMPO = ['Prancha', 'Prancha lateral'];
 const EX_PESADOS = ['Supino reto', 'Supino inclinado', 'Agachamento', 'Levantamento terra', 'Leg press', 'Remada curvada', 'Desenvolvimento', 'Barra fixa', 'Stiff', 'Agachamento búlgaro'];
 const tipoEx = n => EX_TEMPO.includes(n) ? 'tempo' : EX_CORPO.includes(n) ? 'corpo' : 'carga';
@@ -27233,6 +27233,7 @@ async function abrirModoTreino(preset = null, editar = false) {
                 <span class="trm-meu-t"><b>${escapeHTML(md.nome)}</b><small>${(md.exercicios || []).length} ${(md.exercicios || []).length === 1 ? 'exercício' : 'exercícios'} · ${haDias(md.usado_em)}</small></span>
                 <button class="x1-ib mini" data-tr="modelo-menu" data-id="${md.id}" aria-label="Opções">${SVG_X(IC_X1.mais)}</button>
             </div>`).join('')}</div>` : `<div class="trm-vazio2"><b>Você ainda não tem treinos salvos</b><small>Crie seu A, B, C uma vez. Depois é um toque.</small>
+                <button type="button" class="trm-ficha" data-tr="ficha"><span class="trm-ficha-ic">${SVG_X('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}</span><span class="trm-ficha-t"><b>Tem ficha da academia?</b><small>Tire uma foto. A IA monta seus treinos em segundos.</small></span><span class="trm-ficha-s">${SVG_X('<path d="M9 6l6 6-6 6"/>')}</span></button>
                 <button class="trm-criar" data-tr="novo">${SVG_X('<path d="M12 5v14M5 12h14"/>')}Criar treino</button></div>`}` : '';
         const modalidades = !editar ? htmlModalidades(m.ativ, recentes, ordemPopular, catAbertas) : '';
         tela.innerHTML = `
@@ -27248,7 +27249,7 @@ async function abrirModoTreino(preset = null, editar = false) {
             <div class="trm-lista" id="trmLista">${m.exercicios.map((ex, i) => `<div class="trm-ex" data-i="${i}">
                 <div class="trm-l1"><span class="trm-arr" data-arr="${i}" aria-label="Arrastar">${SVG_X('<path d="M5 9h14M5 15h14"/>')}</span>
                     <span class="trm-nome"><b>${escapeHTML(ex.nome)}</b>${ex.tipo !== 'carga' ? `<small>${ex.tipo === 'tempo' ? 'por tempo' : 'peso do corpo'}</small>` : ''}</span>
-                    <button class="trm-x" data-tr="tirar" data-i="${i}" aria-label="Tirar">${SVG_X(IC_X1.fechar)}</button></div>
+                    ${btnComo(ex.nome)}<button class="trm-x" data-tr="tirar" data-i="${i}" aria-label="Tirar">${SVG_X(IC_X1.fechar)}</button></div>
                 <div class="trm-l2">
                     ${ex.tipo === 'carga' ? `<label class="trm-campo"><input class="tr-in" inputmode="decimal" data-trm="kg" data-i="${i}" value="${escapeHTML((ex.series[0] && ex.series[0].kg) || '')}" placeholder="0"><i>kg</i></label>` : '<span class="trm-campo vazio"></span>'}
                     <span class="trm-step"><button data-tr="menos" data-i="${i}" aria-label="Menos séries">−</button><b>${ex.series.length}<i>séries</i></b><button data-tr="mais" data-i="${i}" aria-label="Mais séries">+</button></span>
@@ -27525,10 +27526,10 @@ async function abrirTreinoVivo() {
                     return `<div class="tr-ex tr-feito${prep ? ' prep' : ''}" data-i="${i}"><span class="tr-arr" data-arrv="${i}" aria-label="Arrastar">${SVG_X('<path d="M5 9h14M5 15h14"/>')}</span>
                         <button class="tr-feito-btn" data-tv="abrir-ex" data-i="${i}">${prep ? '' : `<span class="tr-feito-ok">${SVG_X('<path d="M5 12l5 5 9-10"/>')}</span>`}<b>${escapeHTML(ex.nome)}</b>
                         <small>${ex.series.length}×${ex.series[0] ? ex.series[0].reps || '-' : '-'}${ex.tipo === 'tempo' ? ' s' : ''}${ex.tipo === 'carga' ? (mk ? ' · ' + kgTxt(mk) + ' kg' : prep ? '' : ' · sem carga') : ''}${bateu ? ' · 🏆' : ''}</small></button>
-                        ${prep ? `<button class="x1-ib mini" data-tv="ex-menu" data-i="${i}" aria-label="Opções">${SVG_X(IC_X1.mais)}</button>` : ''}</div>`;
+                        ${btnComo(ex.nome)}${prep ? `<button class="x1-ib mini" data-tv="ex-menu" data-i="${i}" aria-label="Opções">${SVG_X(IC_X1.mais)}</button>` : ''}</div>`;
                 }
                 return `<div class="tr-ex" data-i="${i}">
-                    <div class="tr-ex-cab"><span class="tr-arr" data-arrv="${i}" aria-label="Arrastar">${SVG_X('<path d="M5 9h14M5 15h14"/>')}</span><button class="tr-ex-nome" data-tv="evolucao" data-i="${i}">${escapeHTML(ex.nome)}${ex.tipo === 'carga' && h && h.ultima ? `<i>${SVG_X('<path d="M4 17l5-5 4 3 7-8"/>')}</i>` : ''}</button><button class="x1-ib mini" data-tv="ex-menu" data-i="${i}" aria-label="Opções">${SVG_X(IC_X1.mais)}</button></div>
+                    <div class="tr-ex-cab"><span class="tr-arr" data-arrv="${i}" aria-label="Arrastar">${SVG_X('<path d="M5 9h14M5 15h14"/>')}</span><button class="tr-ex-nome" data-tv="evolucao" data-i="${i}">${escapeHTML(ex.nome)}${ex.tipo === 'carga' && h && h.ultima ? `<i>${SVG_X('<path d="M4 17l5-5 4 3 7-8"/>')}</i>` : ''}</button>${btnComo(ex.nome)}<button class="x1-ib mini" data-tv="ex-menu" data-i="${i}" aria-label="Opções">${SVG_X(IC_X1.mais)}</button></div>
                     ${h && h.ultima ? `<small class="tr-ult">Última: ${h.ultima.length}×${h.ultima[0].reps || '-'}${ex.tipo === 'tempo' ? ' s' : ''}${ex.tipo === 'carga' && h.ultima[0].kg != null ? ' · ' + kgTxt(h.ultima[0].kg) + ' kg' : ''}${sg && sg.sobe && !pronto ? ` · <button class="tr-sug-mini" data-tv="sug" data-i="${i}" data-kg="${sg.kg}">↑ hoje ${kgTxt(sg.kg)} kg <span>usar</span></button>` : sg && sg.falta && !pronto ? ` · <span class="tr-falta"><span class="tr-bol">${[0, 1, 2].map(k => `<i${k < TREINOS_PRA_SUBIR - sg.falta ? ' class="on"' : ''}></i>`).join('')}</span>mais ${sg.falta} ${sg.falta === 1 ? 'treino completo' : 'treinos completos'} para subir</span>` : ''}</small>` : ''}
                     <div class="tr-sets${ex.tipo === 'tempo' ? ' tempo' : ''}"><span class="tr-h">SÉRIE</span><span class="tr-h">${colKg}</span><span class="tr-h">${colReps}</span><span></span>
                     ${ex.series.map((se, j) => `<span class="tr-n${se.pr ? ' pr' : ''}">${se.pr ? '🏆' : j + 1}</span>
@@ -27778,12 +27779,16 @@ const FICHA_APELIDOS = {
     'flexora': 'Mesa flexora', 'flexora deitada': 'Mesa flexora', 'mesa flexora': 'Mesa flexora', 'flexora sentada': 'Cadeira flexora',
     'agachamento livre': 'Agachamento', 'agachamento com barra': 'Agachamento', 'afundo com halteres': 'Afundo', 'passada': 'Afundo', 'bulgaro': 'Agachamento búlgaro',
     'elevacao lateral com halteres': 'Elevação lateral', 'elevacao frontal com halteres': 'Elevação frontal', 'desenvolvimento com halteres': 'Desenvolvimento', 'desenvolvimento militar': 'Desenvolvimento',
-    'crucifixo invertido': 'Crucifixo inverso', 'voador inverso': 'Crucifixo inverso', 'peck deck': 'Crucifixo', 'voador': 'Crucifixo', 'crucifixo com halteres': 'Crucifixo',
-    'rosca direta com barra': 'Rosca direta', 'rosca biceps': 'Rosca direta', 'rosca alternada com halteres': 'Rosca alternada', 'rosca concentrada': 'Rosca alternada',
+    'crucifixo invertido': 'Crucifixo inverso', 'voador inverso': 'Crucifixo inverso', 'peck deck': 'Voador', 'voador': 'Voador', 'crucifixo com halteres': 'Crucifixo',
+    'rosca direta com barra': 'Rosca direta', 'rosca biceps': 'Rosca direta', 'rosca alternada com halteres': 'Rosca alternada', 'rosca concentrada': 'Rosca concentrada',
     'triceps na corda': 'Tríceps corda', 'triceps pulley corda': 'Tríceps corda', 'triceps testa com barra': 'Tríceps testa', 'triceps frances com halter': 'Tríceps francês', 'paralelas': 'Mergulho',
     'abdominal supra': 'Abdominal', 'abdominal reto': 'Abdominal', 'prancha isometrica': 'Prancha', 'elevacao de pernas na barra': 'Elevação de pernas',
     'hiperextensao lombar': 'Hiperextensão', 'terra': 'Levantamento terra', 'stiff com barra': 'Stiff', 'stiff com halteres': 'Stiff',
     'elevacao pelvica com barra': 'Elevação pélvica', 'hip thrust': 'Elevação pélvica', 'abdutora': 'Abdução', 'cadeira abdutora': 'Abdução',
+    'serrote': 'Remada unilateral', 'remada serrote': 'Remada unilateral', 'remada unilateral com halter': 'Remada unilateral', 'triceps pulley': 'Tríceps na barra', 'triceps pulley barra': 'Tríceps na barra',
+    'agachamento smith': 'Agachamento no Smith', 'smith': 'Agachamento no Smith', 'hack squat': 'Hack', 'agachamento hack': 'Hack', 'supino halteres': 'Supino com halteres', 'supino reto com halteres': 'Supino com halteres',
+    'puxada triangulo': 'Puxada com triângulo', 'puxada com triangulo': 'Puxada com triângulo', 'infra': 'Abdominal infra', 'adutora': 'Cadeira adutora', 'gluteo 4 apoios': 'Glúteo na polia', 'gluteo quatro apoios': 'Glúteo na polia',
+    'coice': 'Glúteo na polia', 'encolhimento com halteres': 'Encolhimento', 'encolhimento com barra': 'Encolhimento', 'cavalinho': 'Remada cavalinho', 'remada t': 'Remada cavalinho', 'triceps coice com halter': 'Tríceps coice',
     'panturrilha em pe no aparelho': 'Panturrilha em pé', 'gemeos em pe': 'Panturrilha em pé', 'panturrilha sentada': 'Panturrilha sentado', 'gemeos sentado': 'Panturrilha sentado',
 };
 const BIBLIO_NORM = (() => { const m = {}; Object.values(BIBLIO_EX).flat().forEach(n => { m[normEx(n)] = n; }); return m; })();
@@ -27793,6 +27798,219 @@ function exDaBiblioteca(nome) {
     return BIBLIO_NORM[k] || FICHA_APELIDOS[k] || null;
 }
 const grupoDoEx = n => (Object.entries(BIBLIO_EX).find(([g, l]) => g !== 'Corpo todo' && l.includes(n)) || [])[0] || null;
+// ===== Como fazer: fotos da execução (início e fim), músculos e dicas, para os exercícios da biblioteca =====
+// m: músculos (os p primeiros são os principais) · d: 3 dicas curtas
+const COMO_FAZER = {
+    'Supino reto': { p: 1, m: ['Peito', 'Tríceps', 'Ombros'], d: ['Deite com os olhos embaixo da barra e os pés firmes no chão.', 'Desça a barra até a linha do peito, cotovelos levemente para baixo.', 'Empurre para cima sem tirar o quadril do banco.'] },
+    'Supino inclinado': { p: 1, m: ['Peito (parte de cima)', 'Ombros', 'Tríceps'], d: ['Banco entre 30 e 45 graus, escápulas encaixadas no apoio.', 'Desça a barra até a parte de cima do peito, com controle.', 'Suba sem travar os cotovelos lá em cima.'] },
+    'Crucifixo': { p: 1, m: ['Peito', 'Ombros'], d: ['Cotovelos levemente dobrados durante todo o movimento.', 'Abra os braços até sentir o peito alongar, sem passar da linha do ombro.', 'Feche como se fosse abraçar uma árvore.'] },
+    'Crossover': { p: 1, m: ['Peito', 'Ombros'], d: ['Um pé à frente e o tronco levemente inclinado.', 'Traga as mãos para a frente do corpo, cotovelos fixos.', 'Volte devagar, sentindo o peito abrir.'] },
+    'Flexão': { p: 1, m: ['Peito', 'Tríceps', 'Ombros', 'Abdômen'], d: ['Mãos um pouco mais abertas que os ombros.', 'Corpo em linha reta da cabeça ao calcanhar, abdômen firme.', 'Desça até o peito quase tocar o chão e empurre.'] },
+    'Puxada frontal': { p: 1, m: ['Costas', 'Bíceps', 'Ombros (parte de trás)'], d: ['Pegada aberta, peito alto e leve inclinação para trás.', 'Puxe a barra até a parte de cima do peito, levando os cotovelos para baixo.', 'Suba controlando, sem deixar o peso puxar você.'] },
+    'Remada curvada': { p: 1, m: ['Costas', 'Bíceps', 'Lombar'], d: ['Joelhos levemente dobrados e tronco inclinado, coluna reta.', 'Puxe a barra em direção ao umbigo, cotovelos perto do corpo.', 'Desça com controle, sem arredondar as costas.'] },
+    'Remada baixa': { p: 1, m: ['Costas', 'Bíceps'], d: ['Sente com o peito alto e os joelhos levemente dobrados.', 'Puxe até a barriga, juntando as escápulas no final.', 'Estenda os braços devagar, sem jogar o tronco para a frente.'] },
+    'Barra fixa': { p: 1, m: ['Costas', 'Bíceps', 'Abdômen'], d: ['Pegada um pouco mais aberta que os ombros.', 'Puxe o corpo até o queixo passar da barra, sem balançar.', 'Desça até quase estender os braços, devagar.'] },
+    'Desenvolvimento': { p: 1, m: ['Ombros', 'Tríceps'], d: ['Costas apoiadas, halteres na altura das orelhas.', 'Empurre para cima até quase estender os braços.', 'Desça devagar até a linha das orelhas.'] },
+    'Elevação lateral': { p: 1, m: ['Ombros (lateral)'], d: ['Em pé, cotovelos levemente dobrados.', 'Suba os braços para os lados até a altura dos ombros.', 'Desça devagar, sem dar impulso com o corpo.'] },
+    'Elevação frontal': { p: 1, m: ['Ombros (frente)'], d: ['Em pé, abdômen firme e halteres à frente das coxas.', 'Suba um braço (ou os dois) à frente até a altura dos ombros.', 'Desça com controle, sem balançar o tronco.'] },
+    'Crucifixo inverso': { p: 1, m: ['Ombros (parte de trás)', 'Costas (parte de cima)'], d: ['Tronco inclinado à frente, coluna reta.', 'Abra os braços para os lados, cotovelos levemente dobrados.', 'Junte as escápulas no alto e desça devagar.'] },
+    'Rosca direta': { p: 1, m: ['Bíceps', 'Antebraço'], d: ['Em pé, cotovelos colados ao corpo.', 'Suba a barra dobrando só o cotovelo, sem balançar.', 'Desça até quase estender os braços.'] },
+    'Rosca alternada': { p: 1, m: ['Bíceps', 'Antebraço'], d: ['Um braço de cada vez, cotovelo parado ao lado do corpo.', 'Gire a palma para cima enquanto sobe o halter.', 'Desça devagar antes de trocar de braço.'] },
+    'Rosca martelo': { p: 1, m: ['Bíceps', 'Antebraço'], d: ['Palmas viradas uma para a outra, como quem segura um martelo.', 'Suba dobrando o cotovelo, sem mexer o ombro.', 'Desça com controle até estender os braços.'] },
+    'Rosca scott': { p: 1, m: ['Bíceps'], d: ['Braços bem apoiados no banco, axilas encostadas.', 'Suba até a barra chegar perto dos ombros.', 'Desça devagar, sem travar o cotovelo lá embaixo.'] },
+    'Tríceps corda': { p: 1, m: ['Tríceps'], d: ['Cotovelos colados ao corpo durante todo o movimento.', 'Empurre a corda para baixo e abra as pontas no final.', 'Volte até a altura do peito, sem mexer os ombros.'] },
+    'Tríceps testa': { p: 1, m: ['Tríceps'], d: ['Deitado, braços apontando para o teto.', 'Dobre só os cotovelos, levando a barra em direção à testa.', 'Estenda de volta sem abrir os cotovelos.'] },
+    'Tríceps francês': { p: 1, m: ['Tríceps'], d: ['Halter acima da cabeça, segurando com as duas mãos.', 'Desça o peso atrás da cabeça, cotovelos apontando para cima.', 'Estenda os braços sem arquear a lombar.'] },
+    'Mergulho': { p: 1, m: ['Tríceps', 'Peito', 'Ombros'], d: ['Braços estendidos nas barras, corpo firme.', 'Desça dobrando os cotovelos até uns 90 graus.', 'Empurre de volta sem deixar os ombros subirem.'] },
+    'Abdominal': { p: 1, m: ['Abdômen'], d: ['Deitado, joelhos dobrados e pés no chão.', 'Suba o tronco tirando só as escápulas do chão.', 'Não puxe o pescoço com as mãos.'] },
+    'Prancha': { p: 1, m: ['Abdômen', 'Lombar', 'Ombros'], d: ['Antebraços no chão, cotovelos embaixo dos ombros.', 'Corpo em linha reta, sem subir nem baixar o quadril.', 'Respire normalmente e segure firme o abdômen.'] },
+    'Prancha lateral': { p: 1, m: ['Abdômen (lateral)', 'Ombros'], d: ['Apoie um antebraço no chão, cotovelo embaixo do ombro.', 'Suba o quadril até o corpo ficar em linha reta.', 'Segure sem deixar o quadril cair.'] },
+    'Elevação de pernas': { p: 1, m: ['Abdômen', 'Quadril'], d: ['Pendurado na barra, corpo parado.', 'Suba as pernas usando o abdômen, sem balançar.', 'Desça devagar até a posição inicial.'] },
+    'Hiperextensão': { p: 1, m: ['Lombar', 'Glúteos', 'Posterior'], d: ['Quadril apoiado no aparelho e pés presos.', 'Desça o tronco com a coluna reta.', 'Suba até alinhar o corpo, sem passar da linha.'] },
+    'Levantamento terra': { p: 2, m: ['Posterior', 'Glúteos', 'Lombar', 'Costas'], d: ['Pés embaixo da barra, mãos logo fora das pernas.', 'Coluna reta, empurre o chão com os pés para subir.', 'A barra sobe colada às pernas. Desça do mesmo jeito.'] },
+    'Elevação pélvica': { p: 1, m: ['Glúteos', 'Posterior'], d: ['Costas apoiadas no banco e a barra sobre o quadril.', 'Suba o quadril até o corpo ficar reto do ombro ao joelho.', 'Aperte o glúteo lá em cima e desça devagar.'] },
+    'Abdução': { p: 1, m: ['Glúteos (lateral)'], d: ['Sente com as costas bem apoiadas.', 'Abra as pernas contra o aparelho com controle.', 'Volte devagar, sem deixar os pesos baterem.'] },
+    'Agachamento búlgaro': { p: 2, m: ['Quadríceps', 'Glúteos', 'Posterior'], d: ['Pé de trás apoiado no banco, pé da frente bem à frente.', 'Desça o joelho de trás em direção ao chão.', 'Suba empurrando com o pé da frente.'] },
+    'Agachamento': { p: 2, m: ['Quadríceps', 'Glúteos', 'Posterior', 'Abdômen'], d: ['Pés na largura dos ombros, pontas levemente para fora.', 'Desça como se fosse sentar, joelhos na direção dos pés.', 'Peito aberto e coluna neutra. Suba empurrando o chão.'] },
+    'Leg press': { p: 2, m: ['Quadríceps', 'Glúteos', 'Posterior'], d: ['Costas e quadril bem apoiados no encosto.', 'Desça até os joelhos formarem uns 90 graus.', 'Empurre com o pé todo, sem travar os joelhos no final.'] },
+    'Cadeira extensora': { p: 1, m: ['Quadríceps'], d: ['Ajuste o apoio logo acima do tornozelo.', 'Estenda as pernas até quase travar os joelhos.', 'Desça devagar, sem deixar o peso cair.'] },
+    'Afundo': { p: 2, m: ['Quadríceps', 'Glúteos', 'Posterior'], d: ['Dê um passo largo à frente, tronco reto.', 'Desça até os dois joelhos formarem 90 graus.', 'Empurre com o pé da frente para voltar.'] },
+    'Mesa flexora': { p: 1, m: ['Posterior', 'Panturrilha'], d: ['Deitado, apoio logo acima dos calcanhares.', 'Dobre os joelhos trazendo os pés em direção ao glúteo.', 'Desça devagar, sem tirar o quadril do banco.'] },
+    'Stiff': { p: 2, m: ['Posterior', 'Glúteos', 'Lombar'], d: ['Joelhos levemente dobrados e fixos.', 'Desça a barra rente às pernas, levando o quadril para trás.', 'Suba apertando o glúteo, coluna sempre reta.'] },
+    'Cadeira flexora': { p: 1, m: ['Posterior'], d: ['Sente com as costas apoiadas e a trava sobre as coxas.', 'Dobre os joelhos puxando o apoio para baixo.', 'Volte devagar até quase estender as pernas.'] },
+    'Panturrilha em pé': { p: 1, m: ['Panturrilha'], d: ['Ponta dos pés no degrau e calcanhares para fora.', 'Suba o máximo que conseguir e segure um instante.', 'Desça até alongar bem a panturrilha.'] },
+    'Panturrilha sentado': { p: 1, m: ['Panturrilha'], d: ['Sentado, apoio sobre os joelhos e ponta dos pés na plataforma.', 'Suba os calcanhares o máximo que conseguir.', 'Desça devagar até alongar.'] },
+    "Supino com halteres": { p: 1, m: ["Peito", "Tríceps", "Ombros"], d: ["Halteres na linha do peito, punhos firmes.", "Desça até os cotovelos ficarem um pouco abaixo do banco.", "Suba juntando os halteres acima do peito, sem bater um no outro."] },
+    "Supino inclinado com halteres": { p: 1, m: ["Peito (parte de cima)", "Ombros", "Tríceps"], d: ["Banco entre 30 e 45 graus, costas bem apoiadas.", "Desça os halteres até a linha da parte de cima do peito.", "Suba em linha reta, sem arquear a lombar."] },
+    "Supino declinado": { p: 1, m: ["Peito (parte de baixo)", "Tríceps"], d: ["Pés presos no apoio e quadril firme no banco.", "Desça a barra até a parte de baixo do peito.", "Empurre para cima com controle."] },
+    "Supino máquina": { p: 1, m: ["Peito", "Tríceps", "Ombros"], d: ["Ajuste o banco para as pegadas ficarem na linha do peito.", "Empurre sem travar os cotovelos no final.", "Volte devagar até sentir o peito alongar."] },
+    "Voador": { p: 1, m: ["Peito", "Ombros"], d: ["Costas apoiadas e cotovelos levemente dobrados.", "Feche os braços à frente do peito, apertando no final.", "Abra devagar até a linha dos ombros."] },
+    "Crucifixo inclinado": { p: 1, m: ["Peito (parte de cima)", "Ombros"], d: ["Banco inclinado, cotovelos levemente dobrados.", "Abra os braços até sentir o peito alongar.", "Feche em arco, como se abraçasse algo grande."] },
+    "Crucifixo na polia baixa": { p: 1, m: ["Peito (parte de cima)", "Ombros"], d: ["Puxe os cabos de baixo para cima, à frente do corpo.", "Cotovelos levemente dobrados o tempo todo.", "Volte devagar, sem deixar os pesos baterem."] },
+    "Flexão inclinada": { p: 1, m: ["Peito", "Tríceps", "Ombros"], d: ["Mãos apoiadas num banco ou degrau.", "Corpo reto da cabeça aos pés.", "Desça o peito até o banco e empurre."] },
+    "Pullover": { p: 1, m: ["Costas", "Peito", "Tríceps"], d: ["Deitado, segure um halter com as duas mãos acima do peito.", "Leve o peso para trás da cabeça, braços levemente dobrados.", "Volte usando o peito e as costas, sem dobrar mais os cotovelos."] },
+    "Remada unilateral": { p: 1, m: ["Costas", "Bíceps"], d: ["Um joelho e uma mão apoiados no banco, coluna reta.", "Puxe o halter em direção ao quadril.", "Desça até estender o braço, sem girar o tronco."] },
+    "Remada cavalinho": { p: 1, m: ["Costas", "Bíceps", "Lombar"], d: ["Tronco inclinado e coluna reta, joelhos levemente dobrados.", "Puxe a barra em direção ao peito, cotovelos perto do corpo.", "Desça com controle, sem arredondar as costas."] },
+    "Puxada com triângulo": { p: 1, m: ["Costas", "Bíceps"], d: ["Pegada fechada no triângulo, peito alto.", "Puxe até a parte de cima do peito, cotovelos para baixo.", "Suba devagar até estender os braços."] },
+    "Barra fixa supinada": { p: 1, m: ["Costas", "Bíceps"], d: ["Palmas viradas para você, mãos na largura dos ombros.", "Suba até o queixo passar da barra.", "Desça devagar até quase estender os braços."] },
+    "Pulldown braço estendido": { p: 1, m: ["Costas"], d: ["Em pé, braços quase estendidos segurando a barra.", "Leve a barra até as coxas usando as costas.", "Volte devagar até a altura da cabeça."] },
+    "Remada baixa unilateral": { p: 1, m: ["Costas", "Bíceps"], d: ["Sentado, um braço de cada vez, peito alto.", "Puxe o puxador até a cintura, girando levemente o tronco.", "Estenda o braço devagar."] },
+    "Encolhimento": { p: 1, m: ["Trapézio"], d: ["Em pé, barra à frente das coxas.", "Suba os ombros em direção às orelhas.", "Segure um instante e desça devagar."] },
+    "Superman": { p: 1, m: ["Lombar", "Glúteos"], d: ["Deitado de bruços, braços estendidos à frente.", "Tire braços e pernas do chão ao mesmo tempo.", "Segure um instante e desça devagar."] },
+    "Desenvolvimento com barra": { p: 1, m: ["Ombros", "Tríceps"], d: ["Barra na altura do queixo, pegada um pouco mais aberta que os ombros.", "Empurre para cima sem arquear a lombar.", "Desça até a linha do queixo."] },
+    "Desenvolvimento Arnold": { p: 1, m: ["Ombros", "Tríceps"], d: ["Comece com as palmas viradas para você, na altura do peito.", "Suba girando os punhos até as palmas ficarem para a frente.", "Desça girando de volta."] },
+    "Remada alta": { p: 1, m: ["Ombros", "Trapézio"], d: ["Barra à frente das coxas, pegada um pouco fechada.", "Puxe a barra rente ao corpo até a altura do peito.", "Cotovelos sempre acima das mãos. Desça devagar."] },
+    "Elevação lateral na polia": { p: 1, m: ["Ombros (lateral)"], d: ["Cabo passando à frente do corpo, cotovelo levemente dobrado.", "Suba o braço para o lado até a altura do ombro.", "Desça devagar, sem deixar o peso puxar."] },
+    "Face pull": { p: 1, m: ["Ombros (parte de trás)", "Costas (parte de cima)"], d: ["Corda na altura do rosto.", "Puxe em direção ao rosto, abrindo os cotovelos.", "Junte as escápulas no final e volte devagar."] },
+    "Rosca concentrada": { p: 1, m: ["Bíceps"], d: ["Sentado, cotovelo apoiado na parte de dentro da coxa.", "Suba o halter dobrando só o cotovelo.", "Desça devagar até estender o braço."] },
+    "Rosca na polia": { p: 1, m: ["Bíceps", "Antebraço"], d: ["Em pé, cotovelos colados ao corpo.", "Suba a barra da polia dobrando os cotovelos.", "Desça devagar, sem deixar os ombros irem à frente."] },
+    "Rosca inversa": { p: 1, m: ["Antebraço", "Bíceps"], d: ["Pegue a barra com as palmas para baixo.", "Suba dobrando os cotovelos, punhos firmes.", "Desça com controle."] },
+    "Tríceps na barra": { p: 1, m: ["Tríceps"], d: ["Cotovelos colados ao corpo.", "Empurre a barra para baixo até estender os braços.", "Volte até a altura do peito, sem mexer os ombros."] },
+    "Tríceps coice": { p: 1, m: ["Tríceps"], d: ["Tronco inclinado, braço colado ao corpo.", "Estenda o cotovelo levando o halter para trás.", "Volte devagar até 90 graus."] },
+    "Tríceps banco": { p: 1, m: ["Tríceps", "Ombros"], d: ["Mãos no banco atrás do corpo, pernas à frente.", "Desça dobrando os cotovelos até uns 90 graus.", "Empurre de volta usando o tríceps."] },
+    "Tríceps unilateral": { p: 1, m: ["Tríceps"], d: ["Um braço de cada vez, cotovelo fixo.", "Estenda o braço até o final do movimento.", "Volte devagar, sem mexer o ombro."] },
+    "Abdominal infra": { p: 1, m: ["Abdômen (parte de baixo)"], d: ["Deitado, mãos apoiadas ao lado do corpo ou no banco.", "Suba as pernas usando o abdômen.", "Desça devagar sem encostar os pés no chão."] },
+    "Abdominal oblíquo": { p: 1, m: ["Abdômen (lateral)"], d: ["Deitado de lado, joelhos dobrados.", "Suba o tronco em direção ao quadril.", "Desça devagar e troque de lado."] },
+    "Abdominal bicicleta": { p: 1, m: ["Abdômen", "Abdômen (lateral)"], d: ["Deitado, mãos atrás da cabeça sem puxar o pescoço.", "Leve o cotovelo em direção ao joelho oposto.", "Alterne os lados num ritmo controlado."] },
+    "Abdominal na polia": { p: 1, m: ["Abdômen"], d: ["Ajoelhado, corda ao lado da cabeça.", "Curve o tronco para baixo usando o abdômen.", "Volte devagar, sem soltar a tensão."] },
+    "Abdominal remador": { p: 1, m: ["Abdômen"], d: ["Deitado, braços estendidos atrás da cabeça.", "Suba tronco e pernas ao mesmo tempo, abraçando os joelhos.", "Volte devagar à posição inicial."] },
+    "Russian twist": { p: 1, m: ["Abdômen (lateral)", "Abdômen"], d: ["Sentado, tronco inclinado para trás e pés no ar ou no chão.", "Gire o tronco de um lado para o outro.", "Mantenha o abdômen firme o tempo todo."] },
+    "Mountain climber": { p: 1, m: ["Abdômen", "Ombros", "Quadríceps"], d: ["Posição de prancha alta, mãos embaixo dos ombros.", "Traga um joelho de cada vez em direção ao peito.", "Quadril baixo e ritmo constante."] },
+    "Agachamento no Smith": { p: 2, m: ["Quadríceps", "Glúteos"], d: ["Barra apoiada nas costas, pés um pouco à frente.", "Desça até as coxas ficarem paralelas ao chão.", "Suba empurrando com o pé todo."] },
+    "Hack": { p: 2, m: ["Quadríceps", "Glúteos"], d: ["Costas bem apoiadas e ombros embaixo do apoio.", "Desça até uns 90 graus nos joelhos.", "Empurre sem travar os joelhos lá em cima."] },
+    "Agachamento sumô": { p: 2, m: ["Glúteos", "Quadríceps", "Adutores"], d: ["Pés bem afastados, pontas para fora.", "Desça com o peso entre as pernas, joelhos abrindo.", "Suba apertando o glúteo."] },
+    "Agachamento goblet": { p: 2, m: ["Quadríceps", "Glúteos"], d: ["Segure o halter junto ao peito.", "Desça mantendo o peito alto e os cotovelos entre os joelhos.", "Suba empurrando o chão."] },
+    "Agachamento frontal": { p: 2, m: ["Quadríceps", "Glúteos"], d: ["Barra apoiada na frente dos ombros, cotovelos altos.", "Desça mantendo o tronco o mais reto possível.", "Suba sem deixar os cotovelos caírem."] },
+    "Agachamento com salto": { p: 2, m: ["Quadríceps", "Glúteos", "Panturrilha"], d: ["Desça como num agachamento normal.", "Suba explodindo num salto.", "Aterrisse macio, já descendo para o próximo."] },
+    "Passada andando": { p: 2, m: ["Quadríceps", "Glúteos", "Posterior"], d: ["Dê passos largos à frente, tronco reto.", "Desça até o joelho de trás quase tocar o chão.", "Empurre e já dê o próximo passo."] },
+    "Avanço reverso": { p: 2, m: ["Quadríceps", "Glúteos"], d: ["Dê um passo para trás.", "Desça até os dois joelhos formarem 90 graus.", "Volte empurrando com o pé da frente."] },
+    "Subida no banco": { p: 2, m: ["Quadríceps", "Glúteos"], d: ["Pé inteiro apoiado no banco ou caixa.", "Suba empurrando com a perna da frente.", "Desça devagar, controlando o movimento."] },
+    "Levantamento terra sumô": { p: 2, m: ["Glúteos", "Posterior", "Adutores", "Lombar"], d: ["Pés bem afastados, mãos entre as pernas.", "Coluna reta, suba empurrando o chão e abrindo os joelhos.", "Desça a barra do mesmo jeito."] },
+    "Good morning": { p: 2, m: ["Posterior", "Lombar", "Glúteos"], d: ["Barra nas costas, joelhos levemente dobrados.", "Incline o tronco à frente levando o quadril para trás.", "Volte com a coluna sempre reta."] },
+    "Glúteo na polia": { p: 1, m: ["Glúteos", "Posterior"], d: ["Apoio firme, abdômen contraído.", "Leve a perna para trás e para cima, apertando o glúteo.", "Volte devagar, sem arquear a lombar."] },
+    "Ponte de glúteo": { p: 1, m: ["Glúteos", "Posterior"], d: ["Deitado, joelhos dobrados e pés no chão.", "Suba o quadril até alinhar com joelhos e ombros.", "Aperte o glúteo lá em cima e desça devagar."] },
+    "Elevação pélvica unilateral": { p: 1, m: ["Glúteos", "Posterior"], d: ["Deitado, uma perna estendida no ar.", "Suba o quadril empurrando com o pé apoiado.", "Desça devagar e troque de lado."] },
+    "Cadeira adutora": { p: 1, m: ["Adutores"], d: ["Sente com as costas apoiadas.", "Feche as pernas contra o aparelho.", "Abra devagar, sem deixar os pesos baterem."] },
+    "Flexora em pé": { p: 1, m: ["Posterior"], d: ["Em pé, apoio logo acima do calcanhar.", "Dobre o joelho trazendo o pé em direção ao glúteo.", "Desça devagar e troque de perna."] },
+    "Panturrilha no leg press": { p: 1, m: ["Panturrilha"], d: ["Ponta dos pés na parte de baixo da plataforma.", "Empurre com a ponta dos pés, sem dobrar os joelhos.", "Volte até alongar bem a panturrilha."] },
+    "Kettlebell swing": { p: 2, m: ["Glúteos", "Posterior", "Ombros", "Abdômen"], d: ["Pés afastados, kettlebell entre as pernas.", "Leve o quadril para trás e jogue o quadril à frente para subir o peso.", "Os braços só acompanham. Quem trabalha é o quadril."] },
+};
+const COMO_SLUG = n => normEx(n).replace(/ /g, '-');
+// nomes escritos de outros jeitos (fichas, coach, digitados) → exercício do Como fazer
+const COMO_PADROES = [
+    [/^supino (reto )?(com |c )?halter/, "Supino com halteres"],
+    [/^supino inclinado (com |c )?halter/, "Supino inclinado com halteres"],
+    [/^supino declinado/, "Supino declinado"],
+    [/^supino (na )?maquina|^supino articulado|^chest press/, "Supino máquina"],
+    [/^voador$|^voador (peitoral|maquina)|^peck deck$|^peck deck peitoral/, "Voador"],
+    [/^crucifixo inclinado/, "Crucifixo inclinado"],
+    [/^crucifixo (na )?polia|^cross ?over (baixo|polia baixa)/, "Crucifixo na polia baixa"],
+    [/^flexao inclinada|^flexao no banco/, "Flexão inclinada"],
+    [/^pull ?over/, "Pullover"],
+    [/^remada unilateral|^serrote|^remada (com |c )?halter/, "Remada unilateral"],
+    [/^remada cavalinho|^remada (em )?t|^cavalinho/, "Remada cavalinho"],
+    [/^puxada (com |c )?(o )?triangulo|^puxada fechada|^puxada supinada/, "Puxada com triângulo"],
+    [/^barra (fixa )?supinada|^chin ?up/, "Barra fixa supinada"],
+    [/^pulldown (com )?bracos? estendidos?|^puxada (com )?bracos? estendidos?|^pulldown estendido/, "Pulldown braço estendido"],
+    [/^remada baixa unilateral|^remada sentada unilateral/, "Remada baixa unilateral"],
+    [/^encolhimento/, "Encolhimento"],
+    [/^superman/, "Superman"],
+    [/^desenvolvimento (com |c )?barra|^desenvolvimento militar com barra/, "Desenvolvimento com barra"],
+    [/^desenvolvimento arnold|^arnold/, "Desenvolvimento Arnold"],
+    [/^remada alta/, "Remada alta"],
+    [/^elevacao lateral (na |no )?(polia|cabo)/, "Elevação lateral na polia"],
+    [/^face ?pull/, "Face pull"],
+    [/^rosca concentrada/, "Rosca concentrada"],
+    [/^rosca (na |no )?(polia|cabo)|^rosca direta (na )?polia/, "Rosca na polia"],
+    [/^rosca (inversa|invertida|pronada)/, "Rosca inversa"],
+    [/^triceps (na |com )?barra|^triceps pulley|^triceps polia|^triceps (no )?pulley barra/, "Tríceps na barra"],
+    [/^triceps coice|^coice (de )?triceps|^kickback de triceps/, "Tríceps coice"],
+    [/^triceps (no )?banco|^mergulho (no )?banco/, "Tríceps banco"],
+    [/^triceps unilateral/, "Tríceps unilateral"],
+    [/^abdominal infra|^infra$/, "Abdominal infra"],
+    [/^abdominal obliquo|^obliquo/, "Abdominal oblíquo"],
+    [/^abdominal bicicleta|^bicicleta no chao/, "Abdominal bicicleta"],
+    [/^abdominal (na )?polia|^abdominal (com )?corda/, "Abdominal na polia"],
+    [/^abdominal remador|^remador$|^canivete/, "Abdominal remador"],
+    [/^russian twist|^rotacao russa|^giro russo/, "Russian twist"],
+    [/^mountain climbers?|^escalador/, "Mountain climber"],
+    [/^agachamento (no |na )?smith|^smith/, "Agachamento no Smith"],
+    [/^hack( squat| machine)?$|^agachamento (no )?hack/, "Hack"],
+    [/^agachamento sumo|^sumo com halter/, "Agachamento sumô"],
+    [/^agachamento goblet|^goblet/, "Agachamento goblet"],
+    [/^agachamento frontal/, "Agachamento frontal"],
+    [/^agachamento (com )?salto|^jump squat/, "Agachamento com salto"],
+    [/^passada (andando|caminhando)|^afundo (andando|caminhando)|^avanco (andando|caminhando)/, "Passada andando"],
+    [/^avanco (reverso|para tras)|^afundo (reverso|para tras)|^recuo/, "Avanço reverso"],
+    [/^subida (no )?(banco|caixa|step)|^step ?up/, "Subida no banco"],
+    [/^(levantamento )?terra sumo/, "Levantamento terra sumô"],
+    [/^good ?morning|^bom dia$/, "Good morning"],
+    [/^gluteo (na |no )?(polia|cabo|maquina|caneleira)|^gluteo (4|quatro) apoios|^coice( de gluteo)?$|^kickback/, "Glúteo na polia"],
+    [/^ponte( de gluteo| gluteo)?$|^elevacao pelvica no chao/, "Ponte de glúteo"],
+    [/^elevacao pelvica unilateral|^ponte unilateral/, "Elevação pélvica unilateral"],
+    [/^(cadeira )?adutora|^aducao/, "Cadeira adutora"],
+    [/^flexora (em pe|unilateral)/, "Flexora em pé"],
+    [/^panturrilha (no )?leg( press)?/, "Panturrilha no leg press"],
+    [/^kettlebell swing|^swing/, "Kettlebell swing"],
+    [/^supino incl/, 'Supino inclinado'], [/^supino (reto|plano)|^supino$|^supino (com )?barra/, 'Supino reto'],
+    [/^crucifixo (inverso|invertido)|^voador (inverso|invertido)|^peck deck invers/, 'Crucifixo inverso'], [/^crucifixo|^voador|^peck deck/, 'Crucifixo'],
+    [/^cross ?over|^crossover/, 'Crossover'], [/^flexao( de bracos)?$|^flexao (no chao|tradicional)/, 'Flexão'],
+    [/^puxada (frontal|alta|aberta|frente|pela frente|na frente)|^pulldown|^pulley (frente|alto)/, 'Puxada frontal'],
+    [/^remada curvada/, 'Remada curvada'], [/^remada (baixa|sentada)/, 'Remada baixa'], [/^barra fixa|^pull ?up/, 'Barra fixa'],
+    [/^desenvolvimento( com halteres| militar| sentado)?$/, 'Desenvolvimento'], [/^elevacao lateral/, 'Elevação lateral'], [/^elevacao frontal/, 'Elevação frontal'],
+    [/^rosca (direta|biceps)/, 'Rosca direta'], [/^rosca alternada/, 'Rosca alternada'], [/^rosca martelo/, 'Rosca martelo'], [/^rosca scott/, 'Rosca scott'],
+    [/^triceps (na |com )?corda|^triceps pulley corda|^triceps polia corda/, 'Tríceps corda'], [/^triceps testa/, 'Tríceps testa'], [/^triceps frances/, 'Tríceps francês'],
+    [/^mergulho|^paralelas?$/, 'Mergulho'], [/^abdominal( supra| reto| tradicional| no chao)?$/, 'Abdominal'],
+    [/^prancha lateral/, 'Prancha lateral'], [/^prancha( isometrica| frontal| abdominal)?$/, 'Prancha'], [/^elevacao de pernas/, 'Elevação de pernas'],
+    [/^hiperextensao/, 'Hiperextensão'], [/^levantamento terra|^terra( convencional)?$/, 'Levantamento terra'],
+    [/^elevacao pelvica|^hip thrust/, 'Elevação pélvica'], [/^abducao|^abdutora|^cadeira abdutora/, 'Abdução'],
+    [/^agachamento bulgaro|^bulgaro/, 'Agachamento búlgaro'], [/^agachamento( livre| com barra| tradicional| livre com barra)?$/, 'Agachamento'],
+    [/^leg press|^leg 45|^leg$/, 'Leg press'], [/^(cadeira )?extensora/, 'Cadeira extensora'], [/^afundo|^passada/, 'Afundo'],
+    [/^mesa flexora|^flexora deitada|^flexora$/, 'Mesa flexora'], [/^stiff/, 'Stiff'], [/^cadeira flexora|^flexora sentada/, 'Cadeira flexora'],
+    [/^panturrilha (em pe|no smith|no leg)|^gemeos em pe|^panturrilha$/, 'Panturrilha em pé'], [/^panturrilha sentad|^gemeos sentado/, 'Panturrilha sentado'],
+];
+function comoFazerDe(nome) {
+    if (!nome) return null;
+    const bib = exDaBiblioteca(nome);
+    if (bib && COMO_FAZER[bib]) return bib;
+    const k = normEx(nome).replace(/\bc\b/g, 'com').replace(/\bagach\b/g, 'agachamento').replace(/\bsup\b/g, 'supino').replace(/\belev\b/g, 'elevacao')
+        .replace(/\bdesenv\b/g, 'desenvolvimento').replace(/\btric\b/g, 'triceps').replace(/\bpant\b/g, 'panturrilha').replace(/\s+/g, ' ');
+    const achou = COMO_PADROES.find(([re]) => re.test(k));
+    return achou ? achou[1] : null;
+}
+const SVG_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+const btnComo = nome => comoFazerDe(nome) ? `<button type="button" class="como-bt" data-como="${escapeHTML(nome)}" aria-label="Como fazer ${escapeHTML(nome)}">${SVG_PLAY}</button>` : '';
+function abrirComoFazer(nome) {
+    const chave = comoFazerDe(nome); if (!chave) return;
+    const c = COMO_FAZER[chave], s = COMO_SLUG(chave);
+    const { f, fechar } = x1Folha(`<div class="como-cab"><div><h3 class="x1-folha-t">${escapeHTML(nome)}</h3><small>Como fazer</small></div><button type="button" class="como-x" data-x1f="fechar" aria-label="Fechar">${SVG_X(IC_X1.fechar)}</button></div>
+        <div class="como-foto carregando">
+            <img class="como-a on" src="exercicios/${s}-0.webp" alt="${escapeHTML(chave)}: posição inicial" decoding="async">
+            <img class="como-b" src="exercicios/${s}-1.webp" alt="${escapeHTML(chave)}: posição final" decoding="async">
+            <span class="como-fase"><i class="on">1 · Início</i><i>2 · Fim</i></span>
+        </div>
+        <div class="como-musc">${c.m.map((m, i) => `<span class="${i < c.p ? 'pri' : ''}">${escapeHTML(m)}</span>`).join('')}</div>
+        <ol class="como-dicas">${c.d.map(t => `<li>${escapeHTML(t)}</li>`).join('')}</ol>`, 'comoFolha');
+    const foto = f.querySelector('.como-foto'), a = f.querySelector('.como-a'), b = f.querySelector('.como-b'), fases = f.querySelectorAll('.como-fase i');
+    let prontas = 0;
+    const pronta = () => { if (++prontas >= 1) foto.classList.remove('carregando'); };
+    [a, b].forEach(im => { if (im.complete && im.naturalWidth) pronta(); else { im.onload = pronta; im.onerror = () => { foto.classList.add('sem-foto'); }; } });
+    let fim = false;
+    const t = setInterval(() => {
+        if (!document.body.contains(f)) { clearInterval(t); return; }
+        if (!b.complete || !b.naturalWidth) return;   // só alterna quando as duas chegaram
+        fim = !fim; a.classList.toggle('on', !fim); b.classList.toggle('on', fim);
+        fases[0].classList.toggle('on', !fim); fases[1].classList.toggle('on', fim);
+    }, 1100);
+    evento('como_fazer', { ex: chave });
+    return fechar;
+}
+// o ▶ fica dentro de linhas que têm outros toques: trata antes e não deixa o toque passar
+document.addEventListener('click', e => {
+    const b = e.target.closest('[data-como]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    vibrar(6); abrirComoFazer(b.dataset.como);
+}, true);
 // "10-12" → 10 · "15/12/10" → 15 · "30s" → 30 · "até a falha" → null
 const repsNum = r => { const x = String(r == null ? '' : r).match(/\d+/); return x ? Math.max(1, Math.min(60, parseInt(x[0]))) : null; };
 // arruma o que a IA devolveu: nomes da biblioteca, grupos válidos, limites

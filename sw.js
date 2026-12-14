@@ -5,7 +5,7 @@
 // ============================================================
 
 const CACHE = 'pulso-v104';
-const V = '20261361'; // mesma versão do ?v= do index.html
+const V = '20261363'; // mesma versão do ?v= do index.html
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js';
 const ESTATICOS = [
   './',
@@ -123,7 +123,7 @@ self.addEventListener('fetch', event => {
   // Cada versão nova do app.js/styles.css tem um "?v=" diferente, então sempre vem a certa.
   // Arquivo com versão no endereço (app.min.js?v=, styles.css?v=, supabase-js@x.y.z, fontes) nunca muda:
   // se já está guardado, usa direto e não baixa de novo
-  const imutavel = (proprio && /[?&]v=/.test(url.search)) || url.hostname === 'fonts.gstatic.com'
+  const imutavel = (proprio && /[?&]v=/.test(url.search)) || (proprio && url.pathname.includes('/exercicios/')) || url.hostname === 'fonts.gstatic.com'
     || (url.hostname === 'cdn.jsdelivr.net' && /@\d+\.\d+\.\d+/.test(url.pathname));
   event.respondWith(
     caches.match(req).then(cacheado => {
