@@ -23,7 +23,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'depoSlot', 'con
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261374';
+const APP_VERSAO = '20261375';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -1458,7 +1458,7 @@ async function renderAdmin() {
             </div>
             <h3 class="edit-section-title" style="margin-top:22px">Retrospectiva do ano</h3>
             <div class="chart-card">
-                <p class="faixa-txt" style="margin-top:0">Aparece para todo mundo de 20 a 31 de dezembro. Aqui você vê a sua antes, e pode ligar o cartão no seu feed para conferir como fica.</p>
+                <p class="faixa-txt" style="margin-top:0">Aparece para todo mundo de 15 de dezembro, às 12:30, até 2 de janeiro. Aqui você vê a sua antes, e pode ligar o cartão no seu feed para conferir como fica.</p>
                 <button class="btn-mini" data-ra="previa" style="margin-top:12px">${lsGet('pulso-retroano-previa') === '1' ? 'Desligar prévia no meu feed' : 'Ver prévia agora'}</button>
             </div>
             <h3 class="edit-section-title" style="margin-top:22px">Backup</h3>
