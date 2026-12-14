@@ -23,7 +23,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', '
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261365';
+const APP_VERSAO = '20261366';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -27461,6 +27461,8 @@ async function abrirTreinoVivo() {
     };
     // sugestão de carga: completou tudo da última vez → sobe um pouco; senão repete
     const sugestao = ex => (ex.tipo === 'carga' ? progressaoCarga(hist[ex.nome]) : null);
+    // carga da última vez (na mesma série, ou na primeira): vira o valor sugerido em cinza
+    const ultimaKg = (ex, j) => { const h = hist[ex.nome]; if (!h || !h.ultima || !h.ultima.length || ex.tipo !== 'carga') return null; const x = h.ultima[Math.min(j, h.ultima.length - 1)] || h.ultima[0]; const v = num(x && x.kg); return v > 0 ? v : null; };
     const recordeDe = ex => { const h = hist[ex.nome]; return h && h.recorde != null ? Number(h.recorde) : null; };
     const pintarRelogios = () => {
         const tt = tela.querySelector('#trTempo'); if (tt) tt.textContent = trTempo(trDecorrido(s));
@@ -27502,7 +27504,7 @@ async function abrirTreinoVivo() {
         tela.innerHTML = `
         <div class="x1-topo tr-topo2">
             <button class="tr-voltar" data-tv="minimizar" aria-label="Voltar para o app sem parar o treino">${SVG_X('<path d="M6 9l6 6 6-6"/>')}<span>${escapeHTML(trNomeTela())}</span></button>
-            <span class="tr-acoes"><button class="x1-ib" data-tv="menu" aria-label="Opções do treino">${SVG_X(IC_X1.mais)}</button>${prep ? `<button class="tr-concluir tr-play" data-tv="iniciar">${SVG_X('<path d="M8 5v14l11-7z"/>')}Começar</button>` : `<button class="tr-concluir${musc && tudoFeito ? ' brilha' : ''}" data-tv="concluir">Concluir</button>`}</span>
+            <span class="tr-acoes"><button class="x1-ib" data-tv="menu" aria-label="Opções do treino">${SVG_X(IC_X1.mais)}</button>${prep ? '' : `<button class="tr-concluir${musc && tudoFeito ? ' brilha' : ''}" data-tv="concluir">Concluir</button>`}</span>
         </div>
         <div class="tr-cab2">
             <div class="tr-tit2"><b>${escapeHTML(trTitulo(s))}</b><small class="${s.pausadoEm ? 'pausado' : ''}">${s.pausadoEm ? 'Pausado · ' : ''}${prep ? '<span id="trTempo" hidden></span>Ainda não começou' : `<span id="trTempo">${trTempo(trDecorrido(s))}</span>`}${musc ? (prep ? ` · ${totalSeries} ${totalSeries === 1 ? 'série' : 'séries'} · cerca de ${estMin} min` : ` · ${feitas} de ${totalSeries} ${totalSeries === 1 ? 'série' : 'séries'}`) : ''}</small></div>
@@ -27510,7 +27512,7 @@ async function abrirTreinoVivo() {
             ${musc && !prep ? `<button class="x1-ib tr-pausa${s.pausadoEm ? ' on' : ''}" data-tv="pausa" aria-label="${s.pausadoEm ? 'Continuar' : 'Pausar'}">${s.pausadoEm ? SVG_X('<path d="M8 5v14l11-7z"/>') : SVG_X('<path d="M9 5v14M15 5v14"/>')}</button>` : ''}
         </div>
         ${prep ? `<div class="tr-pronto2"><span><b>O tempo ainda não está contando</b><small>Começa quando você tocar em Começar</small></span><button type="button" class="tr-trocar" data-tv="trocar">${SVG_X('<path d="M7 7h11l-3-3M17 17H6l3 3"/>')}Trocar</button></div>` : ''}
-        ${!lsGet('pulso-tr-dica-voltar') ? `<button class="tr-dica-voltar" data-tv="dica-ok"><span>↑ Toque em <b>${escapeHTML(trNomeTela())}</b> para usar o app sem parar o treino</span><i>✕</i></button>` : ''}
+        ${!prep && !lsGet('pulso-tr-dica-voltar') ? `<button class="tr-dica-voltar" data-tv="dica-ok"><span>↑ Toque em <b>${escapeHTML(trNomeTela())}</b> para usar o app sem parar o treino</span><i>✕</i></button>` : ''}
         <div class="x1-corpo">
             ${musc ? '<div id="trvLista">' + s.exercicios.map((ex, i) => {
                 const h = hist[ex.nome]; const rec = recordeDe(ex);
@@ -27525,7 +27527,7 @@ async function abrirTreinoVivo() {
                     const kgs = ex.series.map(x => num(x.kg) || 0), mk = Math.max(0, ...kgs);
                     return `<div class="tr-ex tr-feito${prep ? ' prep' : ''}" data-i="${i}"><span class="tr-arr" data-arrv="${i}" aria-label="Arrastar">${SVG_X('<path d="M5 9h14M5 15h14"/>')}</span>
                         <button class="tr-feito-btn" data-tv="abrir-ex" data-i="${i}">${prep ? '' : `<span class="tr-feito-ok">${SVG_X('<path d="M5 12l5 5 9-10"/>')}</span>`}<b>${escapeHTML(ex.nome)}</b>
-                        <small>${ex.series.length}×${ex.series[0] ? ex.series[0].reps || '-' : '-'}${ex.tipo === 'tempo' ? ' s' : ''}${ex.tipo === 'carga' ? (mk ? ' · ' + kgTxt(mk) + ' kg' : prep ? '' : ' · sem carga') : ''}${bateu ? ' · 🏆' : ''}</small></button>
+                        <small>${ex.series.length}×${ex.series[0] ? ex.series[0].reps || '-' : '-'}${ex.tipo === 'tempo' ? ' s' : ''}${ex.tipo === 'carga' ? (mk ? ' · ' + kgTxt(mk) + ' kg' : prep && ultimaKg(ex, 0) != null ? ' · ' + kgTxt(ultimaKg(ex, 0)) + ' kg' : prep ? '' : ' · sem carga') : ''}${bateu ? ' · 🏆' : ''}</small></button>
                         ${btnComo(ex.nome)}${prep ? `<button class="x1-ib mini" data-tv="ex-menu" data-i="${i}" aria-label="Opções">${SVG_X(IC_X1.mais)}</button>` : ''}</div>`;
                 }
                 return `<div class="tr-ex" data-i="${i}">
@@ -27533,11 +27535,11 @@ async function abrirTreinoVivo() {
                     ${h && h.ultima ? `<small class="tr-ult">Última: ${h.ultima.length}×${h.ultima[0].reps || '-'}${ex.tipo === 'tempo' ? ' s' : ''}${ex.tipo === 'carga' && h.ultima[0].kg != null ? ' · ' + kgTxt(h.ultima[0].kg) + ' kg' : ''}${sg && sg.sobe && !pronto ? ` · <button class="tr-sug-mini" data-tv="sug" data-i="${i}" data-kg="${sg.kg}">↑ hoje ${kgTxt(sg.kg)} kg <span>usar</span></button>` : sg && sg.falta && !pronto ? ` · <span class="tr-falta"><span class="tr-bol">${[0, 1, 2].map(k => `<i${k < TREINOS_PRA_SUBIR - sg.falta ? ' class="on"' : ''}></i>`).join('')}</span>mais ${sg.falta} ${sg.falta === 1 ? 'treino completo' : 'treinos completos'} para subir</span>` : ''}</small>` : ''}
                     <div class="tr-sets${ex.tipo === 'tempo' ? ' tempo' : ''}"><span class="tr-h">SÉRIE</span><span class="tr-h">${colKg}</span><span class="tr-h">${colReps}</span><span></span>
                     ${ex.series.map((se, j) => `<span class="tr-n${se.pr ? ' pr' : ''}">${se.pr ? '🏆' : j + 1}</span>
-                        ${ex.tipo === 'tempo' ? '<span></span>' : `<input class="tr-in${se.ok ? ' ok' : ''}" inputmode="decimal" data-tv="kg" data-i="${i}" data-j="${j}" value="${escapeHTML(se.kg)}" placeholder="${ex.tipo === 'corpo' ? 'corpo' : 'kg'}">`}
+                        ${ex.tipo === 'tempo' ? '<span></span>' : `<input class="tr-in${se.ok ? ' ok' : ''}" inputmode="decimal" data-tv="kg" data-i="${i}" data-j="${j}" value="${escapeHTML(se.kg)}" placeholder="${ex.tipo === 'corpo' ? 'corpo' : ultimaKg(ex, j) != null ? kgTxt(ultimaKg(ex, j)) : 'kg'}">`}
                         <input class="tr-in${se.ok ? ' ok' : ''}" inputmode="numeric" data-tv="reps" data-i="${i}" data-j="${j}" value="${escapeHTML(se.reps)}" placeholder="${ex.tipo === 'tempo' ? '30' : '10'}">
                         <button class="tr-ok${se.ok ? ' on' : ''}" data-tv="ok" data-i="${i}" data-j="${j}" aria-label="Série feita">${SVG_X('<path d="M5 12l5 5 9-10"/>')}</button>`).join('')}
                     </div>
-                    ${bateu ? `<div class="tr-pr">🏆 Novo recorde: ${kgTxt(melhor)} kg <span>(antes ${kgTxt(rec)})</span></div>` : ''}
+                    ${bateu ? `<div class="tr-pr">🏆 Novo recorde: ${kgTxt(melhor)} kg <span>· antes ${kgTxt(rec)}</span></div>` : ''}
                     <button class="tr-mais-serie" data-tv="serie" data-i="${i}">+ Série</button>
                 </div>`;
             }).join('') + `</div><button class="tr-add" data-tv="add">+ Adicionar exercício</button>`
@@ -27670,6 +27672,7 @@ async function abrirTreinoVivo() {
             se.ok = !se.ok;
             if (se.ok) {
                 if (!se.reps) se.reps = ex.tipo === 'tempo' ? '30' : '10';
+                if (ex.tipo === 'carga' && !(num(se.kg) > 0)) { const uk = ultimaKg(ex, j); if (uk != null) se.kg = String(uk).replace('.', ','); }
                 lembrarCarga(ex.nome, se.kg, se.reps);
                 const prox = ex.series[j + 1]; if (prox && !prox.kg && se.kg) prox.kg = se.kg;
                 const tudo = s.exercicios.every(e2 => e2.series.every(x => x.ok));
