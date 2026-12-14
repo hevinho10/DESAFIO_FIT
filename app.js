@@ -23,7 +23,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', '
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261368';
+const APP_VERSAO = '20261369';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -15518,6 +15518,17 @@ function faixaRanking(rank, total) {
 const posChave = (cid, dia) => `pulso-pos-${cid}-${dia}`;
 function ontemISO() { return isoDe(new Date(Date.now() - 86400000)); }
 
+// Está em algum desafio (em grupo ou X1)? Os textos de pontos só aparecem para quem está. Guarda por 10 min.
+async function estaEmDesafio() {
+    const c = state.emDesafioCache;
+    if (c && Date.now() - c.em < 600000) return c.sim;
+    try {
+        const [{ data: chs }, { data: x1 }] = await Promise.all([sb.rpc('list_challenges'), sb.rpc('x1_lista').then(r => r, () => ({ data: [] }))]);
+        const sim = (chs || []).some(ch => ch.im_member && ch.status !== 'encerrado') || (x1 || []).some(x => x.status === 'ativo');
+        state.emDesafioCache = { sim, em: Date.now() };
+        return sim;
+    } catch (_) { return c ? c.sim : false; }
+}
 async function meusDesafiosAtivos() {
     const { data } = await sb.rpc('list_challenges');
     return (data || []).filter(ch => ch.im_member && ch.status !== 'encerrado')
@@ -16884,7 +16895,7 @@ function openNewChallengeSheet() {
         }).select().single();
         btn.disabled = false; btn.textContent = 'Criar desafio';
         if (error) { toast('Erro: ' + error.message, 'err'); return; }
-        await sb.from('challenge_members').insert({ challenge_id: data.id, user_id: state.session.user.id });
+        await sb.from('challenge_members').insert({ challenge_id: data.id, user_id: state.session.user.id }); state.emDesafioCache = null;
         const entrada = Number(String((document.getElementById('ncEntrada') || {}).value || '').replace(',', '.'));
         if (entrada > 0) { const { error: eE } = await sb.rpc('desafio_definir_entrada', { cid: data.id, valor: entrada }); if (eE) toast('O desafio foi criado, mas o valor da entrada não salvou. Dá para colocar em Gerenciar.', 'err'); }
         if (capaEst.ic || capaEst.cor || capaEst.arquivo) { try { await salvarCapa(data.id, capaEst); } catch (_) { toast('O desafio foi criado, mas a capa não salvou. Dá para trocar em Gerenciar.', 'err'); } }
@@ -19528,13 +19539,13 @@ document.addEventListener('click', async e => {
         if (!(await garantirPesoInicial())) return;
         if (!(await confirmarEntradaDesafio(btn.dataset.id))) return;
         btn.disabled = true;
-        const { error } = await sb.from('challenge_members').insert({ challenge_id: btn.dataset.id, user_id: state.session.user.id });
+        const { error } = await sb.from('challenge_members').insert({ challenge_id: btn.dataset.id, user_id: state.session.user.id }); state.emDesafioCache = null;
         if (error) { toast(msgErro(error), 'err'); btn.disabled = false; return; }
         toast('Você entrou no desafio!', 'ok');
         atualizarTelaDesafio(btn.dataset.id);
     } else if (act === 'leave-challenge') {
         if (!(await confirmar('Sair do desafio? Você perde acesso ao progresso do grupo.'))) return;
-        await sb.from('challenge_members').delete().match({ challenge_id: btn.dataset.id, user_id: state.session.user.id });
+        await sb.from('challenge_members').delete().match({ challenge_id: btn.dataset.id, user_id: state.session.user.id }); state.emDesafioCache = null;
         toast('Você saiu do desafio', 'ok');
         renderChallengeDetail(btn.dataset.id);
     } else if (act === 'delete-challenge') {
@@ -24095,19 +24106,20 @@ async function preencherStatusRegistro() {
     try {
         const ini = new Date(); ini.setHours(0, 0, 0, 0);
         const ontem = isoDe(new Date(Date.now() - 86400000));
-        const [w, { data: posts }, { data: pts }, { data: sono }] = await Promise.all([
+        const [w, { data: posts }, { data: pts }, { data: sono }, emDes] = await Promise.all([
             aguaDeHoje(),
             sb.from('posts').select('kind, meal_slot, created_at').eq('user_id', uid).in('kind', ['workout', 'meal']).gte('created_at', ini.toISOString()).limit(20),
             sb.from('points_ledger').select('amount').eq('user_id', uid).gte('earned_at', ini.toISOString()).limit(200),
             sb.from('sleep_logs').select('hours').eq('user_id', uid).eq('slept_on', ontem).limit(1),
+            estaEmDesafio(),
         ]);
         const total = (pts || []).reduce((t, r) => t + Number(r.amount || 0), 0);
         const sub = document.getElementById('regSub');
-        if (sub) sub.innerHTML = total > 0 ? `Hoje você já fez <b>+${Math.round(total)} pts</b>. Tudo vale ponto.` : 'Tudo vale ponto.';
+        if (sub) sub.innerHTML = !emDes ? 'O que você fez hoje?' : total > 0 ? `Hoje você já fez <b>+${Math.round(total)} pts</b>. Tudo vale ponto.` : 'Tudo vale ponto.';
         const treinos = (posts || []).filter(p => p.kind === 'workout').length;
-        set('workout', treinos ? `${treinos === 1 ? 'Feito hoje' : treinos + ' hoje'} · pode registrar outro` : 'Até 15 pts', false, '', treinos > 0);
+        set('workout', treinos ? `${treinos === 1 ? 'Feito hoje' : treinos + ' hoje'} · pode registrar outro` : emDes ? 'Até 15 pts' : '', false, '', treinos > 0);
         const refs = (posts || []).filter(p => p.kind === 'meal');
-        set('meal', refs.length ? `${Math.min(refs.length, 4)} de 4 hoje` : 'Com foto vale ponto', false, '', refs.length >= 4);
+        set('meal', refs.length ? `${Math.min(refs.length, 4)} de 4 hoje` : emDes ? 'Com foto vale ponto' : 'Com foto a IA avalia o prato', false, '', refs.length >= 4);
         const pct = Math.min(100, Math.round(((w.total_ml || 0) / (w.goal_ml || 2000)) * 100));
         set('water', (w.total_ml || 0) > 0 ? `${formatLitros(w.total_ml)} de ${formatLitros(w.goal_ml || 2000)}` : `Meta de ${formatLitros(w.goal_ml || 2000)}`, false, `<span class="kt-barra"><i style="width:${pct}%"></i></span>`, pct >= 100);
         const temSono = sono && sono.length;
