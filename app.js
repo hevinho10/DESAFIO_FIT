@@ -23,7 +23,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', '
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261364';
+const APP_VERSAO = '20261365';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -27529,7 +27529,7 @@ async function abrirTreinoVivo() {
                         ${btnComo(ex.nome)}${prep ? `<button class="x1-ib mini" data-tv="ex-menu" data-i="${i}" aria-label="Opções">${SVG_X(IC_X1.mais)}</button>` : ''}</div>`;
                 }
                 return `<div class="tr-ex" data-i="${i}">
-                    <div class="tr-ex-cab"><span class="tr-arr" data-arrv="${i}" aria-label="Arrastar">${SVG_X('<path d="M5 9h14M5 15h14"/>')}</span><button class="tr-ex-nome" data-tv="evolucao" data-i="${i}">${escapeHTML(ex.nome)}${ex.tipo === 'carga' && h && h.ultima ? `<i>${SVG_X('<path d="M4 17l5-5 4 3 7-8"/>')}</i>` : ''}</button>${btnComo(ex.nome)}<button class="x1-ib mini" data-tv="ex-menu" data-i="${i}" aria-label="Opções">${SVG_X(IC_X1.mais)}</button></div>
+                    <div class="tr-ex-cab"><span class="tr-arr" data-arrv="${i}" aria-label="Arrastar">${SVG_X('<path d="M5 9h14M5 15h14"/>')}</span><button class="tr-ex-nome" data-tv="${prep ? 'recolher' : 'evolucao'}" data-i="${i}">${escapeHTML(ex.nome)}${ex.tipo === 'carga' && h && h.ultima ? `<i>${SVG_X('<path d="M4 17l5-5 4 3 7-8"/>')}</i>` : ''}</button>${btnComo(ex.nome)}${(prep || pronto) && abertos.has(i) ? `<button type="button" class="x1-ib mini tr-recolher" data-tv="recolher" data-i="${i}" aria-label="Recolher">${SVG_X('<path d="M6 15l6-6 6 6"/>')}</button>` : ''}<button class="x1-ib mini" data-tv="ex-menu" data-i="${i}" aria-label="Opções">${SVG_X(IC_X1.mais)}</button></div>
                     ${h && h.ultima ? `<small class="tr-ult">Última: ${h.ultima.length}×${h.ultima[0].reps || '-'}${ex.tipo === 'tempo' ? ' s' : ''}${ex.tipo === 'carga' && h.ultima[0].kg != null ? ' · ' + kgTxt(h.ultima[0].kg) + ' kg' : ''}${sg && sg.sobe && !pronto ? ` · <button class="tr-sug-mini" data-tv="sug" data-i="${i}" data-kg="${sg.kg}">↑ hoje ${kgTxt(sg.kg)} kg <span>usar</span></button>` : sg && sg.falta && !pronto ? ` · <span class="tr-falta"><span class="tr-bol">${[0, 1, 2].map(k => `<i${k < TREINOS_PRA_SUBIR - sg.falta ? ' class="on"' : ''}></i>`).join('')}</span>mais ${sg.falta} ${sg.falta === 1 ? 'treino completo' : 'treinos completos'} para subir</span>` : ''}</small>` : ''}
                     <div class="tr-sets${ex.tipo === 'tempo' ? ' tempo' : ''}"><span class="tr-h">SÉRIE</span><span class="tr-h">${colKg}</span><span class="tr-h">${colReps}</span><span></span>
                     ${ex.series.map((se, j) => `<span class="tr-n${se.pr ? ' pr' : ''}">${se.pr ? '🏆' : j + 1}</span>
@@ -27650,7 +27650,8 @@ async function abrirTreinoVivo() {
             });
         }
         else if (a === 'evolucao') { const ex = s.exercicios[i]; if (ex) abrirEvolucaoCarga(ex.nome, ex.tipo); return; }
-        else if (a === 'abrir-ex') { if (tela._arrastou) return; abertos.add(i); pintar(); return; }
+        else if (a === 'abrir-ex') { if (tela._arrastou) return; if (!s.inicio) abertos.clear(); abertos.add(i); vibrar(5); pintar(); return; }   // antes de começar: um aberto por vez
+        else if (a === 'recolher') { abertos.delete(i); vibrar(5); pintar(); return; }
         else if (a === 'iniciar') {
             if (s.inicio || tela._contando) return;
             tela._contando = true; trSom();
