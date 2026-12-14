@@ -23,7 +23,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', '
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261370';
+const APP_VERSAO = '20261372';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -9218,6 +9218,7 @@ async function renderFeed() {
     setTimeout(hydrateLembranca, 400);
     setTimeout(hydrateRetroFeed, 600);
     setTimeout(hydrateRetroAno, 350);
+    setTimeout(talvezAbrirNovidade, 2600);
     setTimeout(hydrateAoVivo, 500);
     setTimeout(hydrateSemanaFeed, 700);
     setTimeout(hydrateProntidaoFeed, 400);
@@ -14651,7 +14652,7 @@ async function limparStoriesAntigos() {
 }
 
 // ---- Lista rolável de posts (ao tocar numa foto do perfil ou dos salvos) ----
-async function abrirListaDePosts(ids, inicio) {
+async function abrirListaDePosts(ids, inicio, titulo = 'Publicações') {
     const old = document.getElementById('postsViewer');
     if (old) old.remove();
     const v = document.createElement('div');
@@ -14661,7 +14662,7 @@ async function abrirListaDePosts(ids, inicio) {
             <button class="topbar-back pv-voltar" aria-label="Voltar">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
             </button>
-            <div class="topbar-title">Publicações</div>
+            <div class="topbar-title">${escapeHTML(titulo)}</div>
             <div style="width:36px"></div>
         </div>
         <div class="pv-lista"><div class="esq-wrap"><div class="esq-linha"><span class="esq" style="width:40px;height:40px;border-radius:50%"></span><div style="flex:1"><span class="esq" style="width:40%;height:12px"></span><span class="esq" style="width:25%;height:10px;margin-top:6px"></span></div></div><span class="esq" style="width:100%;height:360px;margin-top:12px;border-radius:14px"></span></div></div>`;
@@ -16527,6 +16528,11 @@ async function renderDepoimentos(uid, euSigo, nomeAlvo) {
     };
 
     let topo = '';
+    // no seu perfil: pedir um depoimento fica sempre à mão (antes só aparecia com a aba vazia)
+    if (meu && (publicados.length || pendentes.length)) topo = `<button class="dep-escrever dep-pedir-topo" data-act="dep-pedir">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8.5v7M8.5 12h7"/></svg>
+            <span>Pedir um depoimento para um amigo</span>
+        </button>`;
     if (!meu) {
         if (euSigo && !jaMandei) topo = `<button class="dep-escrever" data-act="dep-escrever" data-uid="${uid}" data-nome="${escapeHTML(nomeAlvo || '')}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10-4-4L4 16v4zM13.5 6.5l4 4"/></svg>
@@ -20621,6 +20627,35 @@ async function carregarOficial() {
     } catch (_) {}
 }
 const seloOficial = uid => ehOficial(uid) ? '<span class="selo-oficial" title="Conta oficial do Pulso" aria-label="Conta oficial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg></span>' : '';
+// Post novo da conta Pulso: abre sozinho na tela na próxima vez que a pessoa entra no app (uma vez por post, até 7 dias)
+const NOV_AUTO_DESDE = '2026-12-14T13:00:00-03:00';   // posts antes disso não abrem sozinhos
+async function talvezAbrirNovidade() {
+    const f = talvezAbrirNovidade;
+    if (!state.session || contaOficial() || state.abrirPush || f.rodando || Date.now() - (f.em || 0) < 60000) return;
+    f.rodando = true; f.em = Date.now();
+    try {
+        if (!state.oficialId) await carregarOficial();
+        const ofi = state.oficialId; if (!ofi) return;
+        const uid = state.session.user.id, chave = `pulso-nov-auto-${uid}`;
+        const desde = new Date(Math.max(Date.now() - 7 * 864e5, new Date(NOV_AUTO_DESDE).getTime())).toISOString();
+        const { data, error } = await sb.from('posts').select('id, created_at').eq('user_id', ofi).eq('in_feed', true).gte('created_at', desde).order('created_at', { ascending: false }).limit(1);
+        const p = !error && data && data[0]; if (!p) return;
+        const vistas = (lsGet(chave) || '').split(',').filter(Boolean);
+        if (vistas.includes(p.id)) return;
+        // espera o que estiver na tela (retrospectiva, avisos, stories, folhas) e abre
+        let tent = 0;
+        const tentar = () => {
+            if (!state.session || document.hidden) { if (++tent < 80) setTimeout(tentar, 1500); return; }
+            if (document.querySelector('.sheet.on, .x1-veu, .rt-tela, .story-viewer.on, #raIntro, #raTela, #postsViewer, .ra-intro, .modal.on, #onbTela, #onboardingSheet.on, #authScreen[style*="flex"]')) { if (++tent < 80) setTimeout(tentar, 1500); return; }
+            lsSet(chave, [p.id, ...vistas].slice(0, 20).join(','));
+            evento('novidade_auto', { post: p.id });
+            abrirListaDePosts([p.id], p.id, 'Novidade');
+        };
+        tentar();
+    } catch (_) {
+    } finally { f.rodando = false; }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state.session) setTimeout(talvezAbrirNovidade, 1200); });
 const NOV_COR = { vermelho: '239,68,68', verde: '16,185,129', azul: '95,176,255', amarelo: '255,194,75', roxo: '192,132,252', laranja: '255,122,77', rosa: '244,114,182' };
 // "Abrir no app": para onde cada tela da novidade leva
 const NOV_ABRIR = {
@@ -20633,6 +20668,8 @@ const NOV_ABRIR = {
     'perfil': () => switchView('profile'),
     'mensagens': () => switchView('messages'),
     'feed': () => switchView('feed'),
+    'depoimentos': () => { switchView('profile'); setTimeout(() => { const t = document.querySelector('.ig-tab[data-tab="depoimentos"]'); if (t) t.click(); }, 450); },
+    'pedir-depoimento': () => abrirPedirDepoimento(),
 };
 function abrirDestinoNovidade(k) {
     const f = NOV_ABRIR[k]; if (!f) return;
