@@ -23,7 +23,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', '
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261369';
+const APP_VERSAO = '20261370';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -3139,9 +3139,9 @@ function hydrateRetroAno() {
 }
 const fmtHoras = min => { const h = Math.floor(min / 60), m = min % 60; return h ? `${h}h${m ? String(m).padStart(2, '0') : ''}` : `${m} min`; };
 // cada slide da retrospectiva é um story de verdade: o mesmo desenho na tela e no story postado
-const RS_COR = { treinos: 'g1', modalidade: 'g2', ofensiva: 'g3', forca: 'g4', ranking: 'g5', corpo: 'g6', desafio: 'g7', x1: 'g8', foto: 'g9', ftreino: 'g10', fprato: 'g2', horario: 'g11',
+const RS_COR = { depo: 'g1', treinos: 'g1', modalidade: 'g2', ofensiva: 'g3', forca: 'g4', ranking: 'g5', corpo: 'g6', desafio: 'g7', x1: 'g8', foto: 'g9', ftreino: 'g10', fprato: 'g2', horario: 'g11',
     dcapa: 'g7', dgrupo: 'g1', dsaude: 'g6', djornada: 'g5', dpodio: 'g7', dmomento: 'g2', dresumo: 'g7' };
-const RS_NOME = { treinos: 'Treinos', modalidade: 'Modalidade', ofensiva: 'Ofensiva', forca: 'Força', ranking: 'Ranking', corpo: 'Água e sono', desafio: 'Desafio', x1: 'X1', foto: 'Foto', ftreino: 'Treinos', fprato: 'Pratos', horario: 'Horário',
+const RS_NOME = { depo: 'Depoimentos', treinos: 'Treinos', modalidade: 'Modalidade', ofensiva: 'Ofensiva', forca: 'Força', ranking: 'Ranking', corpo: 'Água e sono', desafio: 'Desafio', x1: 'X1', foto: 'Foto', ftreino: 'Treinos', fprato: 'Pratos', horario: 'Horário',
     dcapa: 'Capa', dgrupo: 'O grupo', dsaude: 'Saúde', djornada: 'Jornada', dpodio: 'Pódio', dmomento: 'Momento', dresumo: 'Resumo' };
 // slides da retrospectiva do desafio (desenhados em HTML; para fora do Pulso vira imagem pelo "print")
 const RD_SLIDES = { dcapa: 1, dgrupo: 1, dsaude: 1, djornada: 1, dpodio: 1, dmomento: 1, dresumo: 1 };
@@ -3188,6 +3188,10 @@ function retroCardsDoAno(r) {
     const pfs = perfisDoHorario(r.horas);
     if (pfs && pfs.length) cs.push({ ...base, s: 'horario', perfis: pfs.slice(0, 3).map(p => ({ nome: p.nome, frase: p.frase, faixa: faixaHoraTxt(p), pc: p.pc })) });
     if (r.forca) cs.push({ ...base, s: 'forca', forca: { id: r.forca.id, nome: String(r.forca.nome || '').split(' ')[0], avatar: r.forca.avatar || null, n: r.forca.n }, curtidas: r.curtidas || 0 });
+    // depoimentos aceitos no ano (até 3): vem desmarcado na hora de compartilhar
+    const deps = (Array.isArray(r.depoimentos) ? r.depoimentos : []).filter(d => d && String(d.texto || '').trim()).slice(0, 3)
+        .map(d => ({ id: d.id, nome: String(d.nome || '').trim(), avatar: d.avatar || null, texto: String(d.texto).trim() }));
+    if (deps.length) cs.push({ ...base, s: 'depo', deps });
     if (Array.isArray(r.desafios) && r.desafios.length) cs.push({ ...base, s: 'desafio', desafios: r.desafios.slice(0, 3).map(d => ({ nome: d.nome, pos: d.pos, total: d.total, dias: d.dias || null })), fem: p.sexo === 'F' });
     if (r.x1 && r.x1.jogos) cs.push({ ...base, s: 'x1', jogos: r.x1.jogos, vitorias: r.x1.vitorias || 0, fregues: r.x1.fregues ? { id: r.x1.fregues.id, nome: String(r.x1.fregues.nome || '').split(' ')[0], avatar: r.x1.fregues.avatar || null, n: r.x1.fregues.n } : null });
     cs.push({ ...base, s: 'ranking', percentil: r.percentil || 0, treinos: r.treinos });
@@ -3205,6 +3209,9 @@ function htmlRetroSlide(c) {
         ${c.recorde && c.recorde.kg ? `<p class="rs-p">Recorde de carga: <b>${kg(c.recorde.kg)} kg</b> no ${escapeHTML(String(c.recorde.ex || '').toLowerCase())}</p>` : ''}`;
     else if (c.s === 'forca' && c.forca) meio = `<span class="rs-rot">Quem mais me deu força</span><span class="rs-av">${avatarHTML({ id: c.forca.id, display_name: c.forca.nome, avatar_url: c.forca.avatar }, 'lg')}</span>
         <b class="rs-mid">${escapeHTML(c.forca.nome || '')}</b><p class="rs-p">${c.forca.n} ${c.forca.n === 1 ? 'reação' : 'reações'} nos meus posts. No total foram ${Number(c.curtidas || 0).toLocaleString('pt-BR')} 💚</p>`;
+    else if (c.s === 'depo' && c.deps && c.deps.length) meio = `<span class="rs-rot">Depoimentos</span><b class="rs-depo-t">O que disseram<br>sobre mim</b>
+        <span class="rs-depo-s">Alguns dos depoimentos que recebi em ${c.ano}</span>
+        <div class="rs-depos n${c.deps.length}${(t => t > 300 ? ' c2' : t > 190 ? ' c1' : '')(c.deps.reduce((a, d) => a + d.texto.length, 0))}">${c.deps.map(d => `<div class="rs-dep"><p>${escapeHTML(d.texto)}</p><span class="rs-dep-a">${avatarHTML({ id: d.id, display_name: d.nome, avatar_url: d.avatar }, 'sm')}${escapeHTML(d.nome)}</span></div>`).join('')}</div>`;
     else if (c.s === 'corpo') meio = `<span class="rs-rot">Cuidei de mim</span>
         ${c.agua_l >= 1 ? `<b class="rs-big">${Number(c.agua_l).toLocaleString('pt-BR')}<small>L</small></b><span class="rs-un">de água 💧</span>${c.agua_dias > 0 ? `<span class="rs-agua-dia">média de <b>${br(c.agua_l / c.agua_dias, 1)} L</b> por dia</span>` : ''}` : ''}
         ${c.sono_noites >= 3 ? `<div class="rs-dupla"><div><b>${Number(c.sono_h).toLocaleString('pt-BR')}h</b><small>de sono registradas</small></div><div><b>${br(c.sono_media, 1)}h</b><small>por noite, em média</small></div></div>` : ''}`;
@@ -3246,7 +3253,7 @@ function htmlRetroSlide(c) {
     const eu = c.eu || {};
     return `<div class="rs ${RS_COR[c.s] || 'g1'}${RD_SLIDES[c.s] ? ' rd' : ''}">
         <div class="rs-topo">${avatarHTML({ id: eu.id, display_name: eu.nome, avatar_url: eu.avatar }, 'sm')}<span>@${escapeHTML(eu.username || '')}</span><small>${c.ano}</small></div>
-        <div class="rs-meio${c.s === 'ftreino' || c.s === 'fprato' ? ' topo' : ''}">${meio}</div>
+        <div class="rs-meio${c.s === 'ftreino' || c.s === 'fprato' || c.s === 'depo' ? ' topo' : ''}">${meio}</div>
         <div class="rs-pe"><span>Retrospectiva</span><b>Pulso<i>.</i></b></div>
     </div>`;
 }
@@ -3256,6 +3263,7 @@ function htmlRetroMini(c) {
     if (c.s === 'horario') { const t = c.manha >= c.tarde && c.manha >= c.noite ? '☀️' : c.noite >= c.tarde ? '🌙' : '🌤️'; return `<span class="rs-mini-r">${RS_NOME[c.s]}</span><span class="rs-mini-n">${t}</span>`; }
     if (RD_SLIDES[c.s]) { const v = c.s === 'dcapa' ? '✨' : c.s === 'dgrupo' ? c.treinos : c.s === 'dsaude' ? '💚' : c.s === 'djornada' || c.s === 'dresumo' ? `${c.pos}º` : c.s === 'dpodio' ? '🏆' : '📸';
         return `<span class="rs-mini-r">${RD_NOMES_MINI[c.s]}</span><span class="rs-mini-n">${escapeHTML(String(v ?? ''))}</span>`; }
+    if (c.s === 'depo') return `<span class="rs-mini-r">${RS_NOME[c.s]}</span><span class="rs-mini-n">💬</span>`;
     if (c.s === 'foto') return `<span class="rs-mini-img" style="background-image:url('${escapeHTML(c.foto.url)}')"></span><span class="rs-mini-r">${RS_NOME[c.s]}</span><span class="rs-mini-n longo">${c.foto.n} ❤️</span>`;
     const v = c.s === 'treinos' ? c.treinos : c.s === 'modalidade' ? c.modalidade : c.s === 'ofensiva' ? c.ofensiva : c.s === 'forca' ? (c.forca && c.forca.nome)
         : c.s === 'corpo' ? (c.agua_l >= 1 ? `${c.agua_l} L` : `${c.sono_media}h`) : c.s === 'desafio' ? tituloDesafioRetro(c.desafios[0], c.fem).curto
@@ -3706,7 +3714,7 @@ async function publicarRetroStories(cards, musica = null, silencioso = false) {
 }
 function escolherRetroStories(r, cards, aoFechar, musica = null) {
     const resumo = cardResumoRetro(r);
-    const marcados = new Set(cards.map((_, k) => k));
+    const marcados = new Set(cards.map((_, k) => k).filter(k => cards[k].s !== 'depo'));   // depoimentos: a pessoa marca se quiser
     let comResumo = false, comMusica = !!musica;
     const onde = { story: true, feed: false, fora: false };
     const ICO_ONDE = { story: icIn('phone'), feed: icIn('imagem'), fora: icIn('enviarFora') };
@@ -3717,7 +3725,7 @@ function escolherRetroStories(r, cards, aoFechar, musica = null) {
         <b class="rs-esc-t">Compartilhar retrospectiva</b>
         <p class="rs-esc-s">Escolha o que vai e onde publicar.</p>
         <div class="rs-sec">O que vai</div>
-        <div class="rs-grade${cards.length + 1 > 6 ? ' rs-grade4' : ''}">${cards.map((c, k) => `<button type="button" class="rs-mini ${RS_COR[c.s]} on" data-rs="${k}"><span class="rs-ck"></span>${htmlRetroMini(c)}</button>`).join('')}
+        <div class="rs-grade${cards.length + 1 > 6 ? ' rs-grade4' : ''}">${cards.map((c, k) => `<button type="button" class="rs-mini ${RS_COR[c.s]}${marcados.has(k) ? ' on' : ''}" data-rs="${k}"><span class="rs-ck"></span>${htmlRetroMini(c)}</button>`).join('')}
             <button type="button" class="rs-mini rs-mini-res" data-rs="res"><span class="rs-ck"></span><span class="rs-mini-r">Resumo</span><span class="rs-mini-n longo">1 card</span><i></i><i></i></button></div>
         ${musica ? `<button type="button" class="rs-mus on" data-rs="mus"><span class="rs-mus-capa">${musica.capa ? `<img src="${escapeHTML(musica.capa)}" alt="">` : '🎵'}</span><span class="rs-mus-tx"><b>Com a música</b><small>${escapeHTML(musica.titulo || '')} · ${escapeHTML(musica.artista || '')}</small></span><span class="rs-tog"></span></button>` : ''}
         <div class="rs-sec">Onde publicar</div>
@@ -3874,6 +3882,7 @@ async function desenharRetroSlide(c) {
     const imgs = {};
     if (c.s === 'ftreino' || c.s === 'fprato') await Promise.all((c.fotos || []).map(async (u, k) => { imgs[k] = await carregarImgRetro(u); }));
     if (c.s === 'forca' && c.forca && c.forca.avatar) imgs.av = await carregarImgRetro(c.forca.avatar);
+    if (c.s === 'depo') await Promise.all((c.deps || []).map(async (d, k) => { if (d.avatar) imgs['d' + k] = await carregarImgRetro(d.avatar); }));
     if (resumo) {
         const MESN = MES;
         rot(`Meu ${c.ano} no Pulso`); big(c.treinos || 0, 260); un(c.treinos === 1 ? 'treino' : 'treinos');
@@ -3944,6 +3953,34 @@ async function desenharRetroSlide(c) {
             else { g.fillStyle = colorFor(String(c.forca.id || c.forca.nome)); g.fillRect(cx - r, ay - r, 2 * r, 2 * r); g.font = `800 110px ${RV_FONTE}`; g.fillStyle = '#0A0C0B'; g.textAlign = 'center'; g.fillText(String(c.forca.nome || '?').slice(0, 1).toUpperCase(), cx, ay + 38); }
             g.restore(); g.beginPath(); g.arc(cx, ay, r, 0, Math.PI * 2); g.strokeStyle = destaque; g.lineWidth = 6; g.stroke(); } });
         mid(c.forca.nome || '', 120); par(`${c.forca.n} ${c.forca.n === 1 ? 'reação' : 'reações'} nos meus posts. No total foram ${Number(c.curtidas || 0).toLocaleString('pt-BR')} 💚`);
+    }
+    else if (c.s === 'depo' && c.deps && c.deps.length) {
+        rot('Depoimentos');
+        B.push({ h: 230, d: y => { g.font = `800 96px ${RV_FONTE}`; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText('O que disseram', cx, y + 96); g.fillText('sobre mim', cx, y + 198); } });
+        B.push({ h: 80, d: y => { g.font = `400 40px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.7)'; g.textAlign = 'center'; g.fillText(`Alguns dos depoimentos que recebi em ${c.ano}`, cx, y + 50); } });
+        esp(20);
+        // tamanho da letra: diminui até os cards caberem entre o título e o rodapé
+        const larg = 820, x0 = cx - larg / 2;
+        let tam = c.deps.length === 1 ? 54 : c.deps.length === 2 ? 46 : 42, lh;
+        const quebrar = t => { g.font = `400 ${tam}px ${RV_FONTE}`; const ls = []; let l = ''; String(t).split(/\s+/).forEach(w => { const tt = l ? l + ' ' + w : w; if (g.measureText(tt).width > larg - 96 && l) { ls.push(l); l = w; } else l = tt; }); if (l) ls.push(l); return ls; };
+        for (; tam > 30; tam -= 2) { lh = Math.round(tam * 1.4); if (c.deps.reduce((a, d) => a + 184 + quebrar(d.texto).length * lh + 24, 0) <= 1150) break; }
+        lh = Math.round(tam * 1.4);
+        c.deps.forEach((d, k) => {
+            const ls = quebrar(d.texto), alt = 92 + ls.length * lh + 92, desl = c.deps.length === 3 ? (k === 1 ? 40 : k === 2 ? -20 : 0) : 0;
+            B.push({ h: alt + 24, d: y => {
+                const x = x0 + desl;
+                rvRet(g, x, y, larg - Math.abs(desl), alt, 44); g.fillStyle = 'rgba(255,255,255,.07)'; g.fill(); g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 2; g.stroke();
+                g.font = `800 ${c.deps.length === 1 ? 120 : 100}px ${RV_FONTE}`; g.fillStyle = destaque; g.textAlign = 'left'; g.fillText('“', x + 40, y + (c.deps.length === 1 ? 104 : 94));
+                g.font = `400 ${tam}px ${RV_FONTE}`; g.fillStyle = '#fff'; ls.forEach((l, i) => g.fillText(l, x + 48, y + 92 + (i + 1) * lh - lh * .25));
+                const ay = y + 92 + ls.length * lh + 42, r = 28;
+                g.save(); g.beginPath(); g.arc(x + 48 + r, ay, r, 0, Math.PI * 2); g.clip();
+                const im = imgs['d' + k];
+                if (im) { const sc = Math.max(2 * r / im.width, 2 * r / im.height); g.drawImage(im, x + 48 + r - im.width * sc / 2, ay - im.height * sc / 2, im.width * sc, im.height * sc); }
+                else { g.fillStyle = colorFor(String(d.id || d.nome)); g.fillRect(x + 48, ay - r, 2 * r, 2 * r); g.font = `800 26px ${RV_FONTE}`; g.fillStyle = '#062016'; g.textAlign = 'center'; g.fillText(String(d.nome || '?').slice(0, 1).toUpperCase(), x + 48 + r, ay + 9); }
+                g.restore();
+                g.font = `600 36px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.78)'; g.textAlign = 'left'; g.fillText(d.nome || '', x + 48 + 2 * r + 20, ay + 12);
+            } });
+        });
     }
     else if (c.s === 'desafio' && c.desafios && c.desafios.length) {
         const d = c.desafios[0], T = tituloDesafioRetro(d, c.fem);
