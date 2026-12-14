@@ -23,7 +23,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', '
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261366';
+const APP_VERSAO = '20261367';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -27151,6 +27151,22 @@ const haDiasCurto = d => {
     const dt = new Date(d); const n = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 86400000);
     return n <= 0 ? 'hoje' : n === 1 ? 'ontem' : n < 7 ? NOME_DIA[dt.getDay()] : `há ${n} dias`;
 };
+// Meus treinos: A, B, C na ordem; o que vem depois do último feito (na sequência) sobe para o topo
+function ordenarModelosTreino(modelos) {
+    const letra = md => { const x = String(md.nome || '').match(/^\s*treino\s+([a-z])\b/i) || String(md.nome || '').match(/^\s*([a-z])\s*[·\-–:]/i); return x ? x[1].toUpperCase() : null; };
+    const com = modelos.filter(letra).sort((a, b) => letra(a).localeCompare(letra(b)) || String(a.nome).localeCompare(String(b.nome)));
+    const sem = modelos.filter(md => !letra(md)).sort((a, b) => new Date(b.usado_em || 0) - new Date(a.usado_em || 0));
+    let proxId = null;
+    const feitos = com.filter(md => md.usado_em);
+    if (com.length >= 2 && feitos.length) {
+        const ult = feitos.reduce((x, y) => new Date(y.usado_em) > new Date(x.usado_em) ? y : x);
+        const prox = com[(com.indexOf(ult) + 1) % com.length];
+        if (prox && prox.id !== ult.id) proxId = prox.id;
+    }
+    const lista = [...com, ...sem];
+    if (proxId) { const k = lista.findIndex(md => md.id === proxId); lista.unshift(...lista.splice(k, 1)); }
+    return { lista, proxId };
+}
 function htmlModalidades(sel, recentes, ordem, abertas) {
     const pos = a => { const i = ordem.indexOf(a); return i < 0 ? 999 : i; };
     const tile = (a, cor, extra = '') => `<button class="mod-t${a === sel ? ' on' : ''}" style="--c:${cor}" data-tr="ativ" data-a="${escapeHTML(a)}">${icMod(a)}<b>${escapeHTML(a)}</b>${extra}</button>`;
@@ -27227,10 +27243,11 @@ async function abrirModoTreino(preset = null, editar = false) {
     const pintarTudo = () => {
         const n = m.exercicios.length;
         const haDias = d => { if (!d) return 'ainda não feito'; const n = Math.floor((Date.now() - new Date(d)) / 86400000); return n <= 0 ? 'feito hoje' : n === 1 ? 'feito ontem' : `feito há ${n} dias`; };
+        const { lista: modelosOrd, proxId } = ordenarModelosTreino(modelos);
         const meus = !editar ? `<div class="x1-sec trm-sec">MEUS TREINOS${modelos.length ? `<button class="trm-novo" data-tr="novo">${SVG_X('<path d="M12 5v14M5 12h14"/>')}Novo</button>` : ''}</div>
-            ${modelos.length ? `<div class="trm-meus">${modelos.map(md => `<div class="trm-meu${m.modeloId === md.id ? ' on' : ''}" data-tr="modelo" data-id="${md.id}">
+            ${modelos.length ? `<div class="trm-meus">${modelosOrd.map(md => `<div class="trm-meu${m.modeloId === md.id ? ' on' : ''}${md.id === proxId ? ' prox' : ''}" data-tr="modelo" data-id="${md.id}">
                 <span class="x1-tipo-ic" style="--c:255,194,75">${SVG_X('<path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/>')}</span>
-                <span class="trm-meu-t"><b>${escapeHTML(md.nome)}</b><small>${(md.exercicios || []).length} ${(md.exercicios || []).length === 1 ? 'exercício' : 'exercícios'} · ${haDias(md.usado_em)}</small></span>
+                <span class="trm-meu-t"><b>${escapeHTML(md.nome)}${md.id === proxId ? '<em class="trm-prox">Próximo</em>' : ''}</b><small>${(md.exercicios || []).length} ${(md.exercicios || []).length === 1 ? 'exercício' : 'exercícios'} · ${haDias(md.usado_em)}</small></span>
                 <button class="x1-ib mini" data-tr="modelo-menu" data-id="${md.id}" aria-label="Opções">${SVG_X(IC_X1.mais)}</button>
             </div>`).join('')}</div>` : `<div class="trm-vazio2"><b>Você ainda não tem treinos salvos</b><small>Crie seu A, B, C uma vez. Depois é um toque.</small>
                 <button type="button" class="trm-ficha" data-tr="ficha"><span class="trm-ficha-ic">${SVG_X('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}</span><span class="trm-ficha-t"><b>Tem ficha da academia?</b><small>Tire uma foto. A IA monta seus treinos em segundos.</small></span><span class="trm-ficha-s">${SVG_X('<path d="M9 6l6 6-6 6"/>')}</span></button>
@@ -27512,7 +27529,7 @@ async function abrirTreinoVivo() {
             ${musc && !prep ? `<button class="x1-ib tr-pausa${s.pausadoEm ? ' on' : ''}" data-tv="pausa" aria-label="${s.pausadoEm ? 'Continuar' : 'Pausar'}">${s.pausadoEm ? SVG_X('<path d="M8 5v14l11-7z"/>') : SVG_X('<path d="M9 5v14M15 5v14"/>')}</button>` : ''}
         </div>
         ${prep ? `<div class="tr-pronto2"><span><b>O tempo ainda não está contando</b><small>Começa quando você tocar em Começar</small></span><button type="button" class="tr-trocar" data-tv="trocar">${SVG_X('<path d="M7 7h11l-3-3M17 17H6l3 3"/>')}Trocar</button></div>` : ''}
-        ${!prep && !lsGet('pulso-tr-dica-voltar') ? `<button class="tr-dica-voltar" data-tv="dica-ok"><span>↑ Toque em <b>${escapeHTML(trNomeTela())}</b> para usar o app sem parar o treino</span><i>✕</i></button>` : ''}
+        ${!prep && !lsGet('pulso-tr-dica-voltar') && (parseInt(lsGet('pulso-tr-concluidos') || '0', 10) || 0) < 3 ? `<button class="tr-dica-voltar" data-tv="dica-ok"><span>↑ Toque em <b>${escapeHTML(trNomeTela())}</b> para usar o app sem parar o treino</span><i>✕</i></button>` : ''}
         <div class="x1-corpo">
             ${musc ? '<div id="trvLista">' + s.exercicios.map((ex, i) => {
                 const h = hist[ex.nome]; const rec = recordeDe(ex);
@@ -27622,8 +27639,15 @@ async function abrirTreinoVivo() {
     tela.addEventListener('input', e => {
         const i = e.target.dataset.i, j = e.target.dataset.j, k = e.target.dataset.tv;
         if (i == null || !['kg', 'reps'].includes(k)) return;
+        const antes = s.exercicios[i].series[j][k];
         s.exercicios[i].series[j][k] = e.target.value.replace(/[^\d.,]/g, '').slice(0, 6);
         const se = s.exercicios[i].series[j];
+        // carga: as próximas séries ainda não feitas, vazias ou com o valor antigo, acompanham
+        if (k === 'kg') s.exercicios[i].series.forEach((x, m) => {
+            if (m <= j || x.ok || (x.kg !== '' && x.kg !== antes)) return;
+            x.kg = se.kg;
+            const inp = tela.querySelector(`input[data-tv="kg"][data-i="${i}"][data-j="${m}"]`); if (inp && inp !== e.target) inp.value = se.kg;
+        });
         lembrarCarga(s.exercicios[i].nome, se.kg, se.reps);
         salvar();
     });
@@ -27750,6 +27774,7 @@ async function abrirTreinoVivo() {
             const faltam = musc ? s.exercicios.reduce((t, e2) => t + e2.series.filter(x => !x.ok).length, 0) : 0;
             const feitasC = musc ? s.exercicios.reduce((t, e2) => t + e2.series.filter(x => x.ok).length, 0) : 0;
             if (faltam && feitasC && !(await confirmar(`Faltam ${faltam} ${faltam === 1 ? 'série' : 'séries'}. Concluir assim mesmo?`, 'Concluir'))) return;
+            lsSet('pulso-tr-concluidos', String((parseInt(lsGet('pulso-tr-concluidos') || '0', 10) || 0) + 1));   // a dica do Feed some depois de 3
             concluirTreino(s, hist, fecharVivo);
         }
     });

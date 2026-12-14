@@ -8201,3 +8201,9 @@ img.foto-falhou{ opacity:0; }
 .tr-trocar::after{ content:''; position:absolute; inset:-5px; }
 :root[data-theme="light"] .tr-pronto2{ background:#EEF9F4; border-color:rgba(16,185,129,.3); }
 :root[data-theme="light"] .tr-trocar{ background:#101512; color:#FFF; }
+
+/* ---- Meus treinos: o próximo da sequência ---- */
+.trm-meu.prox{ border-color:rgba(16,185,129,.45) !important; background:radial-gradient(120% 160% at 100% 0%, rgba(16,185,129,.14), transparent 60%), var(--bg-card); }
+.trm-prox{ display:inline-block; margin-left:8px; padding:2px 8px; border-radius:99px; font-style:normal; font-size:calc(11px * var(--fs, 1)); font-weight:700; vertical-align:2px; background:var(--vital-dim); color:var(--vital-txt, var(--vital)); }
+:root[data-theme="light"] .trm-meu.prox{ background:radial-gradient(120% 160% at 100% 0%, rgba(16,185,129,.14), transparent 60%), #FFF; }
+:root[data-theme="light"] .trm-prox{ background:#E3F7F1; color:#0A7A4F; }
