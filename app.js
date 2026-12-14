@@ -1,6 +1,6 @@
 // cartões do topo do feed que dependem do momento: não entram na foto salva do feed
 // ---- Topo do feed: no máximo 2 avisos por vez; ao fechar um, o próximo da fila aparece ----
-const ORDEM_AVISOS_FEED = ['pedidosSlot', 'convDesSlot', 'retroAnoSlot', 'fimDesSlot', 'desafioSlot', 'anivSlot', 'conviteSlot', 'prontSlot', 'retroSlot', 'semanaSlot', 'lembrancaSlot', 'resumoSlot'];
+const ORDEM_AVISOS_FEED = ['pedidosSlot', 'depoSlot', 'convDesSlot', 'retroAnoSlot', 'fimDesSlot', 'desafioSlot', 'anivSlot', 'conviteSlot', 'prontSlot', 'retroSlot', 'semanaSlot', 'lembrancaSlot', 'resumoSlot'];
 const MAX_AVISOS_FEED = 2;
 function limitarAvisosFeed() {
     let n = 0;
@@ -19,11 +19,11 @@ function vigiarAvisosFeed() {
     ORDEM_AVISOS_FEED.forEach(id => { const el = document.getElementById(id); if (el) avisosObs.observe(el, { childList: true, subtree: true, characterData: true }); });
     limitarAvisosFeed();
 }
-const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'convDesSlot', 'foraSlot', 'fimDesSlot'];
+const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'depoSlot', 'convDesSlot', 'foraSlot', 'fimDesSlot'];
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261373';
+const APP_VERSAO = '20261374';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -3128,15 +3128,23 @@ function hydrateRetroAno() {
     const limpar = () => ['retroAnoSlot', 'retroAnoEvo'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
     // fora do período (ou prévia desligada): apaga, mesmo se veio na cópia salva do feed
     if (!retroAnoLiberada() || !state.session) { limpar(); return; }
-    if (lsGet(`pulso-retroano-x-${state.session.user.id}-${retroAnoAtual()}`) === hojeISO()) return;
+    const xRetro = lsGet(`pulso-retroano-x-${state.session.user.id}-${retroAnoAtual()}`);
+    if (xRetro === hojeISO() || xRetro === 'x') { const sl = document.getElementById('retroAnoSlot'); if (sl) sl.innerHTML = ''; const ev = document.getElementById('retroAnoEvo'); if (ev) ev.innerHTML = retroAnoAvisoHTML('evo'); return; }
     // depois de postar o card some do feed (o admin continua vendo, para testar)
     // depois de ver 3 vezes sem postar, provavelmente não quer postar: some do feed (pelo aviso ainda abre)
     const viu3 = (parseInt(lsGet(chaveRetroVezes()) || '0', 10) || 0) >= 3;
     const postou = !(state.profile && state.profile.is_admin) && (lsGet(`pulso-retroano-postou-${state.session.user.id}-${retroAnoAtual()}`) === '1' || viu3);
-    const sl = document.getElementById('retroAnoSlot'); if (sl) sl.innerHTML = postou ? '' : retroAnoAvisoHTML('feed');
+    const sl = document.getElementById('retroAnoSlot'); if (sl) sl.innerHTML = postou ? '' : `<div class="ra-aviso-w">${retroAnoAvisoHTML('feed')}<button type="button" class="lb-x ra-x" data-ra-x="1" aria-label="Fechar">×</button></div>`;
     talvezIntroRetroAno();
     const ev = document.getElementById('retroAnoEvo'); if (ev) ev.innerHTML = retroAnoAvisoHTML('evo');
 }
+document.addEventListener('click', e => {
+    if (!e.target.closest('[data-ra-x]') || !state.session) return;
+    e.stopPropagation();
+    lsSet(`pulso-retroano-x-${state.session.user.id}-${retroAnoAtual()}`, 'x');
+    const sl = document.getElementById('retroAnoSlot'); if (sl) sl.innerHTML = '';
+    evento('retroano_card_x', {});
+});
 const fmtHoras = min => { const h = Math.floor(min / 60), m = min % 60; return h ? `${h}h${m ? String(m).padStart(2, '0') : ''}` : `${m} min`; };
 // cada slide da retrospectiva é um story de verdade: o mesmo desenho na tela e no story postado
 const RS_COR = { depo: 'g1', treinos: 'g1', modalidade: 'g2', ofensiva: 'g3', forca: 'g4', ranking: 'g5', corpo: 'g6', desafio: 'g7', x1: 'g8', foto: 'g9', ftreino: 'g10', fprato: 'g2', horario: 'g11',
@@ -9213,7 +9221,9 @@ async function renderFeed() {
 
     let html = '<div class="view feed-view">';
 
-    html += storiesHTML + '<div id="anivSlot"></div><div id="prontSlot"></div><div id="lembrancaSlot"></div><div id="semanaSlot"></div><div id="retroAnoSlot"></div><div id="retroSlot"></div>';
+    // avisos do topo na ordem de prioridade (no máximo 2 aparecem por vez, o resto espera)
+    html += storiesHTML + ORDEM_AVISOS_FEED.map(id => `<div id="${id}"></div>`).join('');
+    setTimeout(hydrateDepoFeed, 750);
     if (souAniv) setTimeout(hydrateAniversario, 300);
     setTimeout(hydrateLembranca, 400);
     setTimeout(hydrateRetroFeed, 600);
@@ -9222,12 +9232,11 @@ async function renderFeed() {
     setTimeout(hydrateAoVivo, 500);
     setTimeout(hydrateSemanaFeed, 700);
     setTimeout(hydrateProntidaoFeed, 400);
-    html += `<div id="fimDesSlot"></div><div id="pedidosSlot"></div><div id="convDesSlot"></div><div id="conviteSlot"></div><div id="resumoSlot"></div>`;
     setTimeout(hydrateConviteFeed, 1500);
     setTimeout(hydratePedidosFeed, 700);
     setTimeout(hydrateFimDesafioFeed, 800);
     setTimeout(hydrateConvitesDesafioFeed, 900);
-    html += `<div id="desafioSlot"></div><div id="foraSlot"></div>`;
+    html += `<div id="foraSlot"></div>`;
 
     // Sugestões de seguir: enquanto a pessoa segue menos de 10, a faixa fica sempre no topo.
     // Depois disso, aparece só na primeira vez que abre no dia (o resto fica na busca).
@@ -15491,7 +15500,7 @@ async function hydrateConviteFeed() {
     lsSet('pulso-cv-visto-' + uid, String(agora));
     slot.innerHTML = `<div class="cv-aviso"><div class="cv-av-l"><span class="pz-ic">${svgIc('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>', 20)}</span>
         <span><b>Treinar com amigo rende mais</b><small>Convide alguém: quando ele fizer o 1º treino, vocês dois ganham 10 pts.</small></span></div>
-        <div class="cv-av-bts"><button type="button" class="bt-min" data-cvf="sim">Convidar</button><button type="button" class="link-btn" data-cvf="nao">Agora não</button></div></div>`;
+        <div class="cv-av-bts"><button type="button" class="bt-min" data-cvf="sim">Convidar</button></div><button type="button" class="lb-x" data-cvf="nao" aria-label="Fechar">×</button></div>`;
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-cvt]')) { e.preventDefault(); abrirConvite(e.target.closest('[data-cvt]').dataset.cvt || 'perfil'); } });
 
@@ -16735,6 +16744,92 @@ async function abrirPedidoDepoimento(uid, nome) {
     if (!nome) { const { data: pf } = await sb.from('profiles').select('display_name, username').eq('id', uid).maybeSingle(); nome = pf ? (pf.display_name || pf.username || '') : ''; }
     setTimeout(() => abrirEscreverDepoimento(uid, nome || ''), 450);
 }
+
+// ---- Card no feed: depoimento recebido (Publicar/Recusar) ou pedido de depoimento (Escrever) ----
+// Some quando a pessoa responde, fecha no X ou já viu numa visita anterior. Um card por vez: o recebido vem antes do pedido.
+const chaveDepoVistos = () => 'pulso-depo-feed-' + (state.session ? state.session.user.id : '');
+const depoVistos = () => { try { return JSON.parse(lsGet(chaveDepoVistos()) || '{}') || {}; } catch (_) { return {}; } };
+function marcarDepoVisto(k) {
+    const v = depoVistos(); v[k] = Date.now();
+    const lim = Date.now() - 60 * 86400000; Object.keys(v).forEach(x => { if (v[x] < lim) delete v[x]; });
+    lsSet(chaveDepoVistos(), JSON.stringify(v));
+}
+async function hydrateDepoFeed() {
+    const slot = document.getElementById('depoSlot');
+    if (!slot || !state.session || contaOficial()) return;
+    const eu = state.session.user.id;
+    state.depoSessao = state.depoSessao || new Set();   // visto nesta visita: continua até a próxima vez que abrir o app
+    const vistos = depoVistos(), pode = k => !vistos[k] || state.depoSessao.has(k);
+    let card = '';
+    try {
+        const { data: pend } = await sb.from('depoimentos')
+            .select('id, texto, cor, created_at, autor:profiles!author_id (id, username, display_name, avatar_url)')
+            .eq('target_id', eu).eq('status', 'pendente').order('created_at', { ascending: false }).limit(20);
+        const lista = (pend || []).filter(x => x && x.autor);
+        const novos = lista.filter(x => pode('r:' + x.id));
+        if (novos.length) {
+            const x = novos[0], a = x.autor, outros = lista.length - 1;
+            const nome = escapeHTML(String(a.display_name || a.username || '').split(' ')[0]);
+            card = `<div class="pdf-card dpf-card" data-dpf-k="r:${x.id}" style="${estiloCorDep(x.cor)}"><button type="button" class="pdf-x" data-dpf="x" aria-label="Fechar">×</button>
+                <div class="pdf-top" data-act="view-user" data-uid="${a.id}">${avatarHTML(a, 'sm')}<span class="pdf-tx"><b>${nome} deixou um depoimento para você</b><small>Só aparece no seu perfil se você publicar</small></span></div>
+                <p class="dpf-txt"><span class="dpf-q" aria-hidden="true">“</span>${escapeHTML(x.texto)}</p>
+                <div class="pdf-bts"><button type="button" class="pdf-ok" data-dpf="pub" data-id="${x.id}">Publicar</button><button type="button" class="pdf-ver" data-dpf="rec" data-id="${x.id}">Recusar</button></div>
+                ${outros > 0 ? `<button type="button" class="cvd-mais" data-act="abrir-depoimentos">e mais ${outros} ${outros === 1 ? 'esperando' : 'esperando'} você<span>›</span></button>` : ''}</div>`;
+        }
+        if (!card) {
+            const desde = new Date(Date.now() - 7 * 86400000).toISOString();
+            const { data: ns } = await sb.from('app_notifications').select('id, actor_id, created_at').eq('user_id', eu).eq('kind', 'pedido_depoimento').gte('created_at', desde).order('created_at', { ascending: false }).limit(10);
+            let peds = (ns || []).filter(n => n.actor_id && pode('p:' + n.id));
+            if (peds.length) {
+                const ids = [...new Set(peds.map(n => n.actor_id))];
+                const [{ data: pfs }, { data: meus }] = await Promise.all([
+                    sb.from('profiles').select('id, username, display_name, avatar_url').in('id', ids),
+                    sb.from('depoimentos').select('target_id, created_at').eq('author_id', eu).in('target_id', ids),
+                ]);
+                const pf = new Map((pfs || []).map(x => [x.id, x]));
+                // já escreveu depois do pedido? não precisa do card
+                peds = peds.filter(n => pf.get(n.actor_id) && !(meus || []).some(d => d.target_id === n.actor_id && new Date(d.created_at) >= new Date(n.created_at)));
+                if (peds.length) {
+                    const n = peds[0], a = pf.get(n.actor_id), nome = escapeHTML(String(a.display_name || a.username || '').split(' ')[0]);
+                    card = `<div class="pdf-card dpf-card" data-dpf-k="p:${n.id}"><button type="button" class="pdf-x" data-dpf="x" aria-label="Fechar">×</button>
+                        <div class="pdf-top" data-act="view-user" data-uid="${a.id}">${avatarHTML(a, 'sm')}<span class="pdf-tx"><b>${nome} pediu um depoimento seu</b><small>Um recado curto dizendo o que te inspira em ${nome}</small></span></div>
+                        <div class="pdf-bts"><button type="button" class="pdf-ok" data-dpf="esc" data-uid="${a.id}" data-nome="${escapeHTML(a.display_name || a.username || '')}">Escrever</button></div></div>`;
+                }
+            }
+        }
+    } catch (_) { return; }
+    const alvo = document.getElementById('depoSlot'); if (!alvo) return;
+    alvo.innerHTML = card ? `<div class="pdf-wrap dpf-wrap">${card}</div>` : '';
+    if (card) vigiarDepoVisto(alvo);
+}
+// conta como visto quando o card aparece de verdade na tela (fora da fila de avisos)
+function vigiarDepoVisto(slot) {
+    const c = slot.querySelector('[data-dpf-k]'); if (!c || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(es => es.forEach(en => {
+        if (!en.isIntersecting || slot.classList.contains('slot-fila')) return;
+        const k = c.dataset.dpfK; io.disconnect();
+        if (!state.depoSessao.has(k)) { state.depoSessao.add(k); marcarDepoVisto(k); }
+    }), { threshold: 0.6 });
+    io.observe(c);
+}
+document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-dpf]'); if (!b || !state.session) return;
+    e.stopPropagation();
+    const card = b.closest('[data-dpf-k]'), k = card ? card.dataset.dpfK : '';
+    const tirar = () => { if (k) { marcarDepoVisto(k); state.depoSessao && state.depoSessao.delete(k); } const sl = document.getElementById('depoSlot'); if (sl) sl.innerHTML = ''; setTimeout(hydrateDepoFeed, 300); };
+    const acao = b.dataset.dpf;
+    if (acao === 'x') { evento('depo_feed_x', {}); tirar(); return; }
+    if (acao === 'esc') { tirar(); abrirPedidoDepoimento(b.dataset.uid, b.dataset.nome); return; }
+    if (acao === 'pub' || acao === 'rec') {
+        const publicar = acao === 'pub';
+        b.disabled = true;
+        const { error } = await sb.rpc('responder_depoimento', { did: b.dataset.id, publicar, no_feed: false });
+        if (error) { toast(msgErro(error), 'err'); b.disabled = false; return; }
+        toast(publicar ? 'Publicado no seu perfil ✨' : 'Depoimento recusado', 'ok');
+        updateNotifBadge && updateNotifBadge();
+        tirar();
+    }
+}, true);
 
 // ---- Vitrine do desafio (para quem ainda não participa) ----
 async function renderChallengeVitrine(ch) {
@@ -20668,7 +20763,7 @@ const NOV_ABRIR = {
     'perfil': () => switchView('profile'),
     'mensagens': () => switchView('messages'),
     'feed': () => switchView('feed'),
-    'depoimentos': () => { switchView('profile'); setTimeout(() => { const t = document.querySelector('.ig-tab[data-tab="depoimentos"]'); if (t) t.click(); }, 450); },
+    'depoimentos': () => { state.abrirAbaPerfil = 'depoimentos'; switchView('profile'); },
     'pedir-depoimento': () => abrirPedirDepoimento(),
 };
 function abrirDestinoNovidade(k) {

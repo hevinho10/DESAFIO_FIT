@@ -7841,6 +7841,22 @@ img.foto-falhou{ opacity:0; }
 .cvd-mais{ display:flex; align-items:center; justify-content:space-between; width:100%; padding:12px 14px; border-radius:16px; border:1px solid var(--line); background:transparent; color:var(--ink-dim); font-family:inherit; font-size:calc(14px * var(--fs, 1)); }
 .cvd-mais span{ font-size:calc(18px * var(--fs, 1)); }
 :root[data-theme="light"] .pdf-ok-des{ background:#FACC15; color:#412402; }
+/* card de depoimento no feed: recebido (Publicar/Recusar) ou pedido (Escrever) */
+.dpf-wrap .pdf-card{ position:relative; }
+.dpf-wrap .pdf-top{ cursor:pointer; }
+.dpf-wrap .cvd-mais{ margin-top:10px; padding:10px 12px; }
+.dpf-txt{ position:relative; margin:12px 0 0; padding:12px 14px 12px 34px; border-radius:14px; background:rgba(var(--dc, 52,211,153),.08); border:1px solid rgba(var(--dc, 52,211,153),.22); font-size:calc(15px * var(--fs, 1)); line-height:1.45; color:var(--ink); overflow-wrap:anywhere; }
+.dpf-q{ position:absolute; left:11px; top:6px; font-size:calc(30px * var(--fs, 1)); font-weight:800; line-height:1; color:rgb(var(--dc, 52,211,153)); }
+:root[data-theme="light"] .dpf-txt{ background:rgba(var(--dc, 52,211,153),.09); border-color:rgba(var(--dc, 52,211,153),.3); }
+/* X nos cards que não tinham: convite para amigo e retrospectiva do ano */
+.cv-aviso{ position:relative; }
+.cv-aviso .cv-av-l{ padding-right:28px; }
+.cv-aviso > .lb-x{ position:absolute !important; top:4px; right:4px; }
+.ra-aviso-w{ position:relative; }
+.ra-aviso-w .ra-aviso{ padding-right:44px; }
+.ra-aviso-w .ra-x{ position:absolute !important; top:50%; right:8px; transform:translateY(-50%); z-index:2; color:rgba(255,255,255,.6); }
+.ra-aviso-w .ra-seta{ display:none; }
+:root[data-theme="light"] .ra-aviso-w .ra-x{ color:var(--ink-dim); }
 /* ===== Feed mais vivo ===== */
 .fora-card{ position:relative; margin:4px 16px 12px; padding:14px 0 14px 14px; border-radius:20px; background:var(--bg-card, #0B0B0C); border:1px solid rgba(52,211,153,.3); }
 .fora-t{ display:block; font-size:calc(15px * var(--fs, 1)); padding-right:40px; }
