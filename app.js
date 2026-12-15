@@ -23,7 +23,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'depoSlot', 'qua
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261382';
+const APP_VERSAO = '20261383';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -1482,10 +1482,10 @@ async function renderAdmin() {
                 <p class="faixa-txt" style="margin-top:0">Aparece para todo mundo de 15 de dezembro, às 12:30, até 2 de janeiro. Aqui você vê a sua antes, e pode ligar o cartão no seu feed para conferir como fica.</p>
                 <button class="btn-mini" data-ra="previa" style="margin-top:12px">${lsGet('pulso-retroano-previa') === '1' ? 'Desligar prévia no meu feed' : 'Ver prévia agora'}</button>
             </div>
-            <h3 class="edit-section-title" style="margin-top:22px">Natal e Ano Novo</h3>
+            <h3 class="edit-section-title" style="margin-top:22px">Datas especiais e resumo do mês</h3>
             <div class="chart-card">
-                <p class="faixa-txt" style="margin-top:0">Abrem sozinhas uma vez para quem entrar no app no dia 25 de dezembro e no dia 1º de janeiro. Veja como ficam antes.</p>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn-mini" data-act="previa-festa" data-f="natal">Ver o Natal</button><button class="btn-mini" data-act="previa-festa" data-f="novo">Ver o Ano Novo</button><button class="btn-mini" data-act="previa-marco">Ver um marco</button></div>
+                <p class="faixa-txt" style="margin-top:0">Natal e Ano Novo abrem sozinhos uma vez para quem entrar no dia 25 de dezembro e no dia 1º de janeiro. O resumo do mês aparece do dia 1 ao 5, a partir de fevereiro. Veja como ficam antes.</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn-mini" data-act="previa-festa" data-f="natal">Ver o Natal</button><button class="btn-mini" data-act="previa-festa" data-f="novo">Ver o Ano Novo</button><button class="btn-mini" data-act="previa-marco">Ver um marco</button><button class="btn-mini" data-act="previa-resumomes">Ver o resumo do mês</button></div>
             </div>
             <h3 class="edit-section-title" style="margin-top:22px">Backup</h3>
             <div class="chart-card">
@@ -2947,6 +2947,27 @@ async function abrirRetrospecto() {
 async function hydrateRetroFeed() {
     const slot = document.getElementById('retroSlot');
     if (!slot || !state.session) return;
+    // resumo do mês novo: dia 1 ao 5, a partir de fevereiro de 2027 (o antigo, de um card só, saiu)
+    const ref = resumoMesRef();
+    if (!ref) { slot.innerHTML = ''; return; }
+    const st = lsGet(chaveResumoMes(ref));
+    if (st === 'x' || st === 'fim') { slot.innerHTML = ''; return; }
+    const ini = new Date(`${ref.ano}-${String(ref.mes).padStart(2, '0')}-01T00:00:00-03:00`);
+    const fim = new Date(ini); fim.setMonth(fim.getMonth() + 1);
+    let n = 0;
+    try { const { count } = await sb.from('posts').select('id', { count: 'exact', head: true }).eq('user_id', state.session.user.id).eq('kind', 'workout')
+        .gte('created_at', ini.toISOString()).lt('created_at', fim.toISOString()); n = count || 0; } catch (_) { return; }
+    const sl = document.getElementById('retroSlot'); if (!sl) return;
+    if (!n) { sl.innerHTML = ''; return; }
+    const prox = mesNome(ref.mes % 12 + 1);
+    sl.innerHTML = `<div class="ra-aviso-w"><button type="button" class="ra-aviso" data-act="resumomes-ver">
+        <span class="ra-ano">${n}</span>
+        <span class="ra-tx"><b>Seu ${mesNome(ref.mes)} no Pulso ✨</b><small class="ra-toque">${n} ${n === 1 ? 'treino' : 'treinos'} · disponível até 5 de ${prox}</small></span>
+        <span class="ra-seta">›</span></button><button type="button" class="lb-x ra-x" data-act="resumomes-x" aria-label="Fechar">×</button></div>`;
+}
+async function hydrateRetroFeedAntigo() {
+    const slot = document.getElementById('retroSlot');
+    if (!slot || !state.session) return;
     const hoje = new Date();
     if (hoje.getDate() > 3) return;
     const { ano, mes } = mesPassado();
@@ -3174,9 +3195,9 @@ document.addEventListener('click', e => {
 });
 const fmtHoras = min => { const h = Math.floor(min / 60), m = min % 60; return h ? `${h}h${m ? String(m).padStart(2, '0') : ''}` : `${m} min`; };
 // cada slide da retrospectiva é um story de verdade: o mesmo desenho na tela e no story postado
-const RS_COR = { depo: 'g1', treinos: 'g1', modalidade: 'g2', ofensiva: 'g3', forca: 'g4', ranking: 'g5', corpo: 'g6', desafio: 'g7', x1: 'g8', foto: 'g9', ftreino: 'g10', fprato: 'g2', horario: 'g11',
+const RS_COR = { mtreinos: 'g1', mconst: 'g2', mcomp: 'g4', depo: 'g1', treinos: 'g1', modalidade: 'g2', ofensiva: 'g3', forca: 'g4', ranking: 'g5', corpo: 'g6', desafio: 'g7', x1: 'g8', foto: 'g9', ftreino: 'g10', fprato: 'g2', horario: 'g11',
     dcapa: 'g7', dgrupo: 'g1', dsaude: 'g6', djornada: 'g5', dpodio: 'g7', dmomento: 'g2', dresumo: 'g7' };
-const RS_NOME = { depo: 'Depoimentos', treinos: 'Treinos', modalidade: 'Modalidade', ofensiva: 'Ofensiva', forca: 'Força', ranking: 'Ranking', corpo: 'Água e sono', desafio: 'Desafio', x1: 'X1', foto: 'Foto', ftreino: 'Treinos', fprato: 'Pratos', horario: 'Horário',
+const RS_NOME = { mtreinos: 'Treinos', mconst: 'Constância', mcomp: 'Comparação', depo: 'Depoimentos', treinos: 'Treinos', modalidade: 'Modalidade', ofensiva: 'Ofensiva', forca: 'Força', ranking: 'Ranking', corpo: 'Água e sono', desafio: 'Desafio', x1: 'X1', foto: 'Foto', ftreino: 'Treinos', fprato: 'Pratos', horario: 'Horário',
     dcapa: 'Capa', dgrupo: 'O grupo', dsaude: 'Saúde', djornada: 'Jornada', dpodio: 'Pódio', dmomento: 'Momento', dresumo: 'Resumo' };
 // slides da retrospectiva do desafio (desenhados em HTML; para fora do Pulso vira imagem pelo "print")
 const RD_SLIDES = { dcapa: 1, dgrupo: 1, dsaude: 1, djornada: 1, dpodio: 1, dmomento: 1, dresumo: 1 };
@@ -3208,6 +3229,40 @@ function tituloDesafioRetro(d, fem) {
     if (d.pos <= 10) return { rot: 'Meu melhor desafio', tit: 'Top 10', sub: `${d.pos}º lugar entre ${pessoas(d.total)}`, curto: 'Top 10' };
     return { rot: 'Meu melhor desafio', tit: 'Desafio completo', sub: `${d.dias ? `Encarei os ${d.dias} dias. ` : ''}${d.pos}º lugar entre ${pessoas(d.total)}`, curto: 'Completo' };
 }
+// ===== Resumo do mês: do dia 1 ao 5, a partir de 01/02/2027 (janeiro não tem) =====
+const MES_NOME = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const mesNome = m => MES_NOME[(Number(m) || 1) - 1];
+const mesCurto = c => `${mesNome(c.mes).slice(0, 3).toUpperCase()} ${c.ano}`;
+function resumoMesRef(d = hojeBR()) {
+    const [y, m, dd] = d.split('-').map(Number);
+    if (dd > 5 || m === 1 || d < '2027-02-01') return null;
+    return { ano: y, mes: m - 1 };
+}
+const mesAnterior = () => { const [y, m] = hojeBR().split('-').map(Number); return m === 1 ? { ano: y - 1, mes: 12 } : { ano: y, mes: m - 1 }; };
+const chaveResumoMes = ref => `pulso-resumomes-${state.session ? state.session.user.id : ''}-${ref.ano}-${ref.mes}`;
+function cardsResumoMes(r) {
+    const p = state.profile || {};
+    const eu = { id: p.id, username: p.username || '', nome: p.display_name || p.username || '', avatar: p.avatar_url || null };
+    const base = { tipo: 'retroslide', ano: r.ano, mes: r.mes, eu };
+    const capa = r.capa && r.capa.url && !ehPrivada(r.capa.url) ? r.capa.url : null;
+    const cs = [{ ...base, s: 'mtreinos', treinos: r.treinos, minutos: r.minutos, dias: r.dias, km: r.km, capa }];
+    const sem = Array.isArray(r.semanas) ? r.semanas : [];
+    if ((r.ofensiva || 0) >= 2 || sem.some(x => x.n > 0)) cs.push({ ...base, s: 'mconst', ofensiva: r.ofensiva || 0, semanas: sem });
+    if (r.ant) cs.push({ ...base, s: 'mcomp', treinos: r.treinos, dias: r.dias, agua_dia: r.agua_dia, ant: r.ant });
+    return cs;
+}
+function cardResumoMes(r) {
+    return { tipo: 'retroano', ano: r.ano, mes: r.mes, treinos: r.treinos, minutos: r.minutos, dias: r.dias, km: r.km, ofensiva: r.ofensiva, modalidade: r.modalidade,
+        pontos: r.pontos, forca: r.forca ? String(r.forca.nome || '').split(' ')[0] : null };
+}
+// comparação com o mês anterior: sempre em tom de incentivo
+function fraseComparaMes(c) {
+    const a = c.ant || {}, dt = (c.treinos || 0) - (a.treinos || 0), prox = mesNome(c.mes % 12 + 1);
+    if (!a.treinos) return `Primeiro mês com treinos registrados. Que venha ${prox}!`;
+    if (dt > 0) return `Você treinou <b>mais</b> do que em ${mesNome(a.mes || (c.mes === 1 ? 12 : c.mes - 1))}. Bora manter em ${prox}`;
+    if (dt === 0) return `Mesmo ritmo do mês anterior. Constância é tudo`;
+    return `${prox.charAt(0).toUpperCase() + prox.slice(1)} é a chance de virar o jogo`;
+}
 function retroCardsDoAno(r) {
     const p = state.profile || {};
     const eu = { id: p.id, username: p.username || '', nome: p.display_name || p.username || '', avatar: p.avatar_url || null };
@@ -3238,7 +3293,23 @@ function htmlRetroSlide(c) {
     const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
     const kg = v => br(v, Number.isInteger(Number(v)) ? 0 : 1);
     let meio = '';
-    if (c.s === 'treinos') meio = `<span class="rs-rot">Meu ${c.ano} no Pulso</span><b class="rs-big">${c.treinos || 0}</b><span class="rs-un">${c.treinos === 1 ? 'treino' : 'treinos'}</span>
+    const sinal = v => (v > 0 ? '+' : v < 0 ? '−' : '') + br(Math.abs(v), Number.isInteger(v) ? 0 : 1);
+    if (c.s === 'mtreinos') meio = `<span class="rs-rot">Meu ${mesNome(c.mes)} no Pulso</span><b class="rs-big">${c.treinos || 0}</b><span class="rs-un">${c.treinos === 1 ? 'treino' : 'treinos'}</span>
+        <p class="rs-p">${fmtHoras(c.minutos || 0)} de atividade em <b>${c.dias || 0} ${c.dias === 1 ? 'dia' : 'dias'}</b>${Number(c.km) > 0 ? `<br>${br(c.km)} km percorridos` : ''}</p>`;
+    else if (c.s === 'mconst') {
+        const sem = c.semanas || [], mx = Math.max(1, ...sem.map(x => x.n || 0)), melhor = sem.reduce((a, x) => (x.n || 0) > (a ? a.n : 0) ? x : a, null);
+        meio = `<span class="rs-rot">Minha constância</span>${c.ofensiva >= 2 ? `<b class="rs-big">${c.ofensiva}</b><span class="rs-un">dias seguidos 🔥</span>` : `<b class="rs-mid">${c.dias || 0} dias ativos</b>`}
+            <div class="rs-sem">${sem.map(x => `<i class="${melhor && x.b === melhor.b ? 'on' : ''}"><b style="height:${Math.max(6, Math.round(100 * (x.n || 0) / mx))}%"></b><small>${x.ini}</small></i>`).join('')}</div>
+            ${melhor && melhor.n ? `<p class="rs-p">Melhor semana: <b>${melhor.ini} a ${melhor.fim}</b>, com ${melhor.n} ${melhor.n === 1 ? 'treino' : 'treinos'}</p>` : ''}`;
+    }
+    else if (c.s === 'mcomp') {
+        const a = c.ant || {}, dA = Number(c.agua_dia || 0) - Number(a.agua_dia || 0);
+        const bloco = (v, rot) => `<div><b>${v}</b><small>${rot}</small></div>`;
+        meio = `<span class="rs-rot">Comparado a ${mesNome(c.mes === 1 ? 12 : c.mes - 1)}</span>
+            <div class="rs-cmp">${bloco(sinal((c.treinos || 0) - (a.treinos || 0)), 'treinos')}${bloco(sinal((c.dias || 0) - (a.dias || 0)), 'dias ativos')}${Number(c.agua_dia) || Number(a.agua_dia) ? bloco(sinal(Math.round(dA * 10) / 10) + ' L', 'água por dia') : ''}</div>
+            <p class="rs-p">${fraseComparaMes(c)}</p>`;
+    }
+    else if (c.s === 'treinos') meio = `<span class="rs-rot">Meu ${c.ano} no Pulso</span><b class="rs-big">${c.treinos || 0}</b><span class="rs-un">${c.treinos === 1 ? 'treino' : 'treinos'}</span>
         <p class="rs-p">${fmtHoras(c.minutos || 0)} de atividade em <b>${c.dias || 0} ${c.dias === 1 ? 'dia' : 'dias'}</b>${Number(c.km) > 0 ? `<br>${br(c.km)} km percorridos` : ''}</p>`;
     else if (c.s === 'modalidade') meio = `<span class="rs-rot">Minha modalidade</span><b class="rs-mid">${escapeHTML(c.modalidade || '')}</b>
         <p class="rs-p">${c.modalidade_n || 0} ${c.modalidade_n === 1 ? 'vez' : 'vezes'} no ano${c.melhor_mes ? `. Meu melhor mês foi <b>${MES[c.melhor_mes - 1]}</b>, com ${c.melhor_mes_dias} dias ativos` : ''}.</p>`;
@@ -3288,12 +3359,12 @@ function htmlRetroSlide(c) {
         : `<span class="rs-rot">Meu ${c.ano}</span><b class="rs-big">${c.treinos || 0}</b><span class="rs-un">treinos. Em ${Number(c.ano) + 1} tem mais 💪</span>`;
     if (RD_SLIDES[c.s]) { const m = htmlSlideDesafio(c); if (m) meio = m; }
     const eu = c.eu || {};
-    const capa = c.s === 'treinos' && c.capa ? c.capa : null;
+    const capa = (c.s === 'treinos' || c.s === 'mtreinos') && c.capa ? c.capa : null;
     return `<div class="rs ${RS_COR[c.s] || 'g1'}${RD_SLIDES[c.s] ? ' rd' : ''}${capa ? ' com-capa' : ''}">
         ${capa ? `<div class="rs-capa" style="background-image:url('${escapeHTML(capa)}')"></div><div class="rs-capa-v"></div>` : ''}
-        <div class="rs-topo">${avatarHTML({ id: eu.id, display_name: eu.nome, avatar_url: eu.avatar }, 'sm')}<span>@${escapeHTML(eu.username || '')}</span><small>${c.ano}</small></div>
+        <div class="rs-topo">${avatarHTML({ id: eu.id, display_name: eu.nome, avatar_url: eu.avatar }, 'sm')}<span>@${escapeHTML(eu.username || '')}</span><small>${c.mes ? mesCurto(c) : c.ano}</small></div>
         <div class="rs-meio${c.s === 'ftreino' || c.s === 'fprato' || c.s === 'depo' ? ' topo' : ''}">${meio}</div>
-        <div class="rs-pe"><span>Retrospectiva</span><b>Pulso<i>.</i></b></div>
+        <div class="rs-pe"><span>${c.mes ? 'Resumo do mês' : 'Retrospectiva'}</span><b>Pulso<i>.</i></b></div>
     </div>`;
 }
 function htmlRetroMini(c) {
@@ -3303,6 +3374,9 @@ function htmlRetroMini(c) {
     if (RD_SLIDES[c.s]) { const v = c.s === 'dcapa' ? '✨' : c.s === 'dgrupo' ? c.treinos : c.s === 'dsaude' ? '💚' : c.s === 'djornada' || c.s === 'dresumo' ? `${c.pos}º` : c.s === 'dpodio' ? '🏆' : '📸';
         return `<span class="rs-mini-r">${RD_NOMES_MINI[c.s]}</span><span class="rs-mini-n">${escapeHTML(String(v ?? ''))}</span>`; }
     if (c.s === 'depo') return `<span class="rs-mini-r">${RS_NOME[c.s]}</span><span class="rs-mini-n">💬</span>`;
+    if (c.s === 'mtreinos') return `${c.capa ? `<span class="rs-mini-img" style="background-image:url('${escapeHTML(c.capa)}')"></span>` : ''}<span class="rs-mini-r">${RS_NOME[c.s]}</span><span class="rs-mini-n">${c.treinos || 0}</span>`;
+    if (c.s === 'mconst') return `<span class="rs-mini-r">${RS_NOME[c.s]}</span><span class="rs-mini-n">${c.ofensiva >= 2 ? c.ofensiva + ' 🔥' : c.dias || 0}</span>`;
+    if (c.s === 'mcomp') { const d = (c.treinos || 0) - ((c.ant || {}).treinos || 0); return `<span class="rs-mini-r">${RS_NOME[c.s]}</span><span class="rs-mini-n">${d > 0 ? '+' + d : d < 0 ? '−' + Math.abs(d) : '='}</span>`; }
     if (c.s === 'foto') return `<span class="rs-mini-img" style="background-image:url('${escapeHTML(c.foto.url)}')"></span><span class="rs-mini-r">${RS_NOME[c.s]}</span><span class="rs-mini-n longo">${c.foto.n} ❤️</span>`;
     const v = c.s === 'treinos' ? c.treinos : c.s === 'modalidade' ? c.modalidade : c.s === 'ofensiva' ? c.ofensiva : c.s === 'forca' ? (c.forca && c.forca.nome)
         : c.s === 'corpo' ? (c.agua_l >= 1 ? `${c.agua_l} L` : `${c.sono_media}h`) : c.s === 'desafio' ? tituloDesafioRetro(c.desafios[0], c.fem).curto
@@ -3753,7 +3827,7 @@ async function publicarRetroStories(cards, musica = null, silencioso = false) {
 }
 function escolherRetroStories(r, cards, aoFechar, musica = null) {
     cards = cards.filter(c => c.s !== 'depo');   // depoimentos ficam só na retrospectiva, não entram para compartilhar
-    const resumo = cardResumoRetro(r);
+    const resumo = r.mes ? cardResumoMes(r) : cardResumoRetro(r);
     const marcados = new Set(cards.map((_, k) => k).filter(k => cards[k].s !== 'depo'));   // depoimentos: a pessoa marca se quiser
     let comResumo = true, comMusica = !!musica;
     const onde = { story: true, feed: false, fora: false };
@@ -3762,7 +3836,7 @@ function escolherRetroStories(r, cards, aoFechar, musica = null) {
     let preT = null;
     const preaquecer = () => { if (!onde.fora) return; clearTimeout(preT); preT = setTimeout(() => { const esc = cards.filter((_, i) => marcados.has(i)); const l = comResumo ? [...esc, resumo] : esc; if (l.length) prepararForaRetro(l, r); }, 1200); };
     const { f, fechar } = x1Folha(`<div class="rs-esc">
-        <b class="rs-esc-t">Compartilhar retrospectiva</b>
+        <b class="rs-esc-t">${r.mes ? 'Compartilhar resumo do mês' : 'Compartilhar retrospectiva'}</b>
         <p class="rs-esc-s">Escolha o que vai e onde publicar.</p>
         <div class="rs-sec">O que vai</div>
         <div class="rs-grade${cards.length > 6 ? ' rs-grade4' : ''}">${cards.map((c, k) => `<button type="button" class="rs-mini ${RS_COR[c.s]}${marcados.has(k) ? ' on' : ''}" data-rs="${k}"><span class="rs-ck"></span>${htmlRetroMini(c)}</button>`).join('')}
@@ -3774,7 +3848,7 @@ function escolherRetroStories(r, cards, aoFechar, musica = null) {
             <button type="button" data-onde="feed">${ICO_ONDE.feed}Feed<small>no Pulso</small></button>
             <button type="button" data-onde="fora">${ICO_ONDE.fora}Instagram<small>e WhatsApp</small></button>
         </div>
-        <input class="rs-leg hidden" id="rsLegenda" maxlength="300" value="Minha retrospectiva ${r.ano} no Pulso 💚" placeholder="Legenda do post, se quiser">
+        <input class="rs-leg hidden" id="rsLegenda" maxlength="300" value="${r.mes ? `Meu ${mesNome(r.mes)} no Pulso 💚` : `Minha retrospectiva ${r.ano} no Pulso 💚`}" placeholder="Legenda do post, se quiser">
         <button type="button" class="rs-esc-ok" data-rs="ok"></button>
         <p class="rs-esc-dica"></p>
     </div>`, 'rsEscolha');
@@ -3794,7 +3868,7 @@ function escolherRetroStories(r, cards, aoFechar, musica = null) {
         f.querySelectorAll('[data-onde]').forEach(x => x.classList.toggle('on', !!onde[x.dataset.onde]));
         f.querySelector('#rsLegenda').classList.toggle('hidden', !onde.feed);
         f.querySelector('.rs-esc-dica').textContent = onde.fora ? 'Instagram vai em vídeo; WhatsApp, em imagens. A música fica só no Pulso.'
-            : onde.feed ? 'No feed vira um post só, em carrossel. Um por ano: se postar de novo, troca o anterior.'
+            : onde.feed ? `No feed vira um post só, em carrossel. Um por ${r.mes ? 'mês' : 'ano'}: se postar de novo, troca o anterior.`
             : 'O resumo com tudo junto sempre vai no final.';
     };
     pintar();
@@ -3821,13 +3895,17 @@ function escolherRetroStories(r, cards, aoFechar, musica = null) {
     });
 }
 // post da retrospectiva no feed: um só, em carrossel (um por ano: o novo troca o anterior)
-async function publicarRetroFeed(lista, musica, legenda, ano) {
+async function publicarRetroFeed(lista, musica, legenda, ano, mes = null) {
     const uid = state.session.user.id, p = state.profile || {};
     const eu = { id: p.id, username: p.username || '', nome: p.display_name || p.username || '', avatar: p.avatar_url || null };
     const cards = lista.map(c => c.tipo === 'retroano' ? { ...c, eu } : c);
-    try { await sb.from('posts').delete().eq('user_id', uid).eq('kind', 'text').eq('meta->retro->>ano', String(ano)); } catch (_) {}
+    try {
+        let q = sb.from('posts').delete().eq('user_id', uid).eq('kind', 'text').eq('meta->retro->>ano', String(ano));
+        q = mes ? q.eq('meta->retro->>mes', String(mes)) : q.is('meta->retro->mes', null);
+        await q;
+    } catch (_) {}
     const vis = ['public', 'followers', 'private'].includes(state.composerPrivacy) ? state.composerPrivacy : 'followers';
-    const meta = { retro: { ano, cards } };
+    const meta = { retro: mes ? { ano, mes, cards } : { ano, cards } };
     if (musica && musica.id) meta.musica = { id: musica.id, titulo: musica.titulo, artista: musica.artista, capa: musica.capa || '', ini: Math.round((Number(musica.ini) || 0) * 2) / 2, dur: 30 };
     const { error } = await sb.from('posts').insert({ user_id: uid, kind: 'text', caption: legenda || null, visibility: vis, is_public: vis === 'public', in_feed: true, meta });
     if (error) { toast(msgErro(error), 'err'); return false; }
@@ -3895,7 +3973,7 @@ async function desenharRetroSlide(c) {
     const cor = resumo ? 'g1' : (RS_COR[c.s] || 'g1');
     const [rgb, alfa, destaque, grad] = RS_PALETA[cor] || RS_PALETA.g1;
     // fundo: escuro, brilho da cor e pontinhos (na capa com foto: a foto escurecida)
-    const imCapa = !resumo && c.s === 'treinos' && c.capa ? await carregarImgRetro(c.capa) : null;
+    const imCapa = !resumo && (c.s === 'treinos' || c.s === 'mtreinos') && c.capa ? await carregarImgRetro(c.capa) : null;
     g.fillStyle = '#07090A'; g.fillRect(0, 0, W, H);
     if (imCapa) {
         const sc = Math.max(W / imCapa.width, H / imCapa.height);
@@ -3919,7 +3997,7 @@ async function desenharRetroSlide(c) {
     const eu = c.eu || {};
     g.textBaseline = 'alphabetic';
     g.font = `700 38px ${RV_FONTE}`; g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText('@' + (eu.username || (state.profile || {}).username || ''), 72, 150);
-    g.font = `700 32px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.65)'; g.textAlign = 'right'; g.fillText(String(c.ano || '').split('').join(' '), W - 72, 150);
+    g.font = `700 32px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.65)'; g.textAlign = 'right'; g.fillText(c.mes ? mesCurto(c) : String(c.ano || '').split('').join(' '), W - 72, 150);
     g.font = `500 34px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.62)'; g.textAlign = 'left'; g.fillText('Faça a sua no app Pulso.', 72, H - 110);
     g.font = `800 60px ${RV_FONTE}`; g.textAlign = 'right'; const pw = g.measureText('.').width;
     g.fillStyle = '#10B981'; g.fillText('.', W - 72, H - 106); g.fillStyle = '#fff'; g.fillText('Pulso', W - 72 - pw, H - 106);
@@ -3939,10 +4017,10 @@ async function desenharRetroSlide(c) {
     if (c.s === 'depo') await Promise.all((c.deps || []).map(async (d, k) => { if (d.avatar) imgs['d' + k] = await carregarImgRetro(d.avatar); }));
     if (resumo) {
         const MESN = MES;
-        rot(`Meu ${c.ano} no Pulso`); big(c.treinos || 0, 260); un(c.treinos === 1 ? 'treino' : 'treinos');
+        rot(c.mes ? `Meu ${mesNome(c.mes)} no Pulso` : `Meu ${c.ano} no Pulso`); big(c.treinos || 0, 260); un(c.treinos === 1 ? 'treino' : 'treinos');
         B.push({ h: 170, d: y => { const st = [[fmtHoras(c.minutos || 0), 'ativo'], [String(c.dias || 0), 'dias'], [Number(c.km) > 0 ? br(c.km, Number.isInteger(Number(c.km)) ? 0 : 1) : String(c.ofensiva || 0), Number(c.km) > 0 ? 'km' : 'ofensiva']];
             st.forEach(([v, l], k) => { const x = cx + (k - 1) * 290; g.font = `800 76px ${RV_FONTE}`; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(v, x, y + 90); g.font = `500 34px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText(l, x, y + 140); }); } });
-        const lins = [['Modalidade', c.modalidade || ''], ['Melhor mês', c.melhor_mes ? MESN[c.melhor_mes - 1] : ''], ['Maior ofensiva', c.ofensiva ? `${c.ofensiva} dias` : ''],
+        const lins = [['Modalidade', c.modalidade || ''], c.mes ? ['Pontos no mês', c.pontos ? numBR(c.pontos) : ''] : ['Melhor mês', c.melhor_mes ? MESN[c.melhor_mes - 1] : ''], ['Maior ofensiva', c.ofensiva ? `${c.ofensiva} dias` : ''],
             ['Recorde', c.recorde && c.recorde.kg ? `${br(c.recorde.kg, Number.isInteger(Number(c.recorde.kg)) ? 0 : 1)} kg no ${c.recorde.ex || ''}` : ''],
             c.horario ? ['Horário', c.horario] : ['Mais me deu força', c.forca ? c.forca + ' 💚' : '']].filter(l => l[1]);
         B.push({ h: 30 + lins.length * 96, d: y => lins.forEach(([a, v], k) => { const yy = y + 30 + k * 96;
@@ -3951,7 +4029,28 @@ async function desenharRetroSlide(c) {
             g.font = `700 42px ${RV_FONTE}`; g.fillStyle = '#fff'; g.textAlign = 'right'; g.fillText(v, W - 110, yy + 64); }) });
         if (c.percentil >= 50) B.push({ h: 150, d: y => { const t = `Top ${Math.max(1, 100 - c.percentil)}% do Pulso`; g.font = `700 42px ${RV_FONTE}`; const w = g.measureText(t).width + 80;
             rvRet(g, cx - w / 2, y + 50, w, 84, 42); g.strokeStyle = destaque; g.lineWidth = 3; g.stroke(); g.fillStyle = destaque; g.textAlign = 'center'; g.fillText(t, cx, y + 107); } });
-    } else if (c.s === 'treinos') { rot(`Meu ${c.ano} no Pulso`); big(c.treinos || 0); un(c.treinos === 1 ? 'treino' : 'treinos'); par(`${fmtHoras(c.minutos || 0)} de atividade em **${c.dias || 0} ${c.dias === 1 ? 'dia' : 'dias'}**`); if (Number(c.km) > 0) B.push({ h: 80, d: y => { g.font = `400 44px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.74)'; g.textAlign = 'center'; g.fillText(`${br(c.km)} km percorridos`, cx, y + 42); } }); }
+    } else if (c.s === 'mtreinos') { rot(`Meu ${mesNome(c.mes)} no Pulso`); big(c.treinos || 0); un(c.treinos === 1 ? 'treino' : 'treinos'); par(`${fmtHoras(c.minutos || 0)} de atividade em **${c.dias || 0} ${c.dias === 1 ? 'dia' : 'dias'}**`); if (Number(c.km) > 0) B.push({ h: 80, d: y => { g.font = `400 44px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.74)'; g.textAlign = 'center'; g.fillText(`${br(c.km)} km percorridos`, cx, y + 42); } }); }
+    else if (c.s === 'mconst') {
+        rot('Minha constância');
+        if (c.ofensiva >= 2) { big(c.ofensiva); un('dias seguidos 🔥'); } else mid(`${c.dias || 0} dias ativos`, 110);
+        const sem = c.semanas || [], mx = Math.max(1, ...sem.map(x => x.n || 0)), melhor = sem.reduce((a, x) => (x.n || 0) > (a ? a.n : 0) ? x : a, null);
+        B.push({ h: 330, d: y => { const bw = 96, gap = 34, tot = sem.length * bw + (sem.length - 1) * gap, x0 = cx - tot / 2;
+            sem.forEach((x, k) => { const xx = x0 + k * (bw + gap), hh = 220, hb = Math.max(14, Math.round(hh * (x.n || 0) / mx));
+                rvRet(g, xx, y + 40, bw, hh, 18); g.fillStyle = 'rgba(255,255,255,.1)'; g.fill();
+                rvRet(g, xx, y + 40 + hh - hb, bw, hb, 18); g.fillStyle = melhor && x.b === melhor.b ? destaque : `rgba(${rgb},.55)`; g.fill();
+                g.font = `600 32px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.6)'; g.textAlign = 'center'; g.fillText(String(x.ini), xx + bw / 2, y + 40 + hh + 50); }); } });
+        if (melhor && melhor.n) par(`Melhor semana: **${melhor.ini} a ${melhor.fim}**, com ${melhor.n} ${melhor.n === 1 ? 'treino' : 'treinos'}`);
+    }
+    else if (c.s === 'mcomp') {
+        const a = c.ant || {}, sinal = v => (v > 0 ? '+' : v < 0 ? '−' : '') + br(Math.abs(v), Number.isInteger(v) ? 0 : 1);
+        rot(`Comparado a ${mesNome(c.mes === 1 ? 12 : c.mes - 1)}`);
+        const itens = [[sinal((c.treinos || 0) - (a.treinos || 0)), 'treinos'], [sinal((c.dias || 0) - (a.dias || 0)), 'dias ativos']];
+        if (Number(c.agua_dia) || Number(a.agua_dia)) itens.push([sinal(Math.round((Number(c.agua_dia || 0) - Number(a.agua_dia || 0)) * 10) / 10) + ' L', 'água por dia']);
+        B.push({ h: 260, d: y => itens.forEach(([v, l], k) => { const x = cx + (k - (itens.length - 1) / 2) * 300;
+            rvGradTexto(g, v, x, y + 150, 120, grad); g.font = `500 38px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.65)'; g.textAlign = 'center'; g.fillText(l, x, y + 220); }) });
+        par(fraseComparaMes(c).replace(/<b>|<\/b>/g, '**'));
+    }
+    else if (c.s === 'treinos') { rot(`Meu ${c.ano} no Pulso`); big(c.treinos || 0); un(c.treinos === 1 ? 'treino' : 'treinos'); par(`${fmtHoras(c.minutos || 0)} de atividade em **${c.dias || 0} ${c.dias === 1 ? 'dia' : 'dias'}**`); if (Number(c.km) > 0) B.push({ h: 80, d: y => { g.font = `400 44px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.74)'; g.textAlign = 'center'; g.fillText(`${br(c.km)} km percorridos`, cx, y + 42); } }); }
     else if (c.s === 'modalidade') { rot('Minha modalidade'); mid(c.modalidade || '', 140); par(`${c.modalidade_n || 0} ${c.modalidade_n === 1 ? 'vez' : 'vezes'} no ano${c.melhor_mes ? `. Meu melhor mês foi **${MES[c.melhor_mes - 1]}**, com ${c.melhor_mes_dias} dias ativos` : ''}.`); }
     else if (c.s === 'ofensiva') { rot('Maior ofensiva'); big(c.ofensiva || 0); un(c.ofensiva === 1 ? 'dia' : 'dias seguidos 🔥'); if (c.recorde && c.recorde.kg) par(`Recorde de carga: **${br(c.recorde.kg, Number.isInteger(Number(c.recorde.kg)) ? 0 : 1)} kg** no ${String(c.recorde.ex || '').toLowerCase()}`); }
     else if (c.s === 'corpo') {
@@ -4332,18 +4431,21 @@ async function executarRetro(o) {
     if (o.feed) passos.push({ k: 'fd', t: 'Post no feed' });
     const feitos = [];
     if (passos.length) {
-        const pintar = (agora) => { corpo.innerHTML = `<h4>Publicando sua retrospectiva</h4><p class="rf-sub">Deixe o app aberto, leva uns segundos.</p>
+        const pintar = (agora) => { corpo.innerHTML = `<h4>${o.r.mes ? 'Publicando seu resumo do mês' : 'Publicando sua retrospectiva'}</h4><p class="rf-sub">Deixe o app aberto, leva uns segundos.</p>
             ${passos.map(ps => `<div class="rf-passo ${feitos.includes(ps.k) ? 'ok' : ps.k === agora ? 'agora' : 'dep'}"><i>${feitos.includes(ps.k) ? '✓' : ''}</i>${ps.t}</div>`).join('')}`; };
         let falhou = false;
         for (const ps of passos) {
             pintar(ps.k);
-            const ok = ps.k === 'st' ? await publicarRetroStories(o.lista, o.musica, true) : await publicarRetroFeed(o.lista, o.musica, o.legenda, o.r.ano);
+            const ok = ps.k === 'st' ? await publicarRetroStories(o.lista, o.musica, true) : await publicarRetroFeed(o.lista, o.musica, o.legenda, o.r.ano, o.r.mes || null);
             if (!ok) { falhou = true; break; }
             feitos.push(ps.k); pintar(null);
         }
         if (falhou) { pv.querySelector('.rf-x').classList.remove('hidden'); corpo.insertAdjacentHTML('beforeend', '<p class="rf-erro">Não deu para terminar. Confira sua internet e tente de novo.</p>'); return; }
-        lsSet(`pulso-retroano-postou-${state.session.user.id}-${retroAnoAtual()}`, '1');
-        if (!(state.profile && state.profile.is_admin)) { const sl = document.getElementById('retroAnoSlot'); if (sl) sl.innerHTML = ''; }
+        if (o.r.mes) { lsSet(chaveResumoMes(o.r), 'fim'); const sl = document.getElementById('retroSlot'); if (sl) sl.innerHTML = ''; evento('resumomes_postou', { mes: o.r.mes }); }
+        else {
+            lsSet(`pulso-retroano-postou-${state.session.user.id}-${retroAnoAtual()}`, '1');
+            if (!(state.profile && state.profile.is_admin)) { const sl = document.getElementById('retroAnoSlot'); if (sl) sl.innerHTML = ''; }
+        }
     }
     const txtFeito = o.story && o.feed ? 'Publicado no story e no feed do Pulso' : o.story ? 'Publicado no story do Pulso' : o.feed ? 'Publicado no feed do Pulso' : '';
     if (!o.fora) {
@@ -4400,9 +4502,9 @@ function cardResumoRetro(r) {
 function htmlResumoSlide(card) {
     const p = card.eu ? { id: card.eu.id, username: card.eu.username, display_name: card.eu.nome, avatar_url: card.eu.avatar } : (state.profile || {});
     return `<div class="rs g1 rs-resumo">
-        <div class="rs-topo">${avatarHTML(p, 'sm')}<span>@${escapeHTML(p.username || '')}</span><small>${card.ano}</small></div>
+        <div class="rs-topo">${avatarHTML(p, 'sm')}<span>@${escapeHTML(p.username || '')}</span><small>${card.mes ? mesCurto(card) : card.ano}</small></div>
         <div class="rs-meio">${htmlCardStory({ card })}</div>
-        <div class="rs-pe"><span>Retrospectiva</span><b>Pulso<i>.</i></b></div>
+        <div class="rs-pe"><span>${card.mes ? 'Resumo do mês' : 'Retrospectiva'}</span><b>Pulso<i>.</i></b></div>
     </div>`;
 }
 // Na primeira vez que a pessoa abre o app depois do lançamento: tela "chegou" (o toque libera a música no iPhone)
@@ -4476,26 +4578,27 @@ function talvezConvitePushRetro() {
         });
     });
 }
-async function abrirRetroAno() {
+async function abrirRetroAno(mesRef = null) {
     tocadorMusica.liberar();   // no iPhone o som precisa ser liberado no toque
-    if (state.session && retroAnoPublica()) { lsSet(chaveRetroVezes(), String((parseInt(lsGet(chaveRetroVezes()) || '0', 10) || 0) + 1)); }
+    if (!mesRef && state.session && retroAnoPublica()) { lsSet(chaveRetroVezes(), String((parseInt(lsGet(chaveRetroVezes()) || '0', 10) || 0) + 1)); }
     const old = document.getElementById('raTela'); if (old) old.remove();
     const tela = document.createElement('div');
     tela.id = 'raTela'; tela.className = 'ra-tela';
     tela.innerHTML = '<div class="spinner"></div>';
     document.body.appendChild(tela);
     document.body.style.overflow = 'hidden';
-    const fecharTela = () => { clearTimeout(tela._t); tela.remove(); document.body.style.overflow = ''; tocadorMusica.parar('retro'); hydrateRetroAno(); setTimeout(talvezConvitePushRetro, 700); };
+    const fecharTela = () => { clearTimeout(tela._t); tela.remove(); document.body.style.overflow = ''; tocadorMusica.parar('retro');
+        if (mesRef) hydrateRetroFeed(); else { hydrateRetroAno(); setTimeout(talvezConvitePushRetro, 700); } };
     let r = null;
-    try { const { data } = await sb.rpc('retro_ano', { ano: retroAnoAtual() }); r = data; } catch (_) {}
+    try { const { data } = mesRef ? await sb.rpc('resumo_mes', { p_ano: mesRef.ano, p_mes: mesRef.mes }) : await sb.rpc('retro_ano', { ano: retroAnoAtual() }); r = data; } catch (_) {}
     if (!document.getElementById('raTela')) return;
     if (!r || !r.treinos) {
-        tela.innerHTML = `<button class="rt-fechar" aria-label="Fechar">×</button><div class="ra-vazio"><b>Ainda não tem treinos em ${retroAnoAtual()}</b><small>Registre o primeiro e a sua retrospectiva começa a ganhar forma.</small></div>`;
+        tela.innerHTML = `<button class="rt-fechar" aria-label="Fechar">×</button><div class="ra-vazio"><b>Ainda não tem treinos em ${mesRef ? mesNome(mesRef.mes) : retroAnoAtual()}</b><small>${mesRef ? 'Registre treinos neste mês e o próximo resumo é seu.' : 'Registre o primeiro e a sua retrospectiva começa a ganhar forma.'}</small></div>`;
         tela.querySelector('.rt-fechar').onclick = fecharTela; return;
     }
-    state.retroAno = r;
-    evento('retroano_abriu');
-    const cards = retroCardsDoAno(r), resumo = cardResumoRetro(r);
+    if (!mesRef) state.retroAno = r;
+    evento(mesRef ? 'resumomes_abriu' : 'retroano_abriu', mesRef ? { mes: mesRef.mes } : {});
+    const cards = mesRef ? cardsResumoMes(r) : retroCardsDoAno(r), resumo = mesRef ? cardResumoMes(r) : cardResumoRetro(r);
     const total = cards.length + 1;   // + o Resumo no fim
     const DUR = 5200;
     let i = 0, parado = false, musica = null, mudo = lsGet('pulso-retro-mudo') === '1';
@@ -6641,6 +6744,10 @@ async function renderNotifications() {
             emo = '📣'; texto = `<b>${quem}</b> te marcou no story`
                 + `<span class="nt-acoes"><button class="btn-mini" data-act="repost-mencao" data-uid="${n.actor_id}" data-user="${escapeHTML(n.actor_username || '')}" data-meta="${encodeURIComponent(JSON.stringify(m))}">Repostar no seu story</button></span>`;
             act = '';
+        } else if (n.kind === 'resumo_mes') {
+            const m = n.meta || {};
+            emo = '✨'; texto = `<b>Seu ${mesNome(m.mes)} no Pulso chegou.</b> Toque para assistir. Fica disponível até o dia 5.`;
+            act = ` data-act="resumomes-ver"`;
         } else if (n.kind === 'aniversario_amigo') {
             const hojeN = new Date(n.created_at).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }) === hojeBR();
             emo = '🎂'; texto = `${hojeN ? 'Hoje é' : 'Foi'} aniversário de <b>${quem}</b>`
@@ -7515,7 +7622,7 @@ function gridThumb(p) {
     const fix = p.pinned_at ? ' fixado' : '';
     if (p.meta && p.meta.retro && Array.isArray(p.meta.retro.cards) && p.meta.retro.cards.length) {
         const c0 = p.meta.retro.cards.find(c => c.tipo === 'retroslide') || p.meta.retro.cards[0];
-        return `<div class="grid-item${fix}" data-act="view-post" data-id="${p.id}"><div class="gt-retro rs-mini ${c0.tipo === 'retroslide' ? (RS_COR[c0.s] || 'g1') : 'g1'}">${c0.tipo === 'retroslide' ? htmlRetroMini(c0) : '<span class="rs-mini-r">Retrospectiva</span>'}<span class="gt-retro-ano">✨ ${escapeHTML(String(p.meta.retro.ano || ''))}</span></div></div>`;
+        return `<div class="grid-item${fix}" data-act="view-post" data-id="${p.id}"><div class="gt-retro rs-mini ${c0.tipo === 'retroslide' ? (RS_COR[c0.s] || 'g1') : 'g1'}">${c0.tipo === 'retroslide' ? htmlRetroMini(c0) : '<span class="rs-mini-r">Retrospectiva</span>'}<span class="gt-retro-ano">✨ ${p.meta.retro.mes ? escapeHTML(mesNome(p.meta.retro.mes).slice(0, 3)) : escapeHTML(String(p.meta.retro.ano || ''))}</span></div></div>`;
     }
     if (p.meta && p.meta.novidade && (p.meta.novidade.slides || []).length) {
         const s0 = p.meta.novidade.slides[0];
@@ -9711,7 +9818,7 @@ function renderPost(p) {
     // Com foto: legenda vai embaixo, depois das ações (igual Instagram). Sem foto: o texto é o post.
     let legendaBaixo = '';
     const ehRetro = p.kind === 'text' && p.meta && p.meta.retro && Array.isArray(p.meta.retro.cards) && p.meta.retro.cards.length;
-    if (ehRetro) badge = `<div class="rf-tag"><i>✨</i>Retrospectiva ${escapeHTML(String(p.meta.retro.ano || ''))}</div>`;
+    if (ehRetro) badge = `<div class="rf-tag"><i>✨</i>${p.meta.retro.mes ? `Resumo de ${mesNome(p.meta.retro.mes)}` : `Retrospectiva ${escapeHTML(String(p.meta.retro.ano || ''))}`}</div>`;
     if (p.caption) {
         const longa = p.caption.length > 160 || (p.caption.match(/\n/g) || []).length > 2;
         const mais = longa ? '<button class="caption-mais" data-act="caption-mais">mais</button>' : '';
@@ -20319,6 +20426,15 @@ document.addEventListener('click', async e => {
         btn.setAttribute('aria-checked', on); btn.querySelector('.cfg-switch').classList.toggle('on', on);
         const { error } = await sb.from('profiles').update({ prontidao_ligada: on }).eq('id', state.session.user.id);
         if (error) { state.profile.prontidao_ligada = !on; btn.querySelector('.cfg-switch').classList.toggle('on', !on); toast(msgErro(error), 'err'); }
+    } else if (act === 'resumomes-x') {
+        const ref = resumoMesRef(); if (ref) lsSet(chaveResumoMes(ref), 'x');
+        const sl = document.getElementById('retroSlot'); if (sl) sl.innerHTML = '';
+        evento('resumomes_x', {});
+    } else if (act === 'resumomes-ver') {
+        const ref = resumoMesRef();
+        if (ref) abrirRetroAno(ref); else toast('O resumo fica disponível só do dia 1 ao 5 de cada mês', 'ok');
+    } else if (act === 'previa-resumomes') {
+        abrirRetroAno(mesAnterior());
     } else if (act === 'retro-ver') {
         abrirRetrospecto();
     } else if (act === 'retro-fechar') {
@@ -21540,12 +21656,12 @@ function htmlCardStory(st, comFoto) {
         const MESN = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
         const lin = (r, v) => v ? `<div class="ra-cs-l"><span>${r}</span><b>${v}</b></div>` : '';
         return `<div class="card-story retroano${comFoto ? ' sobre-foto' : ''}">
-            <small class="cs-rot">Meu ${c.ano} no Pulso</small>
+            <small class="cs-rot">Meu ${c.mes ? mesNome(c.mes) : c.ano} no Pulso</small>
             <h2 class="ra-cs-big">${c.treinos || 0}<small>treinos</small></h2>
             <div class="cs-stats"><div><b>${fmtHoras(c.minutos || 0)}</b><small>ativo</small></div><div><b>${c.dias || 0}</b><small>dias</small></div><div><b>${Number(c.km) > 0 ? br(c.km, Number.isInteger(Number(c.km)) ? 0 : 1) : (c.ofensiva || 0)}</b><small>${Number(c.km) > 0 ? 'km' : 'seguidos'}</small></div></div>
             <div class="ra-cs-lista">
                 ${lin('Modalidade', c.modalidade ? escapeHTML(c.modalidade) : '')}
-                ${lin('Melhor mês', c.melhor_mes ? MESN[c.melhor_mes - 1] : '')}
+                ${c.mes ? lin('Pontos no mês', c.pontos ? numBR(c.pontos) : '') : lin('Melhor mês', c.melhor_mes ? MESN[c.melhor_mes - 1] : '')}
                 ${lin('Maior ofensiva', c.ofensiva ? `${c.ofensiva} dias` : '')}
                 ${lin('Recorde', c.recorde && c.recorde.kg ? `${br(c.recorde.kg, Number.isInteger(Number(c.recorde.kg)) ? 0 : 1)} kg no ${escapeHTML(c.recorde.ex || '')}` : '')}
                 ${c.horario ? lin('Horário', escapeHTML(c.horario)) : lin('Mais me deu força', c.forca ? escapeHTML(c.forca) + ' 💚' : '')}
@@ -26428,6 +26544,7 @@ async function bootInterno() {
     if (ap && ap.tela === 'treino' && trGet()) setTimeout(() => abrirTreinoVivo(), 300);
     if (ap && ap.tela === 'semana') setTimeout(() => abrirSemana(), 400);
     if (ap && ap.tela === 'retroano') setTimeout(() => abrirRetroAno(), 600);
+    if (ap && ap.tela === 'resumomes') setTimeout(() => { const ref = resumoMesRef(); if (ref) abrirRetroAno(ref); else toast('O resumo fica disponível só do dia 1 ao 5 de cada mês', 'ok'); }, 600);
     if (ap && ap.tela === 'pedidos') setTimeout(() => abrirTelaPedidos(() => { updateNotifBadge(); hydratePedidosFeed(); }), 600);
     if (ap && ap.tela === 'treinar' && ap.id) setTimeout(() => abrirModoTreino({ a: 'Musculação', g: [ap.id] }), 400);
     if (ap && ap.tela === 'agua') setTimeout(() => { limparComposer(); setComposerKind('water'); abrirComposer(); }, 350);

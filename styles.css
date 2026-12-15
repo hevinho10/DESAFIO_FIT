@@ -8338,3 +8338,15 @@ img.foto-falhou{ opacity:0; }
 .dep-ocultos .dep-item{ opacity:.75; }
 .dep-mostrar{ margin-left:auto; }
 .cfg-txt small{ display:block; margin-top:2px; font-size:calc(12px * var(--fs, 1)); font-weight:400; color:var(--ink-dim); line-height:1.35; }
+
+/* ===== Resumo do mês ===== */
+#retroSlot .ra-aviso{ width:100%; margin:4px 0 12px; }
+.rs-sem{ display:flex; justify-content:center; gap:10px; margin-top:18px; height:110px; }
+.rs-sem i{ position:relative; width:30px; height:84px; border-radius:8px; background:rgba(255,255,255,.1); display:flex; align-items:flex-end; overflow:visible; }
+.rs-sem i b{ display:block; width:100%; border-radius:8px; background:var(--rs-c); opacity:.45; }
+.rs-sem i.on b{ opacity:1; box-shadow:0 0 16px var(--rs-c); }
+.rs-sem i small{ position:absolute; left:0; right:0; bottom:-20px; text-align:center; font-size:calc(11px * var(--fs, 1)); color:rgba(255,255,255,.6); font-style:normal; }
+.rs-cmp{ display:flex; justify-content:center; gap:22px; margin-top:16px; }
+.rs-cmp div{ display:flex; flex-direction:column; align-items:center; }
+.rs-cmp b{ font-size:calc(34px * var(--fs, 1)); font-weight:800; letter-spacing:-.02em; background:var(--rs-t); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.rs-cmp small{ font-size:calc(12px * var(--fs, 1)); color:rgba(255,255,255,.65); margin-top:2px; }
