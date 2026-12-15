@@ -1,6 +1,6 @@
 // cartões do topo do feed que dependem do momento: não entram na foto salva do feed
 // ---- Topo do feed: no máximo 2 avisos por vez; ao fechar um, o próximo da fila aparece ----
-const ORDEM_AVISOS_FEED = ['pedidosSlot', 'depoSlot', 'convDesSlot', 'retroAnoSlot', 'fimDesSlot', 'desafioSlot', 'anivSlot', 'conviteSlot', 'prontSlot', 'retroSlot', 'semanaSlot', 'lembrancaSlot', 'resumoSlot'];
+const ORDEM_AVISOS_FEED = ['pedidosSlot', 'depoSlot', 'convDesSlot', 'retroAnoSlot', 'fimDesSlot', 'desafioSlot', 'anivSlot', 'conviteSlot', 'quaseSlot', 'prontSlot', 'retroSlot', 'semanaSlot', 'lembrancaSlot', 'resumoSlot'];
 const MAX_AVISOS_FEED = 2;
 function limitarAvisosFeed() {
     let n = 0;
@@ -19,11 +19,11 @@ function vigiarAvisosFeed() {
     ORDEM_AVISOS_FEED.forEach(id => { const el = document.getElementById(id); if (el) avisosObs.observe(el, { childList: true, subtree: true, characterData: true }); });
     limitarAvisosFeed();
 }
-const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'depoSlot', 'convDesSlot', 'foraSlot', 'fimDesSlot'];
+const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'depoSlot', 'quaseSlot', 'convDesSlot', 'foraSlot', 'fimDesSlot'];
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261378';
+const APP_VERSAO = '20261379';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -1460,6 +1460,11 @@ async function renderAdmin() {
             <div class="chart-card">
                 <p class="faixa-txt" style="margin-top:0">Aparece para todo mundo de 15 de dezembro, às 12:30, até 2 de janeiro. Aqui você vê a sua antes, e pode ligar o cartão no seu feed para conferir como fica.</p>
                 <button class="btn-mini" data-ra="previa" style="margin-top:12px">${lsGet('pulso-retroano-previa') === '1' ? 'Desligar prévia no meu feed' : 'Ver prévia agora'}</button>
+            </div>
+            <h3 class="edit-section-title" style="margin-top:22px">Natal e Ano Novo</h3>
+            <div class="chart-card">
+                <p class="faixa-txt" style="margin-top:0">Abrem sozinhas uma vez para quem entrar no app no dia 25 de dezembro e no dia 1º de janeiro. Veja como ficam antes.</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn-mini" data-act="previa-festa" data-f="natal">Ver o Natal</button><button class="btn-mini" data-act="previa-festa" data-f="novo">Ver o Ano Novo</button><button class="btn-mini" data-act="previa-marco">Ver um marco</button></div>
             </div>
             <h3 class="edit-section-title" style="margin-top:22px">Backup</h3>
             <div class="chart-card">
@@ -4386,7 +4391,7 @@ function talvezIntroRetroAno() {
     clearTimeout(talvezIntroRetroAno._t);
     talvezIntroRetroAno._t = setTimeout(() => {
         if (lsGet(chave) || document.getElementById('raTela') || document.getElementById('raIntro')) return;
-        if (document.querySelector('.sheet.on, .x1-veu, .rt-tela, .story-viewer.on')) { talvezIntroRetroAno(); return; }   // espera o que estiver aberto
+        if (document.querySelector('.sheet.on, .x1-veu, .rt-tela, .story-viewer.on, #festaTela, #marcoTela') || festaPendente()) { talvezIntroRetroAno(); return; }   // espera o que estiver aberto
         lsSet(chave, '1');
         const ano = retroAnoAtual();
         const el = document.createElement('div');
@@ -6614,6 +6619,15 @@ async function renderNotifications() {
             emo = '📣'; texto = `<b>${quem}</b> te marcou no story`
                 + `<span class="nt-acoes"><button class="btn-mini" data-act="repost-mencao" data-uid="${n.actor_id}" data-user="${escapeHTML(n.actor_username || '')}" data-meta="${encodeURIComponent(JSON.stringify(m))}">Repostar no seu story</button></span>`;
             act = '';
+        } else if (n.kind === 'marco_amigo') {
+            const m = n.meta || {}, inf = infoMarco({ code: m.code || '' }) || {};
+            emo = inf.ic || '🏅'; texto = `<b>${quem}</b> ${escapeHTML(m.txt || 'bateu um marco no Pulso')} ${inf.ic || ''}`
+                + `<span class="nt-acoes"><button class="btn-mini" data-act="aplaudir-marco" data-uid="${n.actor_id}" data-code="${escapeHTML(m.code || '')}">👏 Aplaudir</button></span>`;
+            act = ` data-act="view-user" data-uid="${n.actor_id}"`;
+        } else if (n.kind === 'aplauso_marco') {
+            const m = n.meta || {}, inf = infoMarco({ code: m.code || '' }) || {};
+            emo = '👏'; texto = `<b>${quem}</b> aplaudiu o seu marco${inf.amigo ? `: ${escapeHTML(inf.amigo)}` : ''}`;
+            act = ` data-act="view-user" data-uid="${n.actor_id}"`;
         } else if (n.kind === 'story_curtido') {
             emo = '❤️'; texto = `<b>${quem}</b> curtiu seu story`;
             act = ` data-act="view-user" data-uid="${n.actor_id}"`;
@@ -9243,6 +9257,9 @@ async function renderFeed() {
     // avisos do topo na ordem de prioridade (no máximo 2 aparecem por vez, o resto espera)
     html += storiesHTML + ORDEM_AVISOS_FEED.map(id => `<div id="${id}"></div>`).join('');
     setTimeout(hydrateDepoFeed, 750);
+    setTimeout(talvezFesta, 300);              // Natal e Ano Novo: antes de tudo
+    setTimeout(hydrateQuaseLa, 800);
+    setTimeout(hydrateMarcos, 3200);
     if (souAniv) setTimeout(hydrateAniversario, 300);
     setTimeout(hydrateLembranca, 400);
     setTimeout(hydrateRetroFeed, 600);
@@ -16764,6 +16781,325 @@ async function abrirPedidoDepoimento(uid, nome) {
     setTimeout(() => abrirEscreverDepoimento(uid, nome || ''), 450);
 }
 
+// ==================== Datas especiais: Natal (25/12) e Ano Novo (01/01) ====================
+// Abre uma vez para quem entrar no app no dia (horário de Brasília), antes de qualquer outra tela.
+const hojeBR = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+const festaDoDia = (d = hojeBR()) => { const md = d.slice(5); return md === '12-25' ? 'natal' : md === '01-01' ? 'novo' : null; };
+const primeiroNome = () => String((state.profile && (state.profile.display_name || state.profile.username)) || '').trim().split(/\s+/)[0] || '';
+const festaPendente = () => { if (!state.session) return false; const f = festaDoDia(); return !!f && !lsGet(`pulso-festa-${state.session.user.id}-${hojeBR()}`); };
+function talvezFesta() {
+    if (!state.session || contaOficial() || document.getElementById('festaTela')) return;
+    const f = festaDoDia(); if (!f) return;
+    const chave = `pulso-festa-${state.session.user.id}-${hojeBR()}`;
+    if (lsGet(chave)) return;
+    lsSet(chave, '1');
+    evento('festa_abriu', { f });
+    abrirFesta(f);
+}
+// animação do fundo (canvas): estrela de Natal ou fogos de Ano Novo
+function animarFesta(cv, tipo) {
+    const d = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+    cv.width = W * d; cv.height = H * d;
+    const g = cv.getContext('2d'); g.scale(d, d);
+    const t0 = performance.now(); let vivo = true;
+    if (tipo === 'natal') {
+        const flocos = [...Array(70)].map(() => ({ x: Math.random() * W, y: Math.random() * H - H, r: .6 + Math.random() * 2, v: .3 + Math.random() * .7, o: Math.random() * 6 }));
+        const ceu = [...Array(55)].map(() => ({ x: Math.random() * W, y: Math.random() * H * .55, r: Math.random() * 1.2, f: Math.random() * 6 }));
+        const f = now => {
+            if (!vivo) return;
+            const t = (now - t0) / 1000; g.clearRect(0, 0, W, H);
+            ceu.forEach(s => { g.globalAlpha = .25 + .35 * Math.abs(Math.sin(t * 1.5 + s.f)); g.fillStyle = '#fff'; g.beginPath(); g.arc(s.x, s.y, s.r, 0, 7); g.fill(); });
+            const p = Math.min(1, t / 1.3), e = 1 - Math.pow(1 - p, 3), sx = W / 2, sy = H * .24 + (1 - e) * 70;
+            g.globalAlpha = e;
+            const rg = g.createRadialGradient(sx, sy, 0, sx, sy, W * .35); rg.addColorStop(0, 'rgba(252,211,77,.5)'); rg.addColorStop(1, 'rgba(252,211,77,0)');
+            g.fillStyle = rg; g.fillRect(0, 0, W, H);
+            g.save(); g.translate(sx, sy); g.rotate(t * .12);
+            for (let k = 0; k < 12; k++) {
+                g.rotate(Math.PI / 6);
+                const L = (k % 2 ? W * .1 : W * .2) * e * (1 + .07 * Math.sin(t * 3 + k));
+                const lg = g.createLinearGradient(0, 0, 0, -L); lg.addColorStop(0, 'rgba(255,240,200,.9)'); lg.addColorStop(1, 'rgba(255,240,200,0)');
+                g.strokeStyle = lg; g.lineWidth = 1.4; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -L); g.stroke();
+            }
+            g.restore();
+            g.save(); g.translate(sx, sy); g.scale(e, e); g.fillStyle = '#FDE68A'; g.shadowColor = '#FCD34D'; g.shadowBlur = 26;
+            g.beginPath(); for (let q = 0; q < 10; q++) { const R = q % 2 ? 8 : 22, an = q * Math.PI / 5 - Math.PI / 2; g.lineTo(Math.cos(an) * R, Math.sin(an) * R); } g.closePath(); g.fill(); g.restore();
+            flocos.forEach(s => { s.y += s.v; s.x += Math.sin(t + s.o) * .3; if (s.y > H) { s.y = -5; s.x = Math.random() * W; } g.globalAlpha = .55; g.fillStyle = s.r > 1.8 ? '#FDE68A' : '#fff'; g.beginPath(); g.arc(s.x, s.y, s.r, 0, 7); g.fill(); });
+            g.globalAlpha = 1;
+            requestAnimationFrame(f);
+        };
+        requestAnimationFrame(f);
+    } else {
+        const cores = ['#34D399', '#FDE68A', '#F472B6', '#60A5FA', '#ffffff'];
+        let ps = [], prox = .4;
+        const boom = (x, y) => { const c = cores[Math.floor(Math.random() * cores.length)]; for (let i = 0; i < 56; i++) { const an = Math.random() * 7, v = .7 + Math.random() * 2.6; ps.push({ x, y, vx: Math.cos(an) * v, vy: Math.sin(an) * v, l: 1, c }); } };
+        const f = now => {
+            if (!vivo) return;
+            const t = (now - t0) / 1000;
+            g.fillStyle = 'rgba(5,6,10,.26)'; g.fillRect(0, 0, W, H);
+            if (t > prox) { boom(W * (.15 + Math.random() * .7), H * (.08 + Math.random() * .3)); prox = t + (t < 3 ? .42 : 1); }
+            ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .028; p.vx *= .985; p.l -= .011; if (p.l > 0) { g.globalAlpha = p.l; g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, 1.6, 0, 7); g.fill(); } });
+            ps = ps.filter(p => p.l > 0); g.globalAlpha = 1;
+            requestAnimationFrame(f);
+        };
+        requestAnimationFrame(f);
+    }
+    return () => { vivo = false; };
+}
+async function abrirFesta(tipo, previa = false) {
+    const old = document.getElementById('festaTela'); if (old) old.remove();
+    const nome = primeiroNome();
+    const ano = Number(hojeBR().slice(0, 4));
+    const el = document.createElement('div');
+    el.id = 'festaTela'; el.className = 'festa ' + tipo;
+    if (tipo === 'natal') {
+        el.innerHTML = `<canvas class="festa-cv"></canvas>
+            <button type="button" class="festa-x" data-fs="x" aria-label="Fechar">×</button>
+            <div class="festa-ct">
+                <span class="festa-k fu1">25 de dezembro</span>
+                <h2 class="festa-t fu2">Feliz Natal${nome ? ', ' + escapeHTML(nome) : ''}</h2>
+                <p class="festa-v fu3">“Porque um menino nos nasceu, um filho nos foi dado.”<small>Isaías 9:6</small></p>
+                <button type="button" class="festa-b fu4" data-fs="story">Desejar Feliz Natal aos amigos</button>
+                <button type="button" class="festa-b2 fu5" data-fs="x">Continuar</button>
+            </div>`;
+    } else {
+        const anoNovo = previa && festaDoDia() !== 'novo' ? ano + 1 : ano;
+        el.innerHTML = `<canvas class="festa-cv"></canvas>
+            <button type="button" class="festa-x" data-fs="x" aria-label="Fechar">×</button>
+            <div class="festa-ano"><span>${anoNovo - 1}<b>${anoNovo}</b></span></div>
+            <div class="festa-ct">
+                <span class="festa-k fu6">1º de janeiro</span>
+                <h2 class="festa-t fu7">Feliz ${anoNovo}${nome ? ', ' + escapeHTML(nome) : ''}!</h2>
+                <p class="festa-v festa-v2 fu8" id="festaResumo">Que venha um ano ainda mais forte.</p>
+                <button type="button" class="festa-b fu9" data-fs="retro">Ver minha retrospectiva</button>
+                <button type="button" class="festa-b2 fu10" data-fs="treino">Começar ${anoNovo} com um treino</button>
+            </div>`;
+        // resumo do ano que passou (se a retrospectiva responder rápido)
+        Promise.race([sb.rpc('retro_ano', { ano: anoNovo - 1 }), new Promise(r => setTimeout(() => r({}), 2500))]).then(({ data: r }) => {
+            const p = document.getElementById('festaResumo'); if (!p || !r || !r.treinos) return;
+            p.textContent = `Em ${anoNovo - 1} foram ${r.treinos} ${r.treinos === 1 ? 'treino' : 'treinos'} e ${r.dias || 0} ${r.dias === 1 ? 'dia ativo' : 'dias ativos'}. Que venha um ano ainda mais forte.`;
+        }).catch(() => {});
+    }
+    document.body.appendChild(el);
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => el.classList.add('on'));
+    const parar = animarFesta(el.querySelector('.festa-cv'), tipo);
+    vibrar(tipo === 'natal' ? [20, 60, 20] : [20, 40, 20, 40, 60]);
+    const fechar = () => { parar(); el.classList.add('saindo'); document.body.style.overflow = ''; setTimeout(() => el.remove(), 320); };
+    el.addEventListener('click', async e => {
+        const b = e.target.closest('[data-fs]'); if (!b) return;
+        const a = b.dataset.fs;
+        if (a === 'x') { fechar(); return; }
+        if (a === 'retro') { fechar(); setTimeout(() => abrirRetroAno(), 350); return; }
+        if (a === 'treino') { fechar(); setTimeout(() => { limparComposer(); setComposerKind('workout'); abrirComposer(); }, 350); return; }
+        if (a === 'story') {
+            if (previa) { toast('Na prévia o story não é postado', 'ok'); return; }
+            b.disabled = true; b.textContent = 'Preparando seu story...';
+            try {
+                const cv = await desenharStoryNatal();
+                const arq = new File([await blobDoCanvas(cv, 'image/jpeg', .9)], 'pulso-natal.jpg', { type: 'image/jpeg' });
+                const url = await uploadImage('post-images', arq, { maxSide: 1920, quality: .88 });
+                const r = await publicarStoryPronto({ image_url: url });
+                if (r) { toast('Seu story de Natal está no ar 🎄', 'ok'); evento('festa_story', { f: 'natal' }); fechar(); }
+                else { b.disabled = false; b.textContent = 'Desejar Feliz Natal aos amigos'; }
+            } catch (err) { toast(msgErro(err), 'err'); b.disabled = false; b.textContent = 'Desejar Feliz Natal aos amigos'; }
+        }
+    });
+}
+// story de Natal pronto, com o nome da pessoa
+async function desenharStoryNatal() {
+    const W = 1080, H = 1920, cx = W / 2;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#071226'); bg.addColorStop(.55, '#0B1A33'); bg.addColorStop(1, '#08101d');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    let sem = 7; const rnd = () => { sem = (sem * 9301 + 49297) % 233280; return sem / 233280; };
+    for (let i = 0; i < 140; i++) { g.globalAlpha = .2 + rnd() * .5; g.fillStyle = '#fff'; g.beginPath(); g.arc(rnd() * W, rnd() * H * .6, rnd() * 2.6, 0, 7); g.fill(); }
+    const sx = cx, sy = 560;
+    g.globalAlpha = 1;
+    const rg = g.createRadialGradient(sx, sy, 0, sx, sy, 520); rg.addColorStop(0, 'rgba(252,211,77,.45)'); rg.addColorStop(1, 'rgba(252,211,77,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    g.save(); g.translate(sx, sy);
+    for (let k = 0; k < 16; k++) { g.rotate(Math.PI / 8); const L = k % 2 ? 160 : 300; const lg = g.createLinearGradient(0, 0, 0, -L); lg.addColorStop(0, 'rgba(255,240,200,.9)'); lg.addColorStop(1, 'rgba(255,240,200,0)'); g.strokeStyle = lg; g.lineWidth = 4; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -L); g.stroke(); }
+    g.fillStyle = '#FDE68A'; g.shadowColor = '#FCD34D'; g.shadowBlur = 80;
+    g.beginPath(); for (let q = 0; q < 10; q++) { const R = q % 2 ? 34 : 92, an = q * Math.PI / 5 - Math.PI / 2; g.lineTo(Math.cos(an) * R, Math.sin(an) * R); } g.closePath(); g.fill();
+    g.restore(); g.shadowBlur = 0;
+    for (let i = 0; i < 120; i++) { const r = .8 + rnd() * 4; g.globalAlpha = .5; g.fillStyle = r > 3.6 ? '#FDE68A' : '#fff'; g.beginPath(); g.arc(rnd() * W, rnd() * H, r, 0, 7); g.fill(); }
+    g.globalAlpha = 1; g.textAlign = 'center';
+    g.font = `800 38px ${RV_FONTE}`; g.fillStyle = '#FCD34D'; if ('letterSpacing' in g) g.letterSpacing = '9px';
+    g.fillText('25 DE DEZEMBRO', cx, 1010); if ('letterSpacing' in g) g.letterSpacing = '0px';
+    g.font = `800 132px ${RV_FONTE}`; g.fillStyle = '#fff'; g.fillText('Feliz Natal', cx, 1170);
+    const u = (state.profile || {}).username;
+    if (u) { g.font = `500 44px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.72)'; g.fillText(`de @${u} para você`, cx, 1250); }
+    g.font = `italic 400 50px Georgia, 'Times New Roman', serif`; g.fillStyle = 'rgba(255,255,255,.85)';
+    g.fillText('“Porque um menino nos nasceu,', cx, 1420); g.fillText('um filho nos foi dado.”', cx, 1490);
+    g.font = `500 36px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.55)'; g.fillText('Isaías 9:6', cx, 1560);
+    g.font = `800 60px ${RV_FONTE}`; g.textAlign = 'right'; const pw = g.measureText('.').width;
+    g.fillStyle = '#10B981'; g.fillText('.', W - 72, H - 106); g.fillStyle = '#fff'; g.fillText('Pulso', W - 72 - pw, H - 106);
+    return cv;
+}
+
+// ==================== Marcos: tela cheia, primeira vez e volta por cima ====================
+const MARCO_TIPO = {
+    pts:  { ic: '⚡', cor: '52,211,153', un: 'pontos no Pulso', frases: { 500: 'Meio caminho para os mil', 1000: 'Você entrou para o clube dos mil', 2500: '2.500 pontos de pura constância', 5000: 'Cinco mil pontos. Isso já é estilo de vida', 10000: 'Dez mil pontos. Lenda do Pulso' } },
+    of:   { ic: '🔥', cor: '251,146,60', un: 'dias de ofensiva', frases: { 7: 'Uma semana inteira sem parar', 30: 'Um mês inteiro sem quebrar a corrente', 50: '50 dias. O hábito já é seu', 100: '100 dias sem quebrar a corrente', 200: '200 dias. Poucos chegam aqui', 365: 'Um ano inteiro, todos os dias' } },
+    tr:   { ic: '💪', cor: '96,165,250', un: 'treinos registrados', frases: { 10: 'Os primeiros 10 já foram', 50: '50 vezes que você escolheu se cuidar', 100: '100 vezes que você escolheu se cuidar', 250: '250 treinos. Constância de verdade', 500: '500 treinos. Respeito' } },
+    km:   { ic: '🏃', cor: '34,211,238', un: 'km percorridos', frases: { 50: 'Mais que uma maratona inteira', 100: '100 km nas suas pernas', 500: 'Meio milhar de quilômetros', 1000: 'Mil quilômetros. Que jornada' } },
+};
+function infoMarco(m) {
+    const [t, v] = String(m.code).split(':');
+    if (MARCO_TIPO[t]) {
+        const T = MARCO_TIPO[t], n = Number(v);
+        return { grande: true, ic: T.ic, cor: T.cor, k: 'Marco alcançado', n, num: numBR(n) + (t === 'km' ? ' km' : ''), un: t === 'km' ? 'percorridos' : T.un,
+            frase: T.frases[n] || '', amigo: `chegou a ${numBR(n)} ${t === 'km' ? 'km percorridos' : T.un.replace(' no Pulso', '')}` };
+    }
+    if (t === 'liga') { const ouro = v === '3';
+        return { grande: true, ic: ouro ? '🏆' : '💎', cor: ouro ? '250,204,21' : '103,232,249', k: 'Subiu de liga', titulo: ouro ? 'Liga Ouro' : 'Liga Diamante',
+            frase: ouro ? 'Agora é com os mais dedicados do Pulso' : 'A liga mais alta do Pulso', amigo: `chegou na ${ouro ? 'Liga Ouro' : 'Liga Diamante'}` }; }
+    if (t === 'ano') { const n = Number(v);
+        return { grande: true, ic: '🎂', cor: '244,114,182', k: 'Aniversário no Pulso', titulo: n === 1 ? '1 ano' : `${n} anos`,
+            frase: n === 1 ? 'Um ano de Pulso. Obrigado por fazer parte' : `${n} anos de Pulso. Obrigado por continuar com a gente`, amigo: `completou ${n === 1 ? '1 ano' : n + ' anos'} de Pulso` }; }
+    if (t === 'p') {
+        const P = { treino: ['Primeiro treino registrado', 'O começo de tudo'], x1: ['Primeiro X1 vencido', 'Que venham os próximos'], desafio: ['Primeiro desafio concluído', 'Missão cumprida'] }[v] || ['Primeira vez', ''];
+        return { grande: false, leve: true, ic: '🎉', cor: '52,211,153', k: 'Primeira vez', titulo: P[0], frase: P[1] };
+    }
+    if (t === 'volta') return { grande: false, leve: true, ic: '👋', cor: '167,139,250', k: 'Volta por cima', titulo: 'Que bom te ver de volta',
+        frase: m.dias ? `Primeiro treino depois de ${m.dias} dias. Bora retomar!` : 'Bora retomar!' };
+    return null;
+}
+async function hydrateMarcos() {
+    const f = hydrateMarcos;
+    if (!state.session || contaOficial() || f.rodando || Date.now() - (f.em || 0) < 45000) return;
+    f.rodando = true; f.em = Date.now();
+    try {
+        const { data, error } = await sb.rpc('meus_marcos');
+        if (error || !data) return;
+        state.marcos = data;
+        hydrateQuaseLa();
+        const fila = (data.novos || []).map(m => ({ ...m, info: infoMarco(m) })).filter(m => m.info);
+        // vários do mesmo tipo de uma vez: comemora só o maior (os outros ficam marcados)
+        const porTipo = {};
+        fila.forEach(m => { const t = m.code.split(':')[0]; if (MARCO_TIPO[t]) { if (!porTipo[t] || m.info.n > porTipo[t].info.n) porTipo[t] = m; } });
+        const mostrar = fila.filter(m => { const t = m.code.split(':')[0]; return !MARCO_TIPO[t] || porTipo[t] === m; });
+        fila.filter(m => !mostrar.includes(m)).forEach(m => sb.rpc('marcar_marco', { p_code: m.code, p_txt: null }).then(() => {}, () => {}));
+        mostrar.sort((a, b) => (b.info.grande ? 1 : 0) - (a.info.grande ? 1 : 0));
+        f.fila = mostrar;
+        proximoMarco();
+    } catch (_) {
+    } finally { f.rodando = false; }
+}
+// espera a tela ficar livre (festa, retrospectiva, novidade, folhas) e mostra o próximo
+function proximoMarco(tent = 0) {
+    const fila = hydrateMarcos.fila || []; if (!fila.length) return;
+    if (document.hidden || document.querySelector('#festaTela, #marcoTela, .sheet.on, .x1-veu, .rt-tela, .story-viewer.on, #raIntro, #raTela, #postsViewer, .modal.on, #prFesta, #onbTela')) {
+        if (tent < 80) setTimeout(() => proximoMarco(tent + 1), 1500); return;
+    }
+    const m = fila.shift();
+    sb.rpc('marcar_marco', { p_code: m.code, p_txt: m.info.amigo || null }).then(() => {}, () => {});
+    evento('marco_visto', { code: m.code });
+    mostrarMarco(m, () => setTimeout(() => proximoMarco(), 700));
+}
+function mostrarMarco(m, depois) {
+    const i = m.info, old = document.getElementById('marcoTela'); if (old) old.remove();
+    const el = document.createElement('div');
+    el.id = 'marcoTela'; el.className = 'marco' + (i.leve ? ' leve' : '');
+    el.style.setProperty('--mc', i.cor);
+    el.innerHTML = `<div class="marco-gl"></div><div class="marco-anel"></div>
+        ${[...Array(18)].map((_, k) => `<i class="marco-fa" style="--a:${k * 20}deg;--t:${350 + (k % 3) * 60}ms"></i>`).join('')}
+        <button type="button" class="festa-x" data-mc="x" aria-label="Fechar">×</button>
+        <div class="marco-ct">
+            <div class="marco-ic">${i.ic}</div>
+            <span class="marco-k">${escapeHTML(i.k)}</span>
+            ${i.titulo ? `<h2 class="marco-tt">${escapeHTML(i.titulo)}</h2>` : `<b class="marco-n" data-alvo="${i.n}">0</b><span class="marco-un">${escapeHTML(i.un)}</span>`}
+            ${i.frase ? `<p class="marco-fr">${escapeHTML(i.frase)}</p>` : ''}
+            ${i.leve ? '' : `<div class="marco-bts"><button type="button" class="marco-b" data-mc="story">Compartilhar no story</button><button type="button" class="festa-b2" data-mc="x">Continuar</button></div>`}
+        </div>`;
+    document.body.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('on'));
+    vibrar(i.leve ? [20, 40, 20] : [30, 50, 30, 50, 90]);
+    // número subindo
+    const nEl = el.querySelector('.marco-n');
+    if (nEl) {
+        const alvo = Number(nEl.dataset.alvo) || 0, t0 = performance.now(), km = String(m.code).startsWith('km:');
+        const passo = now => { const p = Math.min(1, Math.max(0, (now - t0 - 400) / 1000)), e = 1 - Math.pow(1 - p, 3);
+            nEl.textContent = numBR(Math.round(alvo * e)) + (km ? ' km' : ''); if (p < 1 && el.isConnected) requestAnimationFrame(passo); };
+        requestAnimationFrame(passo);
+    }
+    let fechado = false;
+    const fechar = () => { if (fechado) return; fechado = true; el.classList.add('saindo'); setTimeout(() => { el.remove(); if (depois) depois(); }, 320); };
+    if (i.leve) setTimeout(fechar, 3800);
+    el.addEventListener('click', async e => {
+        const b = e.target.closest('[data-mc]');
+        if (!b) { if (i.leve) fechar(); return; }
+        if (b.dataset.mc === 'x') { fechar(); return; }
+        if (b.dataset.mc === 'story') {
+            b.disabled = true; b.textContent = 'Preparando seu story...';
+            try {
+                const cv = desenharStoryMarco(i);
+                const arq = new File([await blobDoCanvas(cv, 'image/jpeg', .9)], 'pulso-marco.jpg', { type: 'image/jpeg' });
+                const url = await uploadImage('post-images', arq, { maxSide: 1920, quality: .88 });
+                const r = await publicarStoryPronto({ image_url: url });
+                if (r) { toast('Seu marco está no story ✨', 'ok'); evento('marco_story', { code: m.code }); fechar(); }
+                else { b.disabled = false; b.textContent = 'Compartilhar no story'; }
+            } catch (err) { toast(msgErro(err), 'err'); b.disabled = false; b.textContent = 'Compartilhar no story'; }
+        }
+    });
+}
+// imagem do story do marco (1080x1920)
+function desenharStoryMarco(i) {
+    const W = 1080, H = 1920, cx = W / 2, cy = 720;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#07090A'; g.fillRect(0, 0, W, H);
+    const rg = g.createRadialGradient(cx, cy, 0, cx, cy, W); rg.addColorStop(0, `rgba(${i.cor},.42)`); rg.addColorStop(.6, `rgba(${i.cor},0)`);
+    g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,.05)'; for (let y = 12; y < H; y += 24) for (let x = 12; x < W; x += 24) g.fillRect(x, y, 2.4, 2.4);
+    g.save(); g.translate(cx, cy);
+    for (let k = 0; k < 18; k++) { g.rotate(Math.PI / 9); g.fillStyle = `rgba(${i.cor},${k % 2 ? .5 : .9})`; g.fillRect(-4, -(260 + (k % 3) * 50), 8, 18); }
+    g.strokeStyle = `rgba(${i.cor},.35)`; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 210, 0, 7); g.stroke();
+    g.restore();
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.font = `160px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.fillText(i.ic, cx, cy + 56);
+    g.font = `800 38px ${RV_FONTE}`; g.fillStyle = `rgb(${i.cor})`; if ('letterSpacing' in g) g.letterSpacing = '9px';
+    g.fillText(i.k.toUpperCase(), cx, 1060); if ('letterSpacing' in g) g.letterSpacing = '0px';
+    let y = 1060;
+    if (i.titulo) { g.font = `800 120px ${RV_FONTE}`; g.fillStyle = '#fff'; g.fillText(i.titulo, cx, y += 150); }
+    else {
+        let s = 220; const t = i.num; g.font = `800 ${s}px ${RV_FONTE}`; while (g.measureText(t).width > W - 160 && s > 100) { s -= 10; g.font = `800 ${s}px ${RV_FONTE}`; }
+        g.fillStyle = '#fff'; g.shadowColor = `rgba(${i.cor},.6)`; g.shadowBlur = 50; g.fillText(t, cx, y += s * .95); g.shadowBlur = 0;
+        g.font = `600 52px ${RV_FONTE}`; g.fillStyle = '#fff'; g.fillText(i.un, cx, y += 90);
+    }
+    if (i.frase) { g.font = `400 44px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.72)'; g.fillText(i.frase, cx, y + 90); }
+    const eu = state.profile || {};
+    g.font = `700 38px ${RV_FONTE}`; g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText('@' + (eu.username || ''), 72, 150);
+    g.font = `500 34px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.62)'; g.fillText('Faça o seu no app Pulso.', 72, H - 110);
+    g.font = `800 60px ${RV_FONTE}`; g.textAlign = 'right'; const pw = g.measureText('.').width;
+    g.fillStyle = '#10B981'; g.fillText('.', W - 72, H - 106); g.fillStyle = '#fff'; g.fillText('Pulso', W - 72 - pw, H - 106);
+    return cv;
+}
+
+// ==================== Quase lá: cartão no feed quando falta pouco para um marco ====================
+function hydrateQuaseLa() {
+    const slot = document.getElementById('quaseSlot'); if (!slot || !state.session) return;
+    const p = state.marcos && state.marcos.proximo;
+    const chaveX = p ? `pulso-quase-x-${state.session.user.id}-${p.tipo}:${p.alvo}` : '';
+    if (!p || !MARCO_TIPO[p.tipo] || lsGet(chaveX)) { slot.innerHTML = ''; return; }
+    const T = MARCO_TIPO[p.tipo], falta = Number(p.falta), alvo = Number(p.alvo), atual = Number(p.atual);
+    const fn = v => p.tipo === 'km' ? br(v, Number.isInteger(v) ? 0 : 1) : numBR(Math.ceil(v));
+    const tit = { pts: `Faltam ${fn(falta)} pontos para os ${numBR(alvo)}`, of: `${falta <= 1 ? 'Falta 1 dia' : `Faltam ${fn(falta)} dias`} para ${numBR(alvo)} dias de ofensiva`,
+        tr: `${falta <= 1 ? 'Falta 1 treino' : `Faltam ${fn(falta)} treinos`} para os ${numBR(alvo)}`, km: `Faltam ${fn(falta)} km para os ${numBR(alvo)} km` }[p.tipo];
+    const sub = { pts: falta <= 60 ? 'Um treino hoje já resolve' : 'Continue no ritmo que já dá', of: 'Registre algo todo dia até lá', tr: falta <= 1 ? 'O próximo treino é o marco' : 'Está quase', km: 'Mais uma corrida ou caminhada e pronto' }[p.tipo];
+    const pc = Math.max(4, Math.min(100, Math.round(100 * atual / alvo)));
+    slot.innerHTML = `<div class="quase" style="--mc:${T.cor}"><button type="button" class="lb-x quase-x" data-quase-x="${escapeHTML(chaveX)}" aria-label="Fechar">×</button>
+        <span class="quase-ic">${T.ic}</span><div class="quase-tx"><b>${tit}</b><small>${sub}</small><i class="quase-bar"><em style="width:${pc}%"></em></i></div></div>`;
+}
+document.addEventListener('click', e => {
+    const b = e.target.closest('[data-quase-x]'); if (!b) return;
+    e.stopPropagation(); lsSet(b.dataset.quaseX, '1');
+    const s = document.getElementById('quaseSlot'); if (s) s.innerHTML = '';
+    evento('quase_x', {});
+}, true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state.session) { setTimeout(talvezFesta, 600); setTimeout(hydrateMarcos, 2500); } });
+
 // ---- Card no feed: depoimento recebido (Publicar/Recusar) ou pedido de depoimento (Escrever) ----
 // Some quando a pessoa responde, fecha no X ou já viu numa visita anterior. Um card por vez: o recebido vem antes do pedido.
 const chaveDepoVistos = () => 'pulso-depo-feed-' + (state.session ? state.session.user.id : '');
@@ -19822,6 +20158,15 @@ document.addEventListener('click', async e => {
         if (state.lembranca) abrirRepostStory(state.lembranca);
     } else if (act === 'lembranca-ver') {
         if (state.lembranca) { state.storiesData = [{ user: state.profile, items: [state.lembranca], arquivo: true }]; state.storyIdx = 0; state.storyItemIdx = 0; $('#storyViewer').classList.add('on'); showCurrentStory(); }
+    } else if (act === 'previa-festa') {
+        abrirFesta(btn.dataset.f, true);
+    } else if (act === 'previa-marco') {
+        const m = { code: 'pts:1000' }; mostrarMarco({ ...m, info: infoMarco(m) });
+    } else if (act === 'aplaudir-marco') {
+        btn.disabled = true;
+        const { error } = await sb.rpc('aplaudir_marco', { alvo: btn.dataset.uid, p_code: btn.dataset.code });
+        if (error) { toast(msgErro(error), 'err'); btn.disabled = false; return; }
+        btn.textContent = 'Aplaudido 👏'; vibrar(15);
     } else if (act === 'repost-mencao') {
         try {
             const m = JSON.parse(decodeURIComponent(btn.dataset.meta || ''));
@@ -20760,7 +21105,7 @@ async function talvezAbrirNovidade() {
         let tent = 0;
         const tentar = () => {
             if (!state.session || document.hidden) { if (++tent < 80) setTimeout(tentar, 1500); return; }
-            if (document.querySelector('.sheet.on, .x1-veu, .rt-tela, .story-viewer.on, #raIntro, #raTela, #postsViewer, .ra-intro, .modal.on, #onbTela, #onboardingSheet.on, #authScreen[style*="flex"]')) { if (++tent < 80) setTimeout(tentar, 1500); return; }
+            if (document.querySelector('.sheet.on, .x1-veu, .rt-tela, .story-viewer.on, #raIntro, #raTela, #postsViewer, .ra-intro, .modal.on, #onbTela, #onboardingSheet.on, #festaTela, #marcoTela, #authScreen[style*="flex"]')) { if (++tent < 80) setTimeout(tentar, 1500); return; }
             lsSet(chave, [p.id, ...vistas].slice(0, 20).join(','));
             evento('novidade_auto', { post: p.id });
             abrirListaDePosts([p.id], p.id, 'Novidade');

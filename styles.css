@@ -8254,3 +8254,68 @@ img.foto-falhou{ opacity:0; }
 .trm-prox{ display:inline-block; margin-left:8px; padding:2px 8px; border-radius:99px; font-style:normal; font-size:calc(11px * var(--fs, 1)); font-weight:700; vertical-align:2px; background:var(--vital-dim); color:var(--vital-txt, var(--vital)); }
 :root[data-theme="light"] .trm-meu.prox{ background:radial-gradient(120% 160% at 100% 0%, rgba(16,185,129,.14), transparent 60%), #FFF; }
 :root[data-theme="light"] .trm-prox{ background:#E3F7F1; color:#0A7A4F; }
+
+/* ===== Natal e Ano Novo (tela cheia, uma vez no dia) ===== */
+.festa{ position:fixed; inset:0; z-index:9500; color:#fff; text-align:center; opacity:0; transition:opacity .35s ease; overflow:hidden; --fs:1; }
+.festa.on{ opacity:1; }
+.festa.saindo{ opacity:0; }
+.festa.natal{ background:linear-gradient(180deg, #071226 0%, #0B1A33 55%, #08101d 100%); }
+.festa.novo{ background:linear-gradient(180deg, #05060a 0%, #0c0a1c 100%); }
+.festa-cv{ position:absolute; inset:0; width:100%; height:100%; }
+.festa-x{ position:absolute; top:calc(env(safe-area-inset-top, 0px) + 14px); right:16px; z-index:3; width:40px; height:40px; border-radius:50%; border:0; background:rgba(255,255,255,.1); color:#fff; font-size:22px; line-height:1; }
+.festa-ct{ position:absolute; left:0; right:0; bottom:calc(env(safe-area-inset-bottom, 0px) + 34px); padding:0 28px; z-index:2; display:flex; flex-direction:column; align-items:center; }
+.festa-k{ font-size:12px; font-weight:800; letter-spacing:.22em; text-transform:uppercase; }
+.festa.natal .festa-k{ color:#FCD34D; }
+.festa.novo .festa-k{ color:#A7F3D0; }
+.festa-t{ margin:8px 0 0; font-size:34px; font-weight:800; letter-spacing:-.02em; line-height:1.1; }
+.festa-v{ margin:14px 0 0; font-family:Georgia, 'Times New Roman', serif; font-style:italic; font-size:17px; line-height:1.5; color:rgba(255,255,255,.82); max-width:330px; }
+.festa-v small{ display:block; margin-top:6px; font-family:inherit; font-style:normal; font-size:13px; color:rgba(255,255,255,.55); }
+.festa-v2{ font-family:inherit; font-style:normal; font-size:15px; }
+.festa-b{ margin-top:22px; width:100%; max-width:340px; min-height:50px; border:0; border-radius:16px; font-size:16px; font-weight:800; }
+.festa.natal .festa-b{ background:#FCD34D; color:#3b2a03; }
+.festa.novo .festa-b, .marco-b{ background:#34D399; color:#06130d; }
+.festa-b:disabled, .marco-b:disabled{ opacity:.7; }
+.festa-b2{ margin-top:6px; min-height:44px; padding:0 18px; border:0; background:none; color:rgba(255,255,255,.7); font-size:15px; font-weight:600; }
+.festa-ano{ position:absolute; top:24%; left:0; right:0; height:96px; overflow:hidden; font-size:84px; font-weight:800; line-height:96px; letter-spacing:-.03em; z-index:2; }
+.festa-ano span{ display:block; animation:festaVira 1.1s 1.5s cubic-bezier(.6,-.3,.3,1.3) forwards; }
+.festa-ano span b{ display:block; font-weight:800; background:linear-gradient(180deg, #fff, #FDE68A); -webkit-background-clip:text; background-clip:text; color:transparent; }
+@keyframes festaVira{ to{ transform:translateY(-96px); } }
+.festa [class*="fu"]{ opacity:0; animation:festaSobe .7s forwards; }
+.festa .fu1{ animation-delay:1.3s } .festa .fu2{ animation-delay:1.6s } .festa .fu3{ animation-delay:2s } .festa .fu4{ animation-delay:2.4s } .festa .fu5{ animation-delay:2.6s }
+.festa .fu6{ animation-delay:2.4s } .festa .fu7{ animation-delay:2.6s } .festa .fu8{ animation-delay:2.9s } .festa .fu9{ animation-delay:3.2s } .festa .fu10{ animation-delay:3.4s }
+.festa .festa-ano{ opacity:0; animation:festaSobe .6s .3s forwards; }
+@keyframes festaSobe{ from{ opacity:0; transform:translateY(12px); } to{ opacity:1; transform:none; } }
+
+/* ===== Marcos (1.000 pontos, 100 dias de ofensiva...) ===== */
+.marco{ position:fixed; inset:0; z-index:9400; background:#07090A; color:#fff; text-align:center; display:flex; align-items:center; justify-content:center; overflow:hidden; opacity:0; transition:opacity .3s ease; --fs:1; }
+.marco.on{ opacity:1; }
+.marco.saindo{ opacity:0; }
+.marco.leve{ background:#07090A; }
+.marco-tt, .marco-n, .marco-un, .festa-t, .festa-ano{ color:#fff !important; }
+.marco-gl{ position:absolute; inset:-20%; background:radial-gradient(circle at 50% 40%, rgba(var(--mc),.5) 0, transparent 55%); opacity:0; animation:marcoGl 1.2s .2s ease-out forwards; }
+@keyframes marcoGl{ to{ opacity:.7; } }
+.marco-anel{ position:absolute; top:38%; left:50%; width:60px; height:60px; margin:-30px; border:3px solid rgb(var(--mc)); border-radius:50%; opacity:0; animation:marcoAnel 1.2s .35s ease-out forwards; }
+@keyframes marcoAnel{ 0%{ opacity:.9; transform:scale(.2); } 100%{ opacity:0; transform:scale(7); } }
+.marco-fa{ position:absolute; top:38%; left:50%; width:6px; height:6px; margin:-3px; border-radius:2px; background:rgb(var(--mc)); opacity:0; animation:marcoFa 1.4s var(--t) ease-out forwards; }
+@keyframes marcoFa{ 0%{ opacity:1; transform:rotate(var(--a)) translateY(0); } 100%{ opacity:0; transform:rotate(var(--a)) translateY(-170px); } }
+.marco-ct{ position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; padding:0 28px; width:100%; }
+.marco-ic{ font-size:56px; line-height:1; transform:scale(0); animation:marcoPop .55s .25s cubic-bezier(.3,1.6,.5,1) forwards; }
+@keyframes marcoPop{ to{ transform:scale(1); } }
+.marco-k{ margin-top:16px; font-size:12px; font-weight:800; letter-spacing:.2em; text-transform:uppercase; color:rgb(var(--mc)); opacity:0; animation:festaSobe .4s .5s forwards; }
+.marco-n{ font-size:80px; font-weight:800; letter-spacing:-.03em; line-height:1.05; font-variant-numeric:tabular-nums; text-shadow:0 0 40px rgba(var(--mc),.45); }
+.marco-tt{ margin:6px 0 0; font-size:38px; font-weight:800; letter-spacing:-.02em; line-height:1.1; opacity:0; animation:festaSobe .5s .7s forwards; }
+.marco-un{ font-size:18px; font-weight:600; opacity:0; animation:festaSobe .4s 1.3s forwards; }
+.marco-fr{ margin:14px 0 0; font-size:15px; line-height:1.45; color:rgba(255,255,255,.7); max-width:320px; opacity:0; animation:festaSobe .4s 1.5s forwards; }
+.marco.leve .marco-fr{ animation-delay:.9s; }
+.marco-bts{ display:flex; flex-direction:column; align-items:center; width:100%; margin-top:30px; opacity:0; animation:festaSobe .4s 1.8s forwards; }
+.marco-b{ width:100%; max-width:340px; min-height:50px; border:0; border-radius:16px; font-size:16px; font-weight:800; background:rgb(var(--mc)) !important; color:#07090A !important; }
+
+/* ===== Quase lá (feed) ===== */
+.quase{ position:relative; display:flex; gap:12px; align-items:center; margin:4px 0 12px; padding:14px 44px 14px 14px; border-radius:18px; background:var(--bg-card); border:1px solid rgba(var(--mc),.28); }
+.quase-ic{ font-size:24px; flex:none; }
+.quase-tx{ flex:1; min-width:0; }
+.quase-tx b{ display:block; font-size:calc(14px * var(--fs, 1)); color:var(--ink); }
+.quase-tx small{ display:block; margin-top:2px; font-size:calc(12px * var(--fs, 1)); color:var(--ink-dim); }
+.quase-bar{ display:block; height:6px; margin-top:10px; border-radius:6px; background:rgba(128,128,128,.18); overflow:hidden; }
+.quase-bar em{ display:block; height:100%; border-radius:6px; background:rgb(var(--mc)); transition:width 1s ease; }
+.quase > .quase-x{ position:absolute !important; top:6px; right:6px; }
