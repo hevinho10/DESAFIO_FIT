@@ -8331,11 +8331,6 @@ img.foto-falhou{ opacity:0; }
 .sem-r{ font-size:calc(14px * var(--fs, 1)); color:var(--ink); }
 .sem-l b{ font-size:calc(16px * var(--fs, 1)); font-weight:800; color:var(--ink); }
 .sem-l small{ grid-column:2 / 4; font-size:calc(12px * var(--fs, 1)); color:var(--ink-dim); }
-/* ===== Admin: último acesso ===== */
-.acs-l .nc-info small{ display:block; font-size:calc(12px * var(--fs, 1)); color:var(--ink-dim); }
-.acs-q{ font-size:calc(12px * var(--fs, 1)); font-weight:700; color:var(--vital-txt, var(--vital)); white-space:nowrap; }
-.acs-q.velho{ color:var(--ink-faint); font-weight:600; }
-.acs-ver{ display:block; margin:10px auto 0; }
 /* ===== Depoimentos: ocultos ===== */
 .dep-ocultos-bt{ display:flex; align-items:center; justify-content:space-between; width:100%; margin-top:16px; padding:12px 4px; border:0; border-top:1px solid var(--line); background:none; color:var(--ink-dim); font-size:calc(14px * var(--fs, 1)); font-weight:700; }
 .dep-ocultos-bt span{ transition:transform .2s ease; font-size:18px; }

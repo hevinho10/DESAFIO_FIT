@@ -23,7 +23,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'depoSlot', 'qua
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261381';
+const APP_VERSAO = '20261382';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -1302,37 +1302,6 @@ async function hydrateAdminSemana() {
         ${linha('🔥', 'Ofensivas salvas pelo aviso das 21h45', n(m.ofensiva_salva), `de ${n(m.aviso_ofensiva)} avisos${pc(m.ofensiva_salva, m.aviso_ofensiva)}`)}
     </div>`;
 }
-// ---- Último acesso: hora exata nos últimos 7 dias; antes disso, "Há mais de 7 dias" ----
-function quandoAcesso(iso) {
-    if (!iso) return 'Há mais de 7 dias';
-    const d = new Date(iso), ms = Date.now() - d;
-    if (ms > 7 * 86400000) return 'Há mais de 7 dias';
-    const h = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    const dia = x => x.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
-    if (dia(d) === dia(new Date())) return ms < 5 * 60000 ? 'Agora' : `Hoje às ${h}`;
-    if (dia(d) === dia(new Date(Date.now() - 86400000))) return `Ontem às ${h}`;
-    const sem = d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
-    return `${sem.charAt(0).toUpperCase() + sem.slice(1)}, ${d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} às ${h}`;
-}
-async function hydrateAdminAcesso(perfis) {
-    const box = document.getElementById('admAcesso'); if (!box) return;
-    const { data, error } = await sb.rpc('admin_ultimo_acesso');
-    if (!document.getElementById('admAcesso')) return;
-    const emDe = {}; (error ? [] : (data || [])).forEach(x => { emDe[x.id] = x.em; });
-    const NOME_AP = { iphone: 'iPhone', android: 'Android', computador: 'computador' };
-    const lista = (perfis || []).filter(a => (a.access_status || 'aprovado') === 'aprovado')
-        .map(a => ({ ...a, em: emDe[a.id] || a.last_seen_at || null }))
-        .sort((x, y) => (y.em ? new Date(y.em) : 0) - (x.em ? new Date(x.em) : 0));
-    if (!lista.length) { box.innerHTML = '<div class="chart-card"><p class="faixa-nota" style="margin:0">Ninguém por aqui ainda.</p></div>'; return; }
-    const item = a => `<div class="nc-user acs-l"><span data-act="view-user" data-uid="${a.id}">${avatarHTML(a, 'sm')}</span>
-        <div class="nc-info" data-act="view-user" data-uid="${a.id}"><b>${escapeHTML(a.display_name || a.username || '')}</b><small>${a.last_device ? NOME_AP[a.last_device] || '' : ''}${a.app_installed ? ' · app instalado' : ''}</small></div>
-        <span class="acs-q${a.em && Date.now() - new Date(a.em) <= 7 * 86400000 ? '' : ' velho'}">${quandoAcesso(a.em)}</span></div>`;
-    const LIM = 12;
-    box.innerHTML = `<div class="chart-card">${lista.slice(0, LIM).map(item).join('')}
-        ${lista.length > LIM ? `<div class="acs-mais hidden">${lista.slice(LIM).map(item).join('')}</div><button type="button" class="link-btn acs-ver" data-acs-ver="1">Ver todos · ${lista.length}</button>` : ''}</div>`;
-    const bt = box.querySelector('[data-acs-ver]');
-    if (bt) bt.onclick = () => { const m = box.querySelector('.acs-mais'); const ab = m.classList.toggle('hidden'); bt.textContent = ab ? `Ver todos · ${lista.length}` : 'Ver menos'; };
-}
 // ---- Onde as pessoas desistem: funis montados com os eventos de uso ----
 const NOME_PASSO_ONB = { objetivo: 'Objetivo', treino: 'O que curte', pessoas: 'Pessoas' };
 const NOME_KIND = { workout: 'Treino', meal: 'Refeição', water: 'Água', sleep: 'Sono', post: 'Post', story: 'Story', weight: 'Peso', '?': 'Sem tipo' };
@@ -1479,9 +1448,6 @@ async function renderAdmin() {
             <h3 class="edit-section-title" style="margin-top:22px">Quem volta</h3>
             <div id="retencaoBox"><div class="spinner"></div></div>
 
-            <h3 class="edit-section-title" style="margin-top:22px">Último acesso</h3>
-            <div id="admAcesso"><div class="spinner"></div></div>
-
             <h3 class="edit-section-title" style="margin-top:22px">Sem abrir o app há 15+ dias</h3>
             <div class="chart-card">
                 ${sumidosAcesso.length ? sumidosAcesso.map(a => `<div class="nc-user">
@@ -1549,7 +1515,6 @@ async function renderAdmin() {
     { const ab = document.querySelector('.adm-abas'), on = ab && ab.querySelector('.evo-aba.on'); if (on) ab.scrollLeft = Math.max(0, on.offsetLeft - (ab.clientWidth - on.offsetWidth) / 2); }
     hydrateAdminUsuarios();
     hydrateAdminSemana();
-    hydrateAdminAcesso(acessos);
     hydrateAdminLog();
     hydrateAdminErros();
     hydrateAdminCapacidade();
