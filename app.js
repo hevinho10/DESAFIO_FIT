@@ -23,7 +23,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'depoSlot', 'con
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261375';
+const APP_VERSAO = '20261376';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -3721,9 +3721,10 @@ async function publicarRetroStories(cards, musica = null, silencioso = false) {
     return ok;
 }
 function escolherRetroStories(r, cards, aoFechar, musica = null) {
+    cards = cards.filter(c => c.s !== 'depo');   // depoimentos ficam só na retrospectiva, não entram para compartilhar
     const resumo = cardResumoRetro(r);
     const marcados = new Set(cards.map((_, k) => k).filter(k => cards[k].s !== 'depo'));   // depoimentos: a pessoa marca se quiser
-    let comResumo = false, comMusica = !!musica;
+    let comResumo = true, comMusica = !!musica;
     const onde = { story: true, feed: false, fora: false };
     const ICO_ONDE = { story: icIn('phone'), feed: icIn('imagem'), fora: icIn('enviarFora') };
     // marcou "Instagram e WhatsApp": já começa a preparar as imagens e o vídeo
@@ -3733,8 +3734,8 @@ function escolherRetroStories(r, cards, aoFechar, musica = null) {
         <b class="rs-esc-t">Compartilhar retrospectiva</b>
         <p class="rs-esc-s">Escolha o que vai e onde publicar.</p>
         <div class="rs-sec">O que vai</div>
-        <div class="rs-grade${cards.length + 1 > 6 ? ' rs-grade4' : ''}">${cards.map((c, k) => `<button type="button" class="rs-mini ${RS_COR[c.s]}${marcados.has(k) ? ' on' : ''}" data-rs="${k}"><span class="rs-ck"></span>${htmlRetroMini(c)}</button>`).join('')}
-            <button type="button" class="rs-mini rs-mini-res" data-rs="res"><span class="rs-ck"></span><span class="rs-mini-r">Resumo</span><span class="rs-mini-n longo">1 card</span><i></i><i></i></button></div>
+        <div class="rs-grade${cards.length > 6 ? ' rs-grade4' : ''}">${cards.map((c, k) => `<button type="button" class="rs-mini ${RS_COR[c.s]}${marcados.has(k) ? ' on' : ''}" data-rs="${k}"><span class="rs-ck"></span>${htmlRetroMini(c)}</button>`).join('')}
+</div>
         ${musica ? `<button type="button" class="rs-mus on" data-rs="mus"><span class="rs-mus-capa">${musica.capa ? `<img src="${escapeHTML(musica.capa)}" alt="">` : '🎵'}</span><span class="rs-mus-tx"><b>Com a música</b><small>${escapeHTML(musica.titulo || '')} · ${escapeHTML(musica.artista || '')}</small></span><span class="rs-tog"></span></button>` : ''}
         <div class="rs-sec">Onde publicar</div>
         <div class="rs-ondes">
@@ -3763,7 +3764,7 @@ function escolherRetroStories(r, cards, aoFechar, musica = null) {
         f.querySelector('#rsLegenda').classList.toggle('hidden', !onde.feed);
         f.querySelector('.rs-esc-dica').textContent = onde.fora ? 'Instagram vai em vídeo; WhatsApp, em imagens. A música fica só no Pulso.'
             : onde.feed ? 'No feed vira um post só, em carrossel. Um por ano: se postar de novo, troca o anterior.'
-            : 'O Resumo é o card com tudo junto. Sozinho, ele abre o editor para você personalizar.';
+            : 'O resumo com tudo junto sempre vai no final.';
     };
     pintar();
     let postou = false;
