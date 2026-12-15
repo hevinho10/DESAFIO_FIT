@@ -23,7 +23,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'depoSlot', 'con
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261377';
+const APP_VERSAO = '20261378';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -3872,9 +3872,14 @@ async function desenharRetroSlide(c) {
     g.fillStyle = '#07090A'; g.fillRect(0, 0, W, H);
     if (imCapa) {
         const sc = Math.max(W / imCapa.width, H / imCapa.height);
+        g.globalAlpha = .55;
         g.drawImage(imCapa, cx - imCapa.width * sc / 2, H / 2 - imCapa.height * sc / 2, imCapa.width * sc, imCapa.height * sc);
+        g.globalAlpha = 1;
+        const rv = g.createRadialGradient(cx, H / 2, 0, cx, H / 2, H * .55);
+        rv.addColorStop(0, 'rgba(7,9,10,.45)'); rv.addColorStop(.7, 'rgba(7,9,10,.15)'); rv.addColorStop(1, 'rgba(7,9,10,.15)');
+        g.fillStyle = rv; g.fillRect(0, 0, W, H);
         const vg = g.createLinearGradient(0, 0, 0, H);
-        vg.addColorStop(0, 'rgba(7,9,10,.6)'); vg.addColorStop(.35, 'rgba(7,9,10,.35)'); vg.addColorStop(.7, 'rgba(7,9,10,.78)'); vg.addColorStop(1, 'rgba(7,9,10,1)');
+        vg.addColorStop(0, 'rgba(7,9,10,.35)'); vg.addColorStop(.25, 'rgba(7,9,10,0)'); vg.addColorStop(.75, 'rgba(7,9,10,0)'); vg.addColorStop(1, 'rgba(7,9,10,.6)');
         g.fillStyle = vg; g.fillRect(0, 0, W, H);
     } else {
         const rg = g.createRadialGradient(cx, H * .45, 0, cx, H * .45, W * 1.05);
@@ -3919,7 +3924,7 @@ async function desenharRetroSlide(c) {
             g.font = `700 42px ${RV_FONTE}`; g.fillStyle = '#fff'; g.textAlign = 'right'; g.fillText(v, W - 110, yy + 64); }) });
         if (c.percentil >= 50) B.push({ h: 150, d: y => { const t = `Top ${Math.max(1, 100 - c.percentil)}% do Pulso`; g.font = `700 42px ${RV_FONTE}`; const w = g.measureText(t).width + 80;
             rvRet(g, cx - w / 2, y + 50, w, 84, 42); g.strokeStyle = destaque; g.lineWidth = 3; g.stroke(); g.fillStyle = destaque; g.textAlign = 'center'; g.fillText(t, cx, y + 107); } });
-    } else if (c.s === 'treinos') { rot(`Meu ${c.ano} no Pulso`); big(c.treinos || 0); un(c.treinos === 1 ? 'treino' : 'treinos'); par(`${fmtHoras(c.minutos || 0)} de atividade em **${c.dias || 0} ${c.dias === 1 ? 'dia' : 'dias'}**`); if (Number(c.km) > 0) B.push({ h: 80, d: y => { g.font = `400 44px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.74)'; g.textAlign = 'center'; g.fillText(`${br(c.km)} km percorridos`, cx, y + 42); } }); if (imCapa) esp(40); }
+    } else if (c.s === 'treinos') { rot(`Meu ${c.ano} no Pulso`); big(c.treinos || 0); un(c.treinos === 1 ? 'treino' : 'treinos'); par(`${fmtHoras(c.minutos || 0)} de atividade em **${c.dias || 0} ${c.dias === 1 ? 'dia' : 'dias'}**`); if (Number(c.km) > 0) B.push({ h: 80, d: y => { g.font = `400 44px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.74)'; g.textAlign = 'center'; g.fillText(`${br(c.km)} km percorridos`, cx, y + 42); } }); }
     else if (c.s === 'modalidade') { rot('Minha modalidade'); mid(c.modalidade || '', 140); par(`${c.modalidade_n || 0} ${c.modalidade_n === 1 ? 'vez' : 'vezes'} no ano${c.melhor_mes ? `. Meu melhor mês foi **${MES[c.melhor_mes - 1]}**, com ${c.melhor_mes_dias} dias ativos` : ''}.`); }
     else if (c.s === 'ofensiva') { rot('Maior ofensiva'); big(c.ofensiva || 0); un(c.ofensiva === 1 ? 'dia' : 'dias seguidos 🔥'); if (c.recorde && c.recorde.kg) par(`Recorde de carga: **${br(c.recorde.kg, Number.isInteger(Number(c.recorde.kg)) ? 0 : 1)} kg** no ${String(c.recorde.ex || '').toLowerCase()}`); }
     else if (c.s === 'corpo') {
@@ -4012,7 +4017,7 @@ async function desenharRetroSlide(c) {
     else if (c.s === 'x1') { rot('Meus X1'); big(c.vitorias); un(`${c.vitorias === 1 ? 'vitória' : 'vitórias'} em ${c.jogos} ${c.jogos === 1 ? 'duelo' : 'duelos'} ⚔️`); if (c.fregues && c.fregues.n >= 2) par(`Meu freguês: **${c.fregues.nome}**, ${c.fregues.n} vitórias em cima 😅`); }
     else if (c.s === 'ranking') { if (c.percentil >= 50) { rot('No ranking do ano'); big(`Top ${Math.max(1, 100 - c.percentil)}%`, 230); un('de quem mais treinou no Pulso'); } else { rot(`Meu ${c.ano}`); big(c.treinos || 0); un(`treinos. Em ${Number(c.ano) + 1} tem mais 💪`); } }
     const total = B.reduce((a, b) => a + b.h, 0);
-    let y = topo ? 260 : imCapa ? Math.max(220, H - 300 - total) : Math.max(220, (H - total) / 2 - 20);
+    let y = topo ? 260 : Math.max(220, (H - total) / 2 - 20);
     B.forEach(b => { b.d(y); y += b.h; });
     return cv;
 }
