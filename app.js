@@ -23,7 +23,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'depoSlot', 'qua
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261379';
+const APP_VERSAO = '20261380';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -7469,6 +7469,17 @@ function abrirListaTreinos(ws, ehMeu = true) {
 // ============================================================
 // AJUDANTES: thumb do grid, listas de seguidores, ver post, menu do chat
 // ============================================================
+// a retrospectiva postada no feed não tem foto: entra na grade do perfil por uma busca à parte
+const retroDoPerfil = uid => sb.from('posts').select('id, image_url, thumb_url, kind, caption, created_at, activity_type, duration_min, meal_slot, pinned_at, meta')
+    .eq('user_id', uid).eq('kind', 'text').eq('in_feed', true).eq('archived', false).not('meta->retro', 'is', null)
+    .order('created_at', { ascending: false }).limit(5);
+function juntarRetroNaGrade(posts, retros) {
+    const r = (retros || []).filter(x => x && x.meta && x.meta.retro);
+    if (!r.length) return posts || [];
+    const ids = new Set((posts || []).map(x => x.id));
+    return [...(posts || []), ...r.filter(x => !ids.has(x.id))].sort((a, b) =>
+        (b.pinned_at ? new Date(b.pinned_at) : 0) - (a.pinned_at ? new Date(a.pinned_at) : 0) || new Date(b.created_at) - new Date(a.created_at)).slice(0, 30);
+}
 function gridThumb(p) {
     if (p.image_url) {
         return `<div class="grid-item${p.pinned_at ? ' fixado' : ''}" data-act="view-post" data-id="${p.id}"><img src="${p.thumb_url || p.image_url}" loading="lazy" decoding="async"></div>`;
@@ -17487,8 +17498,8 @@ async function renderProfile() {
     const uidP = state.session.user.id;
     // tudo que o perfil precisa sai junto (antes era um pedido depois do outro)
     const pegar = x => Promise.resolve(x).then(r => r, () => ({ data: null }));
-    const [{ count: postCount }, { data: streak }, { data: followersCount }, { data: followingCount }, { data: myPosts }, { data: goalData },
-           { data: diasSem }, { data: rkProf }, meusDestaques, { data: meusStoriesAtivos }, { count: totalStoriesArq }] = await Promise.all([
+    let [{ count: postCount }, { data: streak }, { data: followersCount }, { data: followingCount }, { data: myPosts }, { data: goalData },
+           { data: diasSem }, { data: rkProf }, meusDestaques, { data: meusStoriesAtivos }, { count: totalStoriesArq }, { data: retrosMeus }] = await Promise.all([
         pegar(sb.from('posts').select('*', {count:'exact', head:true}).eq('user_id', uidP).neq('kind', 'weight').neq('kind', 'meal').not('image_url', 'is', null).eq('in_feed', true)),
         pegar(sb.from('daily_streaks').select('*').eq('user_id', uidP).maybeSingle()),
         pegar(sb.rpc('my_followers_count')),
@@ -17506,7 +17517,10 @@ async function renderProfile() {
         carregarDestaques(uidP).catch(() => []),
         pegar(sb.from('stories').select('id').eq('user_id', uidP).gt('expires_at', new Date().toISOString())),
         pegar(sb.from('stories').select('id', { count: 'exact', head: true }).eq('user_id', uidP)),
+        pegar(retroDoPerfil(uidP)),
     ]);
+    const qtdRetroMeu = (retrosMeus || []).filter(x => x && x.meta && x.meta.retro).length;
+    myPosts = juntarRetroNaGrade(myPosts, retrosMeus);
 
     // Meta de peso
     const goal = goalData?.[0];
@@ -17558,7 +17572,7 @@ async function renderProfile() {
             <div class="ig-profile-head">
                 <button class="ig-avatar-btn${myStoryCount ? ' has-story' : ''}${meuVisto ? ' visto' : ''}${ehDourado(p) ? ' dourado' : ''}" data-act="open-user-stories" data-uid="${state.session.user.id}" data-story-ids="${meusIdsStory.join(',')}" aria-label="Ver story">${avatarHTML(p, 'lg')}</button>
                 <div class="ig-profile-stats">
-                    <div class="ig-stat"><span class="v">${postCount || 0}</span><span class="l">Posts</span></div>
+                    <div class="ig-stat"><span class="v">${(postCount || 0) + qtdRetroMeu}</span><span class="l">Posts</span></div>
                     <div class="ig-stat tappable" data-act="open-follow-list" data-type="followers" data-uid="${state.session.user.id}"><span class="v">${followersCount || 0}</span><span class="l">Seguidores</span></div>
                     <div class="ig-stat tappable" data-act="open-follow-list" data-type="following" data-uid="${state.session.user.id}"><span class="v">${followingCount || 0}</span><span class="l">Seguindo</span></div>
                 </div>
@@ -18728,7 +18742,7 @@ async function renderUserProfile(uid) {
     const isMe = uid === state.session.user.id;
     if (isMe) { switchView('profile'); return; }
 
-    const [{ count: postCount }, followersRes, followingRes, iFollowRes, streakRes, postsRes] = await Promise.all([
+    const [{ count: postCount }, followersRes, followingRes, iFollowRes, streakRes, postsRes, retrosRes] = await Promise.all([
         sb.from('posts').select('*', {count:'exact', head:true}).eq('user_id', uid).neq('kind', 'weight').neq('kind', 'meal').not('image_url', 'is', null).eq('in_feed', true),
         sb.from('follows').select('*', {count:'exact', head:true}).eq('following_id', uid),
         sb.from('follows').select('*', {count:'exact', head:true}).eq('follower_id', uid),
@@ -18737,10 +18751,12 @@ async function renderUserProfile(uid) {
         sb.from('posts').select('id, image_url, thumb_url, kind, caption, created_at, activity_type, duration_min, meal_slot, pinned_at')
             .eq('user_id', uid).neq('kind', 'weight').neq('kind', 'meal').not('image_url', 'is', null).eq('in_feed', true).eq('archived', false)
             .order('pinned_at', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).limit(30),
+        retroDoPerfil(uid).then(r => r, () => ({ data: [] })),
     ]);
     const iFollow = !!iFollowRes.data;
     const streak = streakRes.data;
-    let posts = postsRes.data || [];
+    const qtdRetroOutro = ((retrosRes && retrosRes.data) || []).filter(x => x && x.meta && x.meta.retro).length;
+    let posts = juntarRetroNaGrade(postsRes.data || [], retrosRes && retrosRes.data);
     // conta oficial do Pulso: perfil só de novidades, e "Mandar sugestão" fala direto com o admin
     const oficial = p.tipo_conta === 'oficial';
     let admP = null;
@@ -18804,7 +18820,7 @@ async function renderUserProfile(uid) {
             <div class="ig-profile-head">
                 <button class="ig-avatar-btn${theirStoryCount ? ' has-story' : ''}${delesVisto ? ' visto' : ''}${ehDourado(p) ? ' dourado' : ''}" data-act="open-user-stories" data-uid="${uid}" data-story-ids="${delesIdsStory.join(',')}" aria-label="Ver story">${avatarHTML(p, 'lg')}</button>
                 <div class="ig-profile-stats">
-                    <div class="ig-stat"><span class="v">${postCount || 0}</span><span class="l">Posts</span></div>
+                    <div class="ig-stat"><span class="v">${(postCount || 0) + qtdRetroOutro}</span><span class="l">Posts</span></div>
                     <div class="ig-stat tappable" data-act="open-follow-list" data-type="followers" data-uid="${uid}"><span class="v">${followersRes.count || 0}</span><span class="l">Seguidores</span></div>
                     <div class="ig-stat tappable" data-act="open-follow-list" data-type="following" data-uid="${uid}"><span class="v">${followingRes.count || 0}</span><span class="l">Seguindo</span></div>
                 </div>
