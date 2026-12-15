@@ -23,7 +23,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'depoSlot', 'qua
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261380';
+const APP_VERSAO = '20261381';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -1283,13 +1283,63 @@ async function hydrateSaudeDesafios() {
     }).join('') + '<p class="faixa-nota" style="margin-top:0">Verde: 60% ou mais ativos. Amarelo: de 30% a 59%. Vermelho: menos de 30%. Os que estão no vermelho aparecem primeiro.</p>';
 }
 
+// ---- A semana em números (últimos 7 dias) ----
+async function hydrateAdminSemana() {
+    const box = document.getElementById('admSemana'); if (!box) return;
+    const { data: m, error } = await sb.rpc('admin_semana');
+    if (!document.getElementById('admSemana')) return;
+    if (error || !m) { box.innerHTML = `<div class="chart-card"><p class="faixa-nota" style="margin:0">Não consegui carregar. Rode a seção 68 do SQL.</p></div>`; return; }
+    const n = v => numBR(Number(v) || 0);
+    const pc = (a, b) => b ? ` · ${Math.round(100 * a / b)}%` : '';
+    const linha = (ic, rot, v, extra = '') => `<div class="sem-l"><span class="sem-ic">${ic}</span><span class="sem-r">${rot}</span><b>${v}</b>${extra ? `<small>${extra}</small>` : ''}</div>`;
+    box.innerHTML = `<div class="chart-card sem-card">
+        <div class="sem-top"><div><b>${n(m.abriram)}</b><small>pessoas abriram o app</small></div><div><b>${n(m.abriram_hoje)}</b><small>abriram hoje</small></div><div><b>${n(m.novos)}</b><small>contas novas</small></div></div>
+        ${linha('💪', 'Treinos registrados', n(m.treinos))}
+        ${linha('✨', 'Assistiram a retrospectiva', n(m.retro_viu))}
+        ${linha('📲', 'Postaram a retrospectiva', n((m.retro_story || 0) + (m.retro_feed || 0)), `${n(m.retro_story)} no story · ${n(m.retro_feed)} no feed`)}
+        ${linha('🏅', 'Marcos comemorados', n(m.marcos))}
+        ${linha('✍️', 'Depoimentos escritos', n(m.depoimentos), `${n(m.depo_publicados)} publicados`)}
+        ${linha('🔥', 'Ofensivas salvas pelo aviso das 21h45', n(m.ofensiva_salva), `de ${n(m.aviso_ofensiva)} avisos${pc(m.ofensiva_salva, m.aviso_ofensiva)}`)}
+    </div>`;
+}
+// ---- Último acesso: hora exata nos últimos 7 dias; antes disso, "Há mais de 7 dias" ----
+function quandoAcesso(iso) {
+    if (!iso) return 'Há mais de 7 dias';
+    const d = new Date(iso), ms = Date.now() - d;
+    if (ms > 7 * 86400000) return 'Há mais de 7 dias';
+    const h = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const dia = x => x.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+    if (dia(d) === dia(new Date())) return ms < 5 * 60000 ? 'Agora' : `Hoje às ${h}`;
+    if (dia(d) === dia(new Date(Date.now() - 86400000))) return `Ontem às ${h}`;
+    const sem = d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+    return `${sem.charAt(0).toUpperCase() + sem.slice(1)}, ${d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} às ${h}`;
+}
+async function hydrateAdminAcesso(perfis) {
+    const box = document.getElementById('admAcesso'); if (!box) return;
+    const { data, error } = await sb.rpc('admin_ultimo_acesso');
+    if (!document.getElementById('admAcesso')) return;
+    const emDe = {}; (error ? [] : (data || [])).forEach(x => { emDe[x.id] = x.em; });
+    const NOME_AP = { iphone: 'iPhone', android: 'Android', computador: 'computador' };
+    const lista = (perfis || []).filter(a => (a.access_status || 'aprovado') === 'aprovado')
+        .map(a => ({ ...a, em: emDe[a.id] || a.last_seen_at || null }))
+        .sort((x, y) => (y.em ? new Date(y.em) : 0) - (x.em ? new Date(x.em) : 0));
+    if (!lista.length) { box.innerHTML = '<div class="chart-card"><p class="faixa-nota" style="margin:0">Ninguém por aqui ainda.</p></div>'; return; }
+    const item = a => `<div class="nc-user acs-l"><span data-act="view-user" data-uid="${a.id}">${avatarHTML(a, 'sm')}</span>
+        <div class="nc-info" data-act="view-user" data-uid="${a.id}"><b>${escapeHTML(a.display_name || a.username || '')}</b><small>${a.last_device ? NOME_AP[a.last_device] || '' : ''}${a.app_installed ? ' · app instalado' : ''}</small></div>
+        <span class="acs-q${a.em && Date.now() - new Date(a.em) <= 7 * 86400000 ? '' : ' velho'}">${quandoAcesso(a.em)}</span></div>`;
+    const LIM = 12;
+    box.innerHTML = `<div class="chart-card">${lista.slice(0, LIM).map(item).join('')}
+        ${lista.length > LIM ? `<div class="acs-mais hidden">${lista.slice(LIM).map(item).join('')}</div><button type="button" class="link-btn acs-ver" data-acs-ver="1">Ver todos · ${lista.length}</button>` : ''}</div>`;
+    const bt = box.querySelector('[data-acs-ver]');
+    if (bt) bt.onclick = () => { const m = box.querySelector('.acs-mais'); const ab = m.classList.toggle('hidden'); bt.textContent = ab ? `Ver todos · ${lista.length}` : 'Ver menos'; };
+}
 // ---- Onde as pessoas desistem: funis montados com os eventos de uso ----
 const NOME_PASSO_ONB = { objetivo: 'Objetivo', treino: 'O que curte', pessoas: 'Pessoas' };
 const NOME_KIND = { workout: 'Treino', meal: 'Refeição', water: 'Água', sleep: 'Sono', post: 'Post', story: 'Story', weight: 'Peso', '?': 'Sem tipo' };
 async function hydrateAdminFunil() {
     const box = document.getElementById('admFunil'); if (!box) return;
     box.innerHTML = '<div class="spinner"></div>';
-    const dias = state.funilDias || 7;
+    const dias = 7;
     const { data: f, error } = await sb.rpc('admin_funil', { p_dias: dias });
     if (!document.getElementById('admFunil')) return;
     if (error || !f) { box.innerHTML = `<div class="chart-card"><p class="faixa-nota" style="margin:0">Não consegui carregar${error ? ': ' + escapeHTML(error.message) : ''}. Rode a seção 31 do SQL.</p></div>`; return; }
@@ -1411,6 +1461,8 @@ async function renderAdmin() {
                 <div class="stat-card"><div class="num">${o.nota_media_refeicoes ? br(o.nota_media_refeicoes) : '-'}</div><div class="lbl">Nota média pratos</div></div>
                 <div class="stat-card"><div class="num">${o.maior_streak_atual||0}</div><div class="lbl">Maior streak ativo</div></div>
             </div>
+            <h3 class="edit-section-title" style="margin-top:22px">A semana em números</h3>
+            <div id="admSemana"><div class="spinner"></div></div>
             <div class="health-card" style="text-align:center">
                 <span class="hc-title">⚡ Pontos distribuídos em todo o histórico</span>
                 <div style="font-family:var(--ff-display); font-size:28px; font-weight:700; color:var(--vital-txt, var(--vital)); margin-top:8px">
@@ -1426,6 +1478,9 @@ async function renderAdmin() {
 
             <h3 class="edit-section-title" style="margin-top:22px">Quem volta</h3>
             <div id="retencaoBox"><div class="spinner"></div></div>
+
+            <h3 class="edit-section-title" style="margin-top:22px">Último acesso</h3>
+            <div id="admAcesso"><div class="spinner"></div></div>
 
             <h3 class="edit-section-title" style="margin-top:22px">Sem abrir o app há 15+ dias</h3>
             <div class="chart-card">
@@ -1476,7 +1531,7 @@ async function renderAdmin() {
             </div>
 
             <div class="adm-painel${state.abaAdmin === 'funil' ? '' : ' hidden'}" data-painel="funil">
-            <div class="fn-dias">${[7, 30].map(d => `<button type="button" class="fn-dia${(state.funilDias || 7) === d ? ' on' : ''}" data-funil-dias="${d}">${d} dias</button>`).join('')}</div>
+            <p class="faixa-nota" style="margin:0 0 8px">Últimos 7 dias. Os eventos de uso ficam guardados só por uma semana.</p>
             <div id="admFunil"><div class="spinner"></div></div>
             </div>
 
@@ -1493,6 +1548,8 @@ async function renderAdmin() {
     state.admPodeCriar = podeCriar;
     { const ab = document.querySelector('.adm-abas'), on = ab && ab.querySelector('.evo-aba.on'); if (on) ab.scrollLeft = Math.max(0, on.offsetLeft - (ab.clientWidth - on.offsetWidth) / 2); }
     hydrateAdminUsuarios();
+    hydrateAdminSemana();
+    hydrateAdminAcesso(acessos);
     hydrateAdminLog();
     hydrateAdminErros();
     hydrateAdminCapacidade();
@@ -1819,10 +1876,10 @@ function renderTermos() {
         ['1. O que é o Pulso', `<p>O Pulso é uma rede social de hábitos saudáveis: você registra treinos, refeições, água, sono e peso, acompanha sua evolução, participa de desafios e recebe orientações de um coach com inteligência artificial.</p>`],
         ['2. Quem pode usar', `<p>O app é destinado a maiores de 18 anos. Ao criar a conta, você declara ter essa idade e que as informações do cadastro são verdadeiras. A conta é pessoal e você é responsável pelo que acontece nela.</p>`],
         ['3. Não é serviço de saúde', `<p>As orientações do coach e as análises de refeições são <b>gerais e automatizadas</b>. Elas não substituem médico, nutricionista ou educador físico, não são diagnóstico e não devem ser seguidas se contrariarem a orientação de um profissional. Se você tem alguma condição de saúde, está gestante, sente dor ou tem dúvida, procure um profissional antes de mudar treino ou alimentação. Pare qualquer atividade que cause dor ou mal-estar.</p>`],
-        ['4. Conteúdo e convivência', `<p>Você é responsável pelo que publica. Não é permitido publicar conteúdo sexual, violento, discriminatório, que exponha outras pessoas sem autorização, que viole direitos autorais ou que incentive práticas perigosas (como dietas extremas ou uso de substâncias). As fotos do feed passam por uma verificação automática, e o Pulso pode remover conteúdo, limitar ou encerrar contas que descumpram estas regras.</p>
+        ['4. Conteúdo e convivência', `<p>Você é responsável pelo que publica. Não é permitido publicar conteúdo sexual, violento, discriminatório, que exponha outras pessoas sem autorização, que viole direitos autorais ou que incentive práticas perigosas, como dietas extremas ou uso de substâncias. As fotos do feed passam por uma verificação automática, e o Pulso pode remover conteúdo, limitar ou encerrar contas que descumpram estas regras.</p>
             <p>Ao publicar, você autoriza o Pulso a exibir o conteúdo dentro do app, de acordo com a privacidade que você escolheu. O conteúdo continua sendo seu.</p>`],
-        ['5. Pontos, rankings e desafios', `<p>Pontos, faixas, conquistas e posições em desafios são apenas motivacionais: <b>não têm valor em dinheiro</b>, não podem ser trocados nem transferidos, e as regras de pontuação podem ser ajustadas para manter o jogo justo. Tentativas de burlar a pontuação (registros falsos ou repetidos) podem levar à remoção dos pontos ou da conta. Prêmios combinados em desafios são responsabilidade de quem criou o desafio.</p>`],
-        ['6. Recursos pagos', `<p>Hoje o Pulso é gratuito. Se no futuro existirem recursos pagos (como criação de desafios ou funções extras do coach), preço e condições serão informados antes de qualquer cobrança, e nada será cobrado sem a sua confirmação.</p>`],
+        ['5. Pontos, rankings e desafios', `<p>Pontos, faixas, conquistas e posições em desafios são apenas motivacionais: <b>não têm valor em dinheiro</b>, não podem ser trocados nem transferidos, e as regras de pontuação podem ser ajustadas para manter o jogo justo. Tentativas de burlar a pontuação, com registros falsos ou repetidos, podem levar à remoção dos pontos ou da conta. Prêmios combinados em desafios são responsabilidade de quem criou o desafio.</p>`],
+        ['6. Recursos pagos', `<p>Hoje o Pulso é gratuito. Se no futuro existirem recursos pagos, como criação de desafios ou funções extras do coach, preço e condições serão informados antes de qualquer cobrança, e nada será cobrado sem a sua confirmação.</p>`],
         ['7. Disponibilidade', `<p>O Pulso é um projeto em evolução. Podemos mudar, suspender ou encerrar funções, e o app pode ficar fora do ar por manutenção ou falhas. Faremos o possível para avisar mudanças importantes com antecedência.</p>`],
         ['8. Encerrar a conta', `<p>Você pode excluir sua conta a qualquer momento em Configurações › Excluir conta. Seus dados são apagados conforme a Política de privacidade.</p>`],
         ['9. Mudanças nestes termos', `<p>Quando estes termos mudarem de forma importante, você será avisado no app e precisará aceitar a nova versão para continuar usando.</p>`],
@@ -1831,11 +1888,11 @@ function renderTermos() {
 }
 function renderPoliticaPrivacidade() {
     paginaTexto('Política de privacidade', [
-        ['Resumo', `<p>Usamos seus dados só para o app funcionar e te ajudar a cuidar da saúde. <b>Não vendemos dados</b> e não usamos para publicidade. Dados de saúde (peso, medidas, sono, refeições) são tratados como <b>dados sensíveis</b> e só são usados com o seu consentimento.</p>`],
-        ['1. Quem é o responsável', `<p>O Pulso é o controlador dos dados tratados no app, nos termos da Lei Geral de Proteção de Dados (Lei 13.709/2018). Contato para assuntos de privacidade: ${contatoHTML()}.</p>`],
+        ['Resumo', `<p>Usamos seus dados só para o app funcionar e te ajudar a cuidar da saúde. <b>Não vendemos dados</b> e não usamos para publicidade. Dados de saúde, como peso, medidas, sono e refeições, são tratados como <b>dados sensíveis</b> e só são usados com o seu consentimento.</p>`],
+        ['1. Quem é o responsável', `<p>O Pulso é o controlador dos dados tratados no app, nos termos da Lei Geral de Proteção de Dados, a Lei 13.709/2018. Contato para assuntos de privacidade: ${contatoHTML()}.</p>`],
         ['2. Quais dados coletamos', `<ul>
             <li><b>Cadastro:</b> nome, usuário, e-mail, foto, bio e cidade.</li>
-            <li><b>Registros:</b> treinos, refeições (com fotos), água, sono, peso, medidas, objetivos, preferências de treino e limitações que você informar.</li>
+            <li><b>Registros:</b> treinos, refeições com fotos, água, sono, peso, medidas, objetivos, preferências de treino e limitações que você informar.</li>
             <li><b>Social:</b> posts, stories, destaques, comentários, curtidas, mensagens, quem você segue e desafios.</li>
             <li><b>Uso técnico:</b> dados de acesso e do aparelho necessários para login, segurança e notificações.</li>
         </ul>`],
@@ -1846,11 +1903,11 @@ function renderPoliticaPrivacidade() {
             <li>Enviar lembretes e notificações que você ativou.</li>
             <li>Manter o app seguro e evitar abusos.</li>
         </ul>
-        <p>Bases legais: execução do serviço que você contratou ao criar a conta, legítimo interesse (segurança e melhoria do app) e, para dados de saúde, o seu <b>consentimento</b>, que você pode revogar excluindo esses registros ou a conta.</p>`],
-        ['4. Quem vê o quê', `<p>Peso, medidas, sono, objetivos e limitações são <b>só seus</b>. Refeições ficam privadas por padrão. Fotos privadas (como a da balança) ficam guardadas em área protegida, acessível apenas por você. Nos desafios, os outros participantes veem seus pontos no período do desafio, nunca o seu peso. Fora dos desafios, ninguém vê seus pontos. Posts e stories seguem a privacidade que você escolhe (pública, seguidores ou só você) e a privacidade da sua conta.</p>`],
-        ['5. Com quem compartilhamos', `<p>Apenas com empresas que operam o app para nós, sob contrato e só para essa finalidade: provedor de banco de dados e armazenamento (Supabase), hospedagem do site (Netlify) e serviço de inteligência artificial que analisa fotos de refeições e gera as orientações do coach. Para a IA, enviamos somente o necessário para a resposta (por exemplo, a foto do prato ou um resumo dos seus números), sem seu e-mail. Alguns desses serviços podem armazenar dados fora do Brasil, com as proteções exigidas pela LGPD. Também podemos compartilhar dados se houver obrigação legal ou ordem judicial.</p>`],
-        ['6. Por quanto tempo guardamos', `<p>Enquanto sua conta existir. Stories somem do app em 24 horas (exceto os que você destacar). Orientações geradas pela IA são guardadas por até 120 dias. Ao excluir a conta, seus dados são apagados, exceto o que a lei exigir guardar por mais tempo.</p>`],
-        ['7. Seus direitos', `<p>Você pode, a qualquer momento: confirmar se tratamos seus dados, acessá-los, corrigi-los, pedir a exclusão, pedir a portabilidade, saber com quem compartilhamos e revogar o consentimento. Boa parte disso você faz direto no app (editar perfil, apagar registros, excluir conta). Para o resto, fale com a gente ${contatoHTML()}. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>`],
+        <p>Bases legais: execução do serviço que você contratou ao criar a conta, legítimo interesse, para segurança e melhoria do app, e, para dados de saúde, o seu <b>consentimento</b>, que você pode revogar excluindo esses registros ou a conta.</p>`],
+        ['4. Quem vê o quê', `<p>Peso, medidas, sono, objetivos e limitações são <b>só seus</b>. Refeições ficam privadas por padrão. Fotos privadas, como a da balança, ficam guardadas em área protegida, acessível apenas por você. Nos desafios, os outros participantes veem seus pontos no período do desafio, nunca o seu peso. Fora dos desafios, ninguém vê seus pontos. Posts e stories seguem a privacidade que você escolhe, pública, seguidores ou só você, e a privacidade da sua conta.</p>`],
+        ['5. Com quem compartilhamos', `<p>Apenas com empresas que operam o app para nós, sob contrato e só para essa finalidade: provedor de banco de dados e armazenamento, o Supabase; hospedagem do site, a Netlify; e serviço de inteligência artificial que analisa fotos de refeições e gera as orientações do coach. Para a IA, enviamos somente o necessário para a resposta, por exemplo a foto do prato ou um resumo dos seus números, sem seu e-mail. Alguns desses serviços podem armazenar dados fora do Brasil, com as proteções exigidas pela LGPD. Também podemos compartilhar dados se houver obrigação legal ou ordem judicial.</p>`],
+        ['6. Por quanto tempo guardamos', `<p>Enquanto sua conta existir. Stories somem do app em 24 horas, exceto os que você destacar. Orientações geradas pela IA são guardadas por até 120 dias. Ao excluir a conta, seus dados são apagados, exceto o que a lei exigir guardar por mais tempo.</p>`],
+        ['7. Seus direitos', `<p>Você pode, a qualquer momento: confirmar se tratamos seus dados, acessá-los, corrigi-los, pedir a exclusão, pedir a portabilidade, saber com quem compartilhamos e revogar o consentimento. Boa parte disso você faz direto no app: editar perfil, apagar registros e excluir conta. Para o resto, fale com a gente ${contatoHTML()}. Você também pode reclamar à Autoridade Nacional de Proteção de Dados, a ANPD.</p>`],
         ['8. Segurança', `<p>Usamos conexão criptografada, regras de acesso no banco de dados que impedem uma pessoa de ler os dados privados de outra, e área protegida para fotos privadas. Nenhum sistema é 100% seguro; se houver um incidente que possa te afetar, você será avisado.</p>`],
         ['9. Menores de idade', `<p>O Pulso não é destinado a menores de 18 anos. Se descobrirmos uma conta de menor, ela poderá ser removida.</p>`],
         ['10. Mudanças', `<p>Quando esta política mudar de forma importante, você será avisado no app e precisará aceitar a nova versão.</p>`],
@@ -6619,6 +6676,11 @@ async function renderNotifications() {
             emo = '📣'; texto = `<b>${quem}</b> te marcou no story`
                 + `<span class="nt-acoes"><button class="btn-mini" data-act="repost-mencao" data-uid="${n.actor_id}" data-user="${escapeHTML(n.actor_username || '')}" data-meta="${encodeURIComponent(JSON.stringify(m))}">Repostar no seu story</button></span>`;
             act = '';
+        } else if (n.kind === 'aniversario_amigo') {
+            const hojeN = new Date(n.created_at).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }) === hojeBR();
+            emo = '🎂'; texto = `${hojeN ? 'Hoje é' : 'Foi'} aniversário de <b>${quem}</b>`
+                + `<span class="nt-acoes"><button class="btn-mini" data-act="parabens" data-uid="${n.actor_id}">Dar parabéns</button><button class="btn-ghost btn-xs" data-act="dep-escrever" data-uid="${n.actor_id}" data-nome="${quem}">Deixar um depoimento</button></span>`;
+            act = ` data-act="view-user" data-uid="${n.actor_id}"`;
         } else if (n.kind === 'marco_amigo') {
             const m = n.meta || {}, inf = infoMarco({ code: m.code || '' }) || {};
             emo = inf.ic || '🏅'; texto = `<b>${quem}</b> ${escapeHTML(m.txt || 'bateu um marco no Pulso')} ${inf.ic || ''}`
@@ -6818,14 +6880,15 @@ async function registrarAcesso() {
     if (!state.session) return;
     const instalado = estaInstalado();
     const chave = 'pulso-acesso-' + state.session.user.id;
-    // registra no máximo a cada 15 dias por aparelho; se mudou (ex: acabou de instalar), registra na hora
+    // registra a cada abertura, no máximo a cada 10 min; se mudou, por exemplo acabou de instalar, registra na hora
     let ult = {};
     try { ult = JSON.parse(lsGet(chave) || '{}'); } catch (_) {}
     const modo = instalado ? 'app' : 'nav';
-    if (ult.modo === modo && ult.em && Date.now() - ult.em < 15 * 86400000) return;
+    if (ult.modo === modo && ult.em && Date.now() - ult.em < 10 * 60000) return;
     lsSet(chave, JSON.stringify({ modo, em: Date.now() }));
     try { await sb.rpc('registrar_acesso', { instalado, aparelho: tipoAparelho() }); } catch (_) {}
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state.session) setTimeout(registrarAcesso, 1500); });
 window.addEventListener('appinstalled', () => {
     lsSet('pulso-acesso-' + (state.session ? state.session.user.id : ''), '');
     toast('Pulso instalado na tela inicial ✓', 'ok');
@@ -16541,18 +16604,19 @@ async function renderDepoimentos(uid, euSigo, nomeAlvo) {
     const eu = state.session.user.id;
     const meu = uid === eu;
     const { data, error } = await sb.from('depoimentos')
-        .select('id, author_id, target_id, texto, cor, status, created_at, published_at, autor:profiles!author_id (id, username, display_name, avatar_url)')
+        .select('*, autor:profiles!author_id (id, username, display_name, avatar_url)')
         .eq('target_id', uid).order('created_at', { ascending: false }).limit(60);
     if (!document.getElementById('profileTabBody')) return;
     if (error) { body.innerHTML = `<p class="faixa-nota">Não consegui carregar: ${escapeHTML(msgErro(error))}</p>`; return; }
     const lista = data || [];
     const pendentes = meu ? lista.filter(x => x.status === 'pendente') : [];
     const meuPendente = !meu ? lista.find(x => x.author_id === eu && x.status === 'pendente') : null;
-    const publicados = lista.filter(x => x.status === 'publicado');
+    const publicados = lista.filter(x => x.status === 'publicado' && !x.oculto);
+    const ocultos = meu ? lista.filter(x => x.status === 'publicado' && x.oculto) : [];
     const jaMandei = !meu && lista.some(x => x.author_id === eu && x.status === 'pendente');
 
     state.depsCache = state.depsCache || {};
-    const cartao = (x, pendente) => {
+    const cartao = (x, pendente, oculto = false) => {
         const a = x.autor || {};
         state.depsCache[x.id] = x;
         const podeApagar = meu || x.author_id === eu;
@@ -16562,8 +16626,10 @@ async function renderDepoimentos(uid, euSigo, nomeAlvo) {
                 <span data-act="view-user" data-uid="${a.id}">${avatarHTML(a, 'sm')}</span>
                 <div class="dep-quem" data-act="view-user" data-uid="${a.id}"><b>${escapeHTML(a.display_name || a.username || '')}</b></div>
                 <small class="dep-data">${new Date(x.published_at || x.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</small>
-                ${!pendente && meu ? `<button class="dep-mini dep-mini-story" data-act="dep-story" data-id="${x.id}" aria-label="Compartilhar no story">${SVG_X('<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/>')}</button>` : ''}
-                ${!pendente && podeApagar ? `<button class="dep-mini" data-act="dep-apagar" data-id="${x.id}" aria-label="Apagar">${SVG_X('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')}</button>` : ''}
+                ${oculto ? `<button class="bt-min cinza dep-mostrar" data-act="dep-ocultar" data-id="${x.id}" data-ocultar="0">Mostrar de novo</button>` : ''}
+                ${!pendente && meu && !oculto ? `<button class="dep-mini dep-mini-story" data-act="dep-story" data-id="${x.id}" aria-label="Compartilhar no story">${SVG_X('<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/>')}</button>` : ''}
+                ${!pendente && meu && !oculto ? `<button class="dep-mini" data-act="dep-menu" data-id="${x.id}" aria-label="Mais opções">${SVG_X('<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>')}</button>` : ''}
+                ${!pendente && podeApagar && !meu ? `<button class="dep-mini" data-act="dep-apagar" data-id="${x.id}" aria-label="Apagar">${SVG_X('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')}</button>` : ''}
                 ${!pendente && !podeApagar ? `<button class="dep-mini" data-act="report-user" data-uid="${a.id}" data-name="${escapeHTML(a.display_name || '')}" aria-label="Denunciar">${SVG_X('<path d="M5 21V4M5 5h11l-1.5 3L16 11H5"/>')}</button>` : ''}
             </div>
             ${pendente && !meu ? `<div class="dep-meu-pend">
@@ -16604,6 +16670,8 @@ async function renderDepoimentos(uid, euSigo, nomeAlvo) {
         ${publicados.length ? `${pendentes.length ? '<div class="dep-secao">Publicados</div>' : ''}${publicados.map(x => cartao(x, false)).join('')}`
             : (meuPendente ? '' : (meu ? vazioAcao('comentario', 'Nenhum depoimento ainda', 'Quando um amigo deixar um depoimento para você, ele aparece aqui para você aprovar.', 'Pedir um depoimento', 'data-act="dep-pedir"')
                 : (euSigo && !jaMandei ? '' : vazioAcao('estrela', 'Nenhum depoimento ainda', 'Os depoimentos dos amigos aparecem aqui.'))))}
+        ${ocultos.length ? `<button type="button" class="dep-ocultos-bt" data-act="dep-ver-ocultos">Ocultos · ${ocultos.length}<span>›</span></button>
+            <div class="dep-ocultos hidden"><p class="faixa-nota">Só você vê. Eles não aparecem no seu perfil, no feed nem na retrospectiva.</p>${ocultos.map(x => cartao(x, false, true)).join('')}</div>` : ''}
     `;
 }
 
@@ -19666,6 +19734,32 @@ document.addEventListener('click', async e => {
             bg: `radial-gradient(90% 55% at 50% 45%, rgba(${k[0]}, .28), transparent 70%), #07080C` });
     } else if (act === 'abrir-pedido-dep') {
         abrirPedidoDepoimento(btn.dataset.uid, btn.dataset.nome);
+    } else if (act === 'dep-menu') {
+        const id = btn.dataset.id;
+        const old = document.getElementById('depMenuSheet'); if (old) old.remove();
+        const sh = document.createElement('div'); sh.id = 'depMenuSheet'; sh.className = 'sheet on';
+        sh.innerHTML = `<div class="sheet-card"><div class="sheet-handle"></div><h3 class="sheet-title">Depoimento</h3>
+            <button class="cfg-row" data-dm="ocultar"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 6.1A9.9 9.9 0 0 1 12 6c7 0 10 6 10 6a17 17 0 0 1-3.2 4M6.6 6.6C3.7 8.3 2 12 2 12s3 6 10 6a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><span class="cfg-txt">Ocultar do perfil<small>Some do perfil, do feed e da retrospectiva. Dá para mostrar de novo.</small></span></button>
+            <button class="cfg-row cfg-perigo" data-dm="apagar"><span class="cfg-txt">Apagar</span></button></div>`;
+        document.body.appendChild(sh);
+        sh.addEventListener('click', ev => {
+            if (ev.target === sh) { sh.remove(); return; }
+            const b2 = ev.target.closest('[data-dm]'); if (!b2) return;
+            sh.remove();
+            const fake = document.createElement('button'); fake.dataset.id = id;
+            if (b2.dataset.dm === 'ocultar') { fake.dataset.act = 'dep-ocultar'; fake.dataset.ocultar = '1'; }
+            else fake.dataset.act = 'dep-apagar';
+            document.body.appendChild(fake); fake.click(); fake.remove();
+        });
+    } else if (act === 'dep-ocultar') {
+        const ocultar = btn.dataset.ocultar === '1';
+        btn.disabled = true;
+        const { data: ok, error } = await sb.rpc('ocultar_depoimento', { did: btn.dataset.id, ocultar });
+        if (error || ok === false) { toast(error ? msgErro(error) : 'Não consegui agora', 'err'); btn.disabled = false; return; }
+        toast(ocultar ? 'Depoimento oculto. Só você vê.' : 'Depoimento de volta no seu perfil', 'ok');
+        renderDepoimentos(state.session.user.id, false, '');
+    } else if (act === 'dep-ver-ocultos') {
+        const box = btn.nextElementSibling; if (box) { const fechado = box.classList.toggle('hidden'); btn.classList.toggle('on', !fechado); }
     } else if (act === 'dep-escrever') {
         abrirEscreverDepoimento(btn.dataset.uid, btn.dataset.nome);
     } else if (act === 'dep-responder') {
