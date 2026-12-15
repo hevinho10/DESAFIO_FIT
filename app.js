@@ -23,7 +23,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'depoSlot', 'con
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261376';
+const APP_VERSAO = '20261377';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -3185,7 +3185,9 @@ function retroCardsDoAno(r) {
     const p = state.profile || {};
     const eu = { id: p.id, username: p.username || '', nome: p.display_name || p.username || '', avatar: p.avatar_url || null };
     const base = { tipo: 'retroslide', ano: r.ano, eu };
-    const cs = [{ ...base, s: 'treinos', treinos: r.treinos, minutos: r.minutos, dias: r.dias, km: r.km }];
+    // capa: a foto de treino mais curtida do ano (só públicas ou para amigos; "Só eu" nunca entra)
+    const capaUrl = (() => { const f = r.capa && r.capa.url ? r.capa : (Array.isArray(r.fotos_treino) ? r.fotos_treino[0] : null); return f && f.url && !ehPrivada(f.url) ? f.url : null; })();
+    const cs = [{ ...base, s: 'treinos', treinos: r.treinos, minutos: r.minutos, dias: r.dias, km: r.km, capa: capaUrl }];
     if (r.modalidade) cs.push({ ...base, s: 'modalidade', modalidade: r.modalidade, modalidade_n: r.modalidade_n, melhor_mes: r.melhor_mes, melhor_mes_dias: r.melhor_mes_dias });
     cs.push({ ...base, s: 'ofensiva', ofensiva: r.ofensiva || 0, recorde: r.recorde && r.recorde.kg ? r.recorde : null });
     if (Number(r.agua_l) >= 1 || Number(r.sono_noites) >= 3) cs.push({ ...base, s: 'corpo', agua_l: Number(r.agua_l) || 0, agua_dias: r.agua_dias || 0, sono_h: Number(r.sono_h) || 0, sono_media: Number(r.sono_media) || 0, sono_noites: r.sono_noites || 0 });
@@ -3210,7 +3212,7 @@ function htmlRetroSlide(c) {
     const kg = v => br(v, Number.isInteger(Number(v)) ? 0 : 1);
     let meio = '';
     if (c.s === 'treinos') meio = `<span class="rs-rot">Meu ${c.ano} no Pulso</span><b class="rs-big">${c.treinos || 0}</b><span class="rs-un">${c.treinos === 1 ? 'treino' : 'treinos'}</span>
-        <p class="rs-p">${fmtHoras(c.minutos || 0)} de atividade em <b>${c.dias || 0} ${c.dias === 1 ? 'dia' : 'dias'}</b>${Number(c.km) > 0 ? ` · ${br(c.km)} km` : ''}</p>`;
+        <p class="rs-p">${fmtHoras(c.minutos || 0)} de atividade em <b>${c.dias || 0} ${c.dias === 1 ? 'dia' : 'dias'}</b>${Number(c.km) > 0 ? `<br>${br(c.km)} km percorridos` : ''}</p>`;
     else if (c.s === 'modalidade') meio = `<span class="rs-rot">Minha modalidade</span><b class="rs-mid">${escapeHTML(c.modalidade || '')}</b>
         <p class="rs-p">${c.modalidade_n || 0} ${c.modalidade_n === 1 ? 'vez' : 'vezes'} no ano${c.melhor_mes ? `. Meu melhor mês foi <b>${MES[c.melhor_mes - 1]}</b>, com ${c.melhor_mes_dias} dias ativos` : ''}.</p>`;
     else if (c.s === 'ofensiva') meio = `<span class="rs-rot">Maior ofensiva</span><b class="rs-big">${c.ofensiva || 0}</b><span class="rs-un">${c.ofensiva === 1 ? 'dia' : 'dias seguidos'} 🔥</span>
@@ -3259,7 +3261,9 @@ function htmlRetroSlide(c) {
         : `<span class="rs-rot">Meu ${c.ano}</span><b class="rs-big">${c.treinos || 0}</b><span class="rs-un">treinos. Em ${Number(c.ano) + 1} tem mais 💪</span>`;
     if (RD_SLIDES[c.s]) { const m = htmlSlideDesafio(c); if (m) meio = m; }
     const eu = c.eu || {};
-    return `<div class="rs ${RS_COR[c.s] || 'g1'}${RD_SLIDES[c.s] ? ' rd' : ''}">
+    const capa = c.s === 'treinos' && c.capa ? c.capa : null;
+    return `<div class="rs ${RS_COR[c.s] || 'g1'}${RD_SLIDES[c.s] ? ' rd' : ''}${capa ? ' com-capa' : ''}">
+        ${capa ? `<div class="rs-capa" style="background-image:url('${escapeHTML(capa)}')"></div><div class="rs-capa-v"></div>` : ''}
         <div class="rs-topo">${avatarHTML({ id: eu.id, display_name: eu.nome, avatar_url: eu.avatar }, 'sm')}<span>@${escapeHTML(eu.username || '')}</span><small>${c.ano}</small></div>
         <div class="rs-meio${c.s === 'ftreino' || c.s === 'fprato' || c.s === 'depo' ? ' topo' : ''}">${meio}</div>
         <div class="rs-pe"><span>Retrospectiva</span><b>Pulso<i>.</i></b></div>
@@ -3863,12 +3867,21 @@ async function desenharRetroSlide(c) {
     const resumo = c.tipo !== 'retroslide';
     const cor = resumo ? 'g1' : (RS_COR[c.s] || 'g1');
     const [rgb, alfa, destaque, grad] = RS_PALETA[cor] || RS_PALETA.g1;
-    // fundo: escuro, brilho da cor e pontinhos
+    // fundo: escuro, brilho da cor e pontinhos (na capa com foto: a foto escurecida)
+    const imCapa = !resumo && c.s === 'treinos' && c.capa ? await carregarImgRetro(c.capa) : null;
     g.fillStyle = '#07090A'; g.fillRect(0, 0, W, H);
-    const rg = g.createRadialGradient(cx, H * .45, 0, cx, H * .45, W * 1.05);
-    rg.addColorStop(0, `rgba(${rgb},${alfa})`); rg.addColorStop(.6, `rgba(${rgb},0)`);
-    g.fillStyle = rg; g.fillRect(0, 0, W, H);
-    g.fillStyle = 'rgba(255,255,255,.06)';
+    if (imCapa) {
+        const sc = Math.max(W / imCapa.width, H / imCapa.height);
+        g.drawImage(imCapa, cx - imCapa.width * sc / 2, H / 2 - imCapa.height * sc / 2, imCapa.width * sc, imCapa.height * sc);
+        const vg = g.createLinearGradient(0, 0, 0, H);
+        vg.addColorStop(0, 'rgba(7,9,10,.6)'); vg.addColorStop(.35, 'rgba(7,9,10,.35)'); vg.addColorStop(.7, 'rgba(7,9,10,.78)'); vg.addColorStop(1, 'rgba(7,9,10,1)');
+        g.fillStyle = vg; g.fillRect(0, 0, W, H);
+    } else {
+        const rg = g.createRadialGradient(cx, H * .45, 0, cx, H * .45, W * 1.05);
+        rg.addColorStop(0, `rgba(${rgb},${alfa})`); rg.addColorStop(.6, `rgba(${rgb},0)`);
+        g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    }
+    g.fillStyle = imCapa ? 'rgba(255,255,255,.03)' : 'rgba(255,255,255,.06)';
     for (let y = 12; y < H; y += 24) for (let x = 12; x < W; x += 24) g.fillRect(x, y, 2.4, 2.4);
     // topo e rodapé
     const eu = c.eu || {};
@@ -3885,7 +3898,7 @@ async function desenharRetroSlide(c) {
     const big = (t, tam = 300) => B.push({ h: tam * .95, d: y => rvGradTexto(g, String(t), cx, y + tam * .78, tam, grad) });
     const mid = (t, tam = 120, gradiente = false) => B.push({ h: tam * 1.2, d: y => { if (gradiente) rvGradTexto(g, t, cx, y + tam * .95, tam, grad); else { let s = tam; g.font = `800 ${s}px ${RV_FONTE}`; while (g.measureText(t).width > 940 && s > 50) { s -= 6; g.font = `800 ${s}px ${RV_FONTE}`; } g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(t, cx, y + tam * .95); } } });
     const un = t => B.push({ h: 80, d: y => { g.font = `600 50px ${RV_FONTE}`; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(t, cx, y + 56); } });
-    const par = t => { g.font = `400 44px ${RV_FONTE}`; const lin = Math.max(1, Math.ceil(g.measureText(t.replace(/\*\*/g, '')).width / 800)); B.push({ h: 40 + lin * 64, d: y => rvParagrafo(g, t, cx, y + 80, 800, 44, 'rgba(255,255,255,.74)', '#fff', 64) }); };
+    const par = t => { g.font = `400 44px ${RV_FONTE}`; const lin = Math.max(1, Math.ceil(g.measureText(t.replace(/\*\*/g, '')).width / 800)); B.push({ h: 40 + lin * 64, d: y => rvParagrafo(g, t, cx, y + 80, 800, 44, 'rgba(255,255,255,.74)', destaque, 64) }); };
     const esp = h => B.push({ h, d: () => {} });
     let topo = false;
     const imgs = {};
@@ -3906,7 +3919,7 @@ async function desenharRetroSlide(c) {
             g.font = `700 42px ${RV_FONTE}`; g.fillStyle = '#fff'; g.textAlign = 'right'; g.fillText(v, W - 110, yy + 64); }) });
         if (c.percentil >= 50) B.push({ h: 150, d: y => { const t = `Top ${Math.max(1, 100 - c.percentil)}% do Pulso`; g.font = `700 42px ${RV_FONTE}`; const w = g.measureText(t).width + 80;
             rvRet(g, cx - w / 2, y + 50, w, 84, 42); g.strokeStyle = destaque; g.lineWidth = 3; g.stroke(); g.fillStyle = destaque; g.textAlign = 'center'; g.fillText(t, cx, y + 107); } });
-    } else if (c.s === 'treinos') { rot(`Meu ${c.ano} no Pulso`); big(c.treinos || 0); un(c.treinos === 1 ? 'treino' : 'treinos'); par(`${fmtHoras(c.minutos || 0)} de atividade em **${c.dias || 0} ${c.dias === 1 ? 'dia' : 'dias'}**${Number(c.km) > 0 ? ` · ${br(c.km)} km` : ''}`); }
+    } else if (c.s === 'treinos') { rot(`Meu ${c.ano} no Pulso`); big(c.treinos || 0); un(c.treinos === 1 ? 'treino' : 'treinos'); par(`${fmtHoras(c.minutos || 0)} de atividade em **${c.dias || 0} ${c.dias === 1 ? 'dia' : 'dias'}**`); if (Number(c.km) > 0) B.push({ h: 80, d: y => { g.font = `400 44px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.74)'; g.textAlign = 'center'; g.fillText(`${br(c.km)} km percorridos`, cx, y + 42); } }); if (imCapa) esp(40); }
     else if (c.s === 'modalidade') { rot('Minha modalidade'); mid(c.modalidade || '', 140); par(`${c.modalidade_n || 0} ${c.modalidade_n === 1 ? 'vez' : 'vezes'} no ano${c.melhor_mes ? `. Meu melhor mês foi **${MES[c.melhor_mes - 1]}**, com ${c.melhor_mes_dias} dias ativos` : ''}.`); }
     else if (c.s === 'ofensiva') { rot('Maior ofensiva'); big(c.ofensiva || 0); un(c.ofensiva === 1 ? 'dia' : 'dias seguidos 🔥'); if (c.recorde && c.recorde.kg) par(`Recorde de carga: **${br(c.recorde.kg, Number.isInteger(Number(c.recorde.kg)) ? 0 : 1)} kg** no ${String(c.recorde.ex || '').toLowerCase()}`); }
     else if (c.s === 'corpo') {
@@ -3999,7 +4012,7 @@ async function desenharRetroSlide(c) {
     else if (c.s === 'x1') { rot('Meus X1'); big(c.vitorias); un(`${c.vitorias === 1 ? 'vitória' : 'vitórias'} em ${c.jogos} ${c.jogos === 1 ? 'duelo' : 'duelos'} ⚔️`); if (c.fregues && c.fregues.n >= 2) par(`Meu freguês: **${c.fregues.nome}**, ${c.fregues.n} vitórias em cima 😅`); }
     else if (c.s === 'ranking') { if (c.percentil >= 50) { rot('No ranking do ano'); big(`Top ${Math.max(1, 100 - c.percentil)}%`, 230); un('de quem mais treinou no Pulso'); } else { rot(`Meu ${c.ano}`); big(c.treinos || 0); un(`treinos. Em ${Number(c.ano) + 1} tem mais 💪`); } }
     const total = B.reduce((a, b) => a + b.h, 0);
-    let y = topo ? 260 : Math.max(220, (H - total) / 2 - 20);
+    let y = topo ? 260 : imCapa ? Math.max(220, H - 300 - total) : Math.max(220, (H - total) / 2 - 20);
     B.forEach(b => { b.d(y); y += b.h; });
     return cv;
 }

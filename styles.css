@@ -7579,7 +7579,14 @@ img.foto-falhou{ opacity:0; }
 .rs-mid{ font-size:calc(38px * var(--fs, 1)); font-weight:800; letter-spacing:-.02em; margin-top:10px; line-height:1.1; }
 .rs-un{ font-size:calc(17px * var(--fs, 1)); font-weight:600; margin-top:6px; }
 .rs-p{ font-size:calc(14px * var(--fs, 1)); line-height:1.5; color:rgba(255,255,255,.72); margin:16px auto 0; max-width:260px; }
-.rs-p b{ color:#fff; }
+.rs-p b{ color:var(--rs-c); font-weight:700; }
+/* capa da retrospectiva com a foto de treino mais curtida */
+.rs-capa{ position:absolute; inset:0; background-size:cover; background-position:center; }
+.rs-capa-v{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(7,9,10,.6) 0%, rgba(7,9,10,.35) 35%, rgba(7,9,10,.78) 70%, #07090A 100%); }
+.rs.com-capa::before{ display:none; }
+.rs.com-capa::after{ opacity:.5; }
+.rs.com-capa .rs-topo, .rs.com-capa .rs-meio, .rs.com-capa .rs-pe{ position:relative; z-index:2; }
+.rs.com-capa .rs-meio{ justify-content:flex-end; padding-bottom:28px; }
 .rs-av .avatar{ width:92px; height:92px; font-size:calc(32px * var(--fs, 1)); margin-top:16px; border:2px solid var(--rs-c); }
 .rs-pe{ display:flex; justify-content:space-between; align-items:center; font-size:calc(12px * var(--fs, 1)); color:rgba(255,255,255,.6); }
 .rs-pe b{ font-size:calc(16px * var(--fs, 1)); color:#fff; font-weight:800; }
