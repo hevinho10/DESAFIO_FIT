@@ -23,7 +23,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'depoSlot', 'qua
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261385';
+const APP_VERSAO = '20261386';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -24520,6 +24520,7 @@ const CAPA_ICONES = {
     calice: '<path d="M7 3h10c0 5-2 8-5 8s-5-3-5-8zM12 11v7M8 21h8"/>',
     ancora: '<circle cx="12" cy="5" r="2"/><path d="M12 7v14M8 11h8M4.5 14a7.5 7.5 0 0 0 15 0"/>',    // capa do destaque de depoimentos da conta Pulso (fora da lista de figurinhas)
     depoimento: '<path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.6A8.5 8.5 0 1 1 21 11.5z"/><circle cx="9.4" cy="12.6" r=".65" stroke-width="2.6"/><circle cx="14.6" cy="12.6" r=".65" stroke-width="2.6"/><path d="M8.2 12.6c0-1.9.8-3.1 2.3-3.7M13.4 12.6c0-1.9.8-3.1 2.3-3.7"/>',
+    evento: '<path d="M4.5 22V2.5"/><path d="M4.5 3h15.5l-3 5 3 5H4.5"/><path d="M9.5 3v10M14.5 3v10M4.5 8h13.5"/>',    // capa do destaque de eventos da conta Pulso: bandeira de chegada
 };
 const segmentoDoIcone = ic => Object.keys(CAPA_SEGMENTOS).find(k => CAPA_SEGMENTOS[k].includes(ic)) || 'treino';
 const capaBase = c => String(c || '').split('#q=')[0];
