@@ -23,7 +23,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'depoSlot', 'qua
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261383';
+const APP_VERSAO = '20261384';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -156,6 +156,9 @@ const msgErro = (e) => {
         return 'Sem conexão agora. O que você escreveu continua aqui, tente de novo em instantes.';
     }
     if (t.includes('timeout')) return 'A internet está lenta. Tente de novo em instantes.';
+    if (t.includes('inscricoes_encerradas')) return 'As inscrições deste desafio já foram encerradas.';
+    if (t.includes('evento_no_passado')) return 'Escolha uma data e hora no futuro.';
+    if (t.includes('evento_nao_comecou')) return 'O resultado só pode ser registrado depois do horário do evento.';
     if (t.includes('duplicate') || t.includes('23505')) return 'Isso já foi registrado.';
     if (t.includes('row-level security') || t.includes('permission')) return 'Você não tem permissão para isso.';
     // Mensagens escritas por nós no banco (em português, sem jargão) aparecem como vieram
@@ -6744,6 +6747,25 @@ async function renderNotifications() {
             emo = '📣'; texto = `<b>${quem}</b> te marcou no story`
                 + `<span class="nt-acoes"><button class="btn-mini" data-act="repost-mencao" data-uid="${n.actor_id}" data-user="${escapeHTML(n.actor_username || '')}" data-meta="${encodeURIComponent(JSON.stringify(m))}">Repostar no seu story</button></span>`;
             act = '';
+        } else if (n.kind === 'evento_convite') {
+            const m = n.meta || {}, T = evTipo(m.tipo);
+            emo = T.ic; texto = `<b>${quem}</b> te convidou para <b>${escapeHTML(m.titulo || 'um evento')}</b>${m.quando ? ` · ${evQuando(m.quando, true)}` : ''}`;
+            act = ` data-act="evento-abrir" data-id="${escapeHTML(m.eid || '')}"`;
+        } else if (n.kind === 'evento_lembrete') {
+            const m = n.meta || {}, T = evTipo(m.tipo);
+            emo = T.ic; texto = Number(m.h) === 1 ? `<b>${escapeHTML(m.titulo || '')}</b> começa em 1 hora. Bora!`
+                : `Amanhã é dia: <b>${escapeHTML(m.titulo || '')}</b>${m.quando ? ` · ${evQuando(m.quando, true).split(' · ')[1]}` : ''}. ${escapeHTML(m.dica || '')}`;
+            act = ` data-act="evento-abrir" data-id="${escapeHTML(m.eid || '')}"`;
+        } else if (n.kind === 'evento_resultado') {
+            const m = n.meta || {};
+            emo = m.posicao ? MEDALHA[m.posicao] : '🏁';
+            texto = m.posicao ? `Você ficou em <b>${m.posicao}º lugar</b> em ${escapeHTML(m.titulo || '')}! Toque para compartilhar`
+                : m.completou ? `Resultado de <b>${escapeHTML(m.titulo || '')}</b> saiu. Você completou e ganhou 20 pontos 🏁` : `Saiu o resultado de <b>${escapeHTML(m.titulo || '')}</b>`;
+            act = ` data-act="evento-abrir" data-id="${escapeHTML(m.eid || '')}"`;
+        } else if (n.kind === 'saiu_desafio') {
+            const m = n.meta || {};
+            emo = '👋'; texto = `<b>${quem}</b> saiu do desafio <b>${escapeHTML(m.nome || '')}</b>${m.antes ? ' antes de começar' : m.dia ? ` · no dia ${m.dia} de ${m.total}` : ''}`;
+            act = ` data-act="open-challenge" data-id="${escapeHTML(m.cid || '')}"`;
         } else if (n.kind === 'resumo_mes') {
             const m = n.meta || {};
             emo = '✨'; texto = `<b>Seu ${mesNome(m.mes)} no Pulso chegou.</b> Toque para assistir. Fica disponível até o dia 5.`;
@@ -6756,7 +6778,8 @@ async function renderNotifications() {
         } else if (n.kind === 'marco_amigo') {
             const m = n.meta || {}, inf = infoMarco({ code: m.code || '' }) || {};
             emo = inf.ic || '🏅'; texto = `<b>${quem}</b> ${escapeHTML(m.txt || 'bateu um marco no Pulso')} ${inf.ic || ''}`
-                + `<span class="nt-acoes"><button class="btn-mini" data-act="aplaudir-marco" data-uid="${n.actor_id}" data-code="${escapeHTML(m.code || '')}">👏 Aplaudir</button></span>`;
+                + (m.aplaudido ? '<span class="nt-acoes"><small class="nt-feito">Você aplaudiu 👏</small></span>'
+                    : `<span class="nt-acoes"><button class="btn-mini" data-act="aplaudir-marco" data-uid="${n.actor_id}" data-code="${escapeHTML(m.code || '')}">👏 Aplaudir</button></span>`);
             act = ` data-act="view-user" data-uid="${n.actor_id}"`;
         } else if (n.kind === 'aplauso_marco') {
             const m = n.meta || {}, inf = infoMarco({ code: m.code || '' }) || {};
@@ -9833,6 +9856,7 @@ function renderPost(p) {
             <span class="pc-cont">1/${fotos.length}</span><div class="pc-pontos">${fotos.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div></div>`;
     } else if (p.image_url) body += `<img class="post-photo" src="${p.image_url}"${estiloProporcao(p.meta)} loading="lazy" decoding="async">`;
     else if (ehRetro) body += htmlRetroFeed(p.meta.retro);
+    else if (p.kind === 'text' && p.meta && p.meta.evento) body += htmlEventoFeed(p.meta.evento);
     if (musPost) body += `<button type="button" class="post-som${state.feedMudo ? ' mudo' : ''}" data-act="feed-som" aria-label="Som da música"><svg class="som-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 0 1 0 6"/></svg><svg class="som-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 10l4 4M21 10l-4 4"/></svg></button></div>`;
 
     const isMine = p.user_id === state.session.user.id;
@@ -12839,6 +12863,7 @@ async function renderChallenges() {
                 <div style="width:28px"></div>
             </div>
             <div id="x1Slot"></div>
+            <div id="eventosSlot"></div>
             ${!cards && !encerradosCh.length ? heroVazio : ''}
             ${!cards && encerradosCh.length ? vazioComEncerrados : ''}
             ${cards && podeCriarDesafio() ? `<button class="ch-criar" data-act="new-challenge">
@@ -12875,6 +12900,7 @@ async function renderChallenges() {
         }, () => {});
     }
     hydrateX1Lista();
+    hydrateEventos();
 }
 
 // ---- Detalhe do desafio ----
@@ -12903,8 +12929,9 @@ async function renderChallengeDetail(cid) {
     const dataBR = d => new Date(d).toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit', year:'2-digit' });
     const diasFim = Math.max(0, Math.ceil((new Date(ch.ends_at) - new Date()) / 86400000));
     const souDono = ch.created_by === state.session.user.id || state.profile.is_admin;
-    const podeEntrar = !ch.im_member && ch.is_open && ch.status !== 'encerrado';
-    const podePedir = !ch.im_member && !ch.is_open && ch.status !== 'encerrado';
+    const inscAberta = inscricaoAberta(ch);
+    const podeEntrar = !ch.im_member && ch.is_open && ch.status !== 'encerrado' && inscAberta;
+    const podePedir = !ch.im_member && !ch.is_open && ch.status !== 'encerrado' && inscAberta;
 
     let meuPedido = null;
     if (podePedir) {
@@ -15240,9 +15267,16 @@ function provaSocial(ch, amigos) {
 function avataresAmigos(amigos) {
     return (amigos || []).slice(0, 3).map(a => avatarHTML(a, 'sm')).join('');
 }
+// passou de 25% do tempo do desafio: ninguém mais entra (o banco também garante)
+function inscricaoAberta(ch) {
+    if (!ch || !ch.starts_at || !ch.ends_at) return true;
+    const ini = new Date(ch.starts_at).getTime(), fim = new Date(ch.ends_at).getTime();
+    return Date.now() <= ini + (fim - ini) * 0.25;
+}
 function botaoEntrarDesafio(ch, pedido) {
     if (ch.im_member) return '<span class="dc-tag">Você participa</span>';
     if (ch.status === 'encerrado') return '';
+    if (!inscricaoAberta(ch)) return '<span class="dc-tag">Inscrições encerradas</span>';
     if (ch.is_open) return `<button class="btn-primary-sm" data-act="join-challenge" data-id="${ch.id}">Entrar</button>`;
     if (pedido === 'pendente') return '<span class="dc-tag">Pedido enviado</span>';
     if (pedido === 'recusado') return '';
@@ -16038,15 +16072,18 @@ async function renderListaMeusDesafios(meus, x1s = null) {
         ${extras.length ? `<div class="x1-sec x1-sec-cab pd-sec-grupo wl-sec">DESAFIOS EM GRUPO<span>${extras.length} ${extras.length === 1 ? 'ativo' : 'ativos'}</span></div>${extras.map(cartao).join('')}` : ''}
         <div class="x1-sec x1-sec-cab wl-sec">DUELOS X1<span class="wl-vivo" id="x1Vivo"></span></div>
         <div id="x1Slot"></div><div id="x1NovoSlot"></div>
+        <div id="eventosSlot"></div>
         <div class="x1-sec x1-sec-cab">MAIS</div>
         ${linksDesafiosHTML(true)}
     </div>` : `<div class="view painel-desafio">
         <h1 class="pd-nome pd-lista-titulo">Seus desafios</h1>
         ${extras.map(cartao).join('')}
+        <div id="eventosSlot"></div>
         ${linksDesafiosHTML(false)}
     </div>`;
     if (x1s) hydrateX1Lista(x1s, true);
     hydrateLinksDesafios();
+    hydrateEventos();
 }
 
 // Quem criou ajusta os times antes de começar
@@ -16132,8 +16169,18 @@ async function renderGerenciarDesafio(cid) {
                 </div>`;
             }).join('')}
         </div>
+        <div id="gerSaidas"></div>
     </div>`;
     carregarPagamentosDesafio(cid);
+    carregarSaidasDesafio(cid);
+}
+async function carregarSaidasDesafio(cid) {
+    const { data, error } = await sb.rpc('desafio_saidas_lista', { cid });
+    const box = document.getElementById('gerSaidas'); if (!box || error || !data || !data.length) return;
+    box.innerHTML = `<div class="cfg-grupo"><div class="cfg-titulo">Saíram · ${data.length}</div>
+        ${data.map(u => `<div class="ger-linha" data-act="view-user" data-uid="${u.user_id}">${avatarHTML({ id: u.user_id, display_name: u.nome, avatar_url: u.avatar_url }, 'sm')}
+            <div class="ger-info"><b>${escapeHTML(u.nome || '')}</b><small>Saiu em ${new Date(u.saiu_em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</small></div></div>`).join('')}
+        <small class="cfg-sub-linha" style="display:block;padding:8px 2px 0">Só você, que organiza, vê esta lista.</small></div>`;
 }
 
 // ---- Desafio com entrada: avisa o valor antes de entrar ----
@@ -17251,6 +17298,344 @@ document.addEventListener('click', e => {
 }, true);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && state.session) { setTimeout(talvezFesta, 600); setTimeout(hydrateMarcos, 2500); } });
 
+// ==================== Eventos: corrida, caminhada, pedal, trilha, funcional ====================
+// Ficam na aba Desafios. Os pontos de evento entram no total, na liga e no ranking, mas nunca em desafio.
+const EV_TIPOS = {
+    corrida:   { n: 'Corrida',   ic: '🏃', c: '53,225,155' },
+    caminhada: { n: 'Caminhada', ic: '🚶', c: '45,212,191' },
+    pedal:     { n: 'Pedal',     ic: '🚴', c: '96,165,250' },
+    trilha:    { n: 'Trilha',    ic: '🥾', c: '251,146,60' },
+    funcional: { n: 'Funcional', ic: '💪', c: '244,114,182' },
+    outro:     { n: 'Evento',    ic: '✨', c: '167,139,250' },
+};
+const evTipo = t => EV_TIPOS[t] || EV_TIPOS.outro;
+const MEDALHA = ['', '🥇', '🥈', '🥉'];
+function evQuando(iso, curto = false) {
+    const d = new Date(iso);
+    const h = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }).replace(':', 'h').replace(/h00$/, 'h');
+    const dia = d.toLocaleDateString('pt-BR', curto ? { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'America/Sao_Paulo' } : { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo' }).replace(/\./g, '');
+    return `${dia.charAt(0).toUpperCase() + dia.slice(1)} · ${h}`;
+}
+const evAcabou = e => !!e.resultado_em || Date.now() > new Date(e.quando).getTime() + 6 * 3600000;
+const evComecou = e => Date.now() >= new Date(e.quando).getTime();
+
+// ---------- lista na aba Desafios ----------
+async function hydrateEventos() {
+    const slot = document.getElementById('eventosSlot'); if (!slot || !state.session) return;
+    const { data, error } = await sb.rpc('eventos_lista');
+    const sl = document.getElementById('eventosSlot'); if (!sl) return;
+    const lista = error ? [] : (Array.isArray(data) ? data : []);
+    const criar = podeCriarDesafio() ? `<button class="ch-criar ev-criar" data-act="evento-criar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span><b>Criar evento</b><small>Corrida, caminhada, pedal, trilha ou funcional</small></span></button>` : '';
+    if (!lista.length && !criar) { sl.innerHTML = ''; return; }
+    sl.innerHTML = `<div class="ev-sec"><h3 class="edit-section-title">Eventos</h3>${criar}${lista.map(cardEvento).join('')}</div>`;
+}
+function cardEvento(e) {
+    const T = evTipo(e.tipo), fim = evAcabou(e);
+    const rostos = (e.rostos || []).map(a => avatarHTML(a, 'sm')).join('');
+    let selo = '';
+    if (e.meu === 'vou' && !fim) selo = '<span class="ev-selo on">Você vai ✓</span>';
+    else if (e.meu === 'convidado' && !fim) selo = '<span class="ev-selo conv">Você foi convidado</span>';
+    else if (fim && !e.resultado_em) selo = '<span class="ev-selo">Aguardando resultado</span>';
+    const podio = e.resultado_em && e.podio && e.podio.length
+        ? `<div class="ev-podio-mini">${e.podio.map(p => `<span>${MEDALHA[p.pos]} ${escapeHTML(String(p.nome || '').split(' ')[0])}</span>`).join('')}</div>` : '';
+    return `<button type="button" class="ev-card" data-act="evento-abrir" data-id="${e.id}" style="--ec:${T.c}">
+        <span class="ev-ic">${T.ic}</span>
+        <span class="ev-tx">
+            <small class="ev-k">${e.resultado_em ? 'Resultado' : T.n}${e.distancia_km ? ` · ${br(e.distancia_km, Number.isInteger(Number(e.distancia_km)) ? 0 : 1)} km` : ''}</small>
+            <b>${escapeHTML(e.titulo)}</b>
+            <small class="ev-q">${evQuando(e.quando, true)}${e.local ? ` · ${escapeHTML(e.local)}` : ''}</small>
+            ${podio || `<span class="ev-gente">${rostos ? `<span class="ev-rostos">${rostos}</span>` : ''}<small>${e.confirmados || 0} ${Number(e.confirmados) === 1 ? 'confirmado' : 'confirmados'}</small>${selo}</span>`}
+        </span>
+    </button>`;
+}
+
+// ---------- criar e editar ----------
+function abrirCriarEvento(base = null) {
+    let tipo = base ? base.tipo : 'corrida', aberto = base ? base.aberto !== false : true;
+    const d0 = base ? new Date(base.quando) : new Date(Date.now() + 7 * 86400000);
+    const dataISO = d0.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+    const horaTxt = base ? d0.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }) : '06:30';
+    const chips = () => Object.entries(EV_TIPOS).map(([k, t]) => `<button type="button" class="x1-chip ev-chip${k === tipo ? ' on' : ''}" data-ev="tipo" data-t="${k}">${t.ic} ${t.n}</button>`).join('');
+    const t = x1Tela('evCriar', `
+        <div class="x1-topo"><button class="x1-ib" data-ev="fechar" aria-label="Fechar">${SVG_X(IC_X1.fechar)}</button><h1>${base ? 'Editar evento' : 'Novo evento'}</h1><span class="x1-ib"></span></div>
+        <div class="x1-corpo ev-corpo">
+            <div class="x1-sec">TIPO</div>
+            <div class="x1-chips ev-chips" id="evTipos">${chips()}</div>
+            <div class="x1-sec">NOME</div>
+            <input class="x1-campo" id="evTitulo" maxlength="60" placeholder="Ex: Corrida da Orla 5 km" value="${escapeHTML(base ? base.titulo : '')}">
+            <div class="x1-sec">QUANDO</div>
+            <div class="ev-duas"><input class="x1-campo" type="date" id="evData" value="${dataISO}"><input class="x1-campo" type="time" id="evHora" value="${horaTxt}"></div>
+            <div class="x1-sec">ONDE</div>
+            <input class="x1-campo" id="evLocal" maxlength="120" placeholder="Ex: Orla de Boa Viagem, em frente ao 2º Jardim" value="${escapeHTML(base && base.local ? base.local : '')}">
+            <div class="x1-sec">DISTÂNCIA <span>se tiver</span></div>
+            <input class="x1-campo" id="evDist" inputmode="decimal" placeholder="Em km, por exemplo 5" value="${base && base.distancia_km ? br(base.distancia_km, Number.isInteger(Number(base.distancia_km)) ? 0 : 1) : ''}">
+            <div class="x1-sec">RECADO <span>se quiser</span></div>
+            <textarea class="x1-campo ev-desc" id="evDesc" maxlength="400" rows="3" placeholder="Ponto de encontro, ritmo, o que levar">${escapeHTML(base && base.descricao ? base.descricao : '')}</textarea>
+            <button type="button" class="x1-sw x1-chk" data-ev="aberto"><span><b>Aberto para todos</b><small>Desligado, só quem você convidar pode participar</small></span><i class="x1-tg${aberto ? ' on' : ''}" id="evTg"></i></button>
+            <p class="ev-nota">Quem completar ganha 20 pontos. O pódio ganha mais 50, 30 e 20. Esses pontos valem para a liga e o ranking, mas não entram nos desafios.</p>
+        </div>
+        <div class="x1-rodape"><button class="btn x1-btn min" data-ev="salvar">${base ? 'Salvar' : 'Criar evento'}</button></div>`);
+    t.addEventListener('click', async e => {
+        const b = e.target.closest('[data-ev]'); if (!b) return;
+        const a = b.dataset.ev;
+        if (a === 'fechar') x1FecharTela('evCriar');
+        else if (a === 'tipo') { tipo = b.dataset.t; t.querySelector('#evTipos').innerHTML = chips(); vibrar(6); }
+        else if (a === 'aberto') { aberto = !aberto; t.querySelector('#evTg').classList.toggle('on', aberto); vibrar(6); }
+        else if (a === 'salvar') {
+            const titulo = t.querySelector('#evTitulo').value.trim();
+            const dt = t.querySelector('#evData').value, hr = t.querySelector('#evHora').value;
+            if (titulo.length < 3) { toast('Dê um nome ao evento', 'err'); t.querySelector('#evTitulo').focus(); return; }
+            if (!dt || !hr) { toast('Escolha o dia e a hora', 'err'); return; }
+            const quando = new Date(`${dt}T${hr}:00-03:00`);
+            if (isNaN(quando) || quando.getTime() < Date.now() + 30 * 60000) { toast('Escolha uma data e hora no futuro', 'err'); return; }
+            const distTxt = t.querySelector('#evDist').value.trim().replace(',', '.');
+            const dist = distTxt ? Number(distTxt) : null;
+            if (distTxt && (!isFinite(dist) || dist <= 0 || dist > 500)) { toast('Distância inválida', 'err'); return; }
+            b.disabled = true;
+            const args = { p_tipo: tipo, p_titulo: titulo, p_quando: quando.toISOString(), p_local: t.querySelector('#evLocal').value.trim(),
+                p_distancia: dist, p_descricao: t.querySelector('#evDesc').value.trim(), p_aberto: aberto };
+            const { data, error } = base ? await sb.rpc('evento_editar', { eid: base.id, ...args }) : await sb.rpc('evento_criar', args);
+            if (error) { toast(msgErro(error), 'err'); b.disabled = false; return; }
+            x1FecharTela('evCriar');
+            toast(base ? 'Evento atualizado' : 'Evento criado! Agora convide a galera 🙌', 'ok');
+            evento(base ? 'evento_editou' : 'evento_criou', { tipo });
+            hydrateEventos();
+            abrirEvento(base ? base.id : data, !base);
+        }
+    });
+}
+
+// ---------- tela do evento ----------
+async function abrirEvento(id, convidarAgora = false) {
+    const t = x1Tela('evTela', `<div class="x1-topo"><button class="x1-ib" data-ev="fechar" aria-label="Fechar">${SVG_X(IC_X1.fechar)}</button><h1>Evento</h1><span class="x1-ib"></span></div>
+        <div class="x1-corpo"><div class="spinner" style="margin:40px auto"></div></div>`);
+    t.addEventListener('click', e => { if (e.target.closest('[data-ev="fechar"]')) x1FecharTela('evTela'); });
+    const { data: e, error } = await sb.rpc('evento_detalhe', { eid: id });
+    if (!document.getElementById('evTela')) return;
+    if (error || !e) { t.querySelector('.x1-corpo').innerHTML = '<p class="ev-nota" style="text-align:center;margin-top:40px">Esse evento não está mais disponível.</p>'; return; }
+    renderEvento(t, e);
+    if (convidarAgora) abrirConvidarEvento(e);
+}
+function renderEvento(t, e) {
+    const T = evTipo(e.tipo), eu = state.session.user.id;
+    const souOrg = e.criador === eu || (state.profile && state.profile.is_admin);
+    const fim = evAcabou(e), comecou = evComecou(e);
+    const pessoas = e.pessoas || [];
+    const vao = pessoas.filter(p => p.status === 'vou'), conv = pessoas.filter(p => p.status === 'convidado');
+    const podio = pessoas.filter(p => p.posicao).sort((a, b) => a.posicao - b.posicao);
+    const completaram = pessoas.filter(p => p.completou && !p.posicao);
+    const nm = p => escapeHTML(String(p.display_name || p.username || '').split(' ')[0]);
+    const linhaPessoa = p => `<div class="ev-pessoa" data-act="view-user" data-uid="${p.id}">${avatarHTML(p, 'sm')}<b>${escapeHTML(p.display_name || p.username || '')}</b>${p.tempo ? `<small>${escapeHTML(p.tempo)}</small>` : ''}</div>`;
+    const ordemPodio = [2, 1, 3].map(pos => podio.find(p => p.posicao === pos)).filter(Boolean);
+    const meuPodio = podio.find(p => p.id === eu);
+    const mapa = e.local ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.local)}` : '';
+    let rodape = '';
+    if (!e.resultado_em) {
+        if (souOrg) rodape = comecou
+            ? `<button class="btn x1-btn min" data-ev="resultado">Registrar resultado</button>`
+            : `<button class="btn x1-btn min" data-ev="convidar">Convidar amigos</button>`;
+        else if (!fim) rodape = e.meu === 'vou'
+            ? `<div class="ev-bts"><button class="btn-ghost ev-b2" data-ev="naovou">Não vou mais</button>${e.aberto ? '<button class="btn x1-btn min" data-ev="convidar">Convidar amigos</button>' : ''}</div>`
+            : `<button class="btn x1-btn min" data-ev="vou">Vou participar</button>`;
+    } else if (meuPodio) rodape = `<button class="btn x1-btn min" data-ev="story">Compartilhar meu pódio no story</button>`;
+    else if (souOrg) rodape = `<button class="btn-ghost ev-b2" data-ev="resultado" style="width:100%">Corrigir resultado</button>`;
+    t.innerHTML = `
+        <div class="x1-topo"><button class="x1-ib" data-ev="fechar" aria-label="Fechar">${SVG_X(IC_X1.fechar)}</button><h1>${e.resultado_em ? 'Resultado' : T.n}</h1>
+            ${souOrg && !e.resultado_em ? `<button class="x1-ib" data-ev="menu" aria-label="Opções"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>` : '<span class="x1-ib"></span>'}</div>
+        <div class="x1-corpo ev-corpo" style="--ec:${T.c}">
+            <div class="ev-hero"><span class="ev-hero-ic">${T.ic}</span><small class="ev-k">${T.n}${e.distancia_km ? ` · ${br(e.distancia_km, Number.isInteger(Number(e.distancia_km)) ? 0 : 1)} km` : ''}${e.aberto ? '' : ' · só convidados'}</small>
+                <h2>${escapeHTML(e.titulo)}</h2>
+                <div class="ev-info"><span>📅 ${evQuando(e.quando)}</span>${e.local ? `<a href="${mapa}" target="_blank" rel="noopener">📍 ${escapeHTML(e.local)}</a>` : ''}</div>
+                ${e.descricao ? `<p class="ev-desc-tx">${escapeHTML(e.descricao)}</p>` : ''}
+                ${e.organizador ? `<small class="ev-org">Organizado por <b data-act="view-user" data-uid="${e.organizador.id}">@${escapeHTML(e.organizador.username || '')}</b></small>` : ''}
+            </div>
+            ${e.resultado_em && podio.length ? `<div class="ev-podio">${ordemPodio.map(p => `<div class="ev-pd p${p.posicao}" data-act="view-user" data-uid="${p.id}">
+                    ${avatarHTML(p, 'md')}<b>${nm(p)}</b><small>${escapeHTML(p.tempo || '')}</small><span class="ev-bloco">${MEDALHA[p.posicao]}</span></div>`).join('')}</div>` : ''}
+            ${e.resultado_em ? `${completaram.length ? `<div class="x1-sec">TAMBÉM COMPLETARAM · ${completaram.length}</div><div class="ev-lista">${completaram.map(linhaPessoa).join('')}</div>` : ''}`
+                : `<div class="x1-sec">CONFIRMADOS · ${vao.length}</div><div class="ev-lista">${vao.length ? vao.map(linhaPessoa).join('') : '<p class="ev-nota">Ninguém confirmou ainda.</p>'}</div>
+                   ${conv.length ? `<div class="x1-sec">CONVIDADOS · ${conv.length}</div><div class="ev-lista apagado">${conv.map(linhaPessoa).join('')}</div>` : ''}`}
+            ${!e.resultado_em && fim && !souOrg ? '<p class="ev-nota">O evento já aconteceu. O resultado aparece aqui assim que o organizador registrar.</p>' : ''}
+        </div>
+        ${rodape ? `<div class="x1-rodape">${rodape}</div>` : ''}`;
+    t.onclick = async ev => {
+        const b = ev.target.closest('[data-ev]'); if (!b) return;
+        const a = b.dataset.ev;
+        if (a === 'fechar') { x1FecharTela('evTela'); return; }
+        if (a === 'vou' || a === 'naovou') {
+            b.disabled = true;
+            const { data: r, error } = await sb.rpc('evento_responder', { eid: e.id, vou: a === 'vou' });
+            if (error) { toast(msgErro(error), 'err'); b.disabled = false; return; }
+            if (r === 'so_convidados') { toast('Esse evento é só para convidados', 'err'); b.disabled = false; return; }
+            if (r === 'encerrado') { toast('Esse evento já aconteceu', 'err'); b.disabled = false; return; }
+            vibrar(12); toast(a === 'vou' ? 'Presença confirmada! Um dia antes a gente te lembra 💚' : 'Tudo bem, quem sabe na próxima', 'ok');
+            abrirEvento(e.id); hydrateEventos(); return;
+        }
+        if (a === 'convidar') { abrirConvidarEvento(e); return; }
+        if (a === 'resultado') { abrirResultadoEvento(e); return; }
+        if (a === 'story') { postarPodioStory(e, b); return; }
+        if (a === 'menu') {
+            const { f, fechar } = x1Folha(`<h3 class="x1-folha-t">${escapeHTML(e.titulo)}</h3>
+                <button class="x1-op" data-evm="editar">Editar evento</button>
+                <button class="x1-op" data-evm="convidar">Convidar amigos</button>
+                <button class="x1-op perigo" data-evm="apagar">Apagar evento</button>`, 'evMenu');
+            f.addEventListener('click', async x => {
+                const o = x.target.closest('[data-evm]'); if (!o) return;
+                fechar();
+                if (o.dataset.evm === 'editar') abrirCriarEvento(e);
+                else if (o.dataset.evm === 'convidar') abrirConvidarEvento(e);
+                else if (o.dataset.evm === 'apagar') {
+                    if (!(await confirmar('Apagar este evento? Os confirmados deixam de ver.'))) return;
+                    const { error } = await sb.rpc('evento_apagar', { eid: e.id });
+                    if (error) { toast(msgErro(error), 'err'); return; }
+                    toast('Evento apagado', 'ok'); x1FecharTela('evTela'); hydrateEventos();
+                }
+            });
+        }
+    };
+}
+async function abrirConvidarEvento(e) {
+    const { f, fechar } = x1Folha(`<h3 class="x1-folha-t">Convidar para ${escapeHTML(e.titulo)}</h3>
+        <input class="x1-campo" id="evBusca" placeholder="Buscar quem você segue" autocomplete="off">
+        <div class="pd-lista" id="evAmigos"><div class="spinner" style="margin:30px auto"></div></div>
+        <div class="x1-rodape" style="position:static;padding:12px 0 0"><button class="btn x1-btn min" data-evc="enviar" disabled>Convidar</button></div>`, 'evConvidar');
+    const { data } = await sb.rpc('evento_amigos', { eid: e.id });
+    const lista = data || [], esc = new Set();
+    const box = f.querySelector('#evAmigos'), bt = f.querySelector('[data-evc="enviar"]');
+    const pintar = (q = '') => {
+        const n = q.trim().toLowerCase();
+        const vis = lista.filter(a => !n || `${a.display_name || ''} ${a.username || ''}`.toLowerCase().includes(n));
+        box.innerHTML = vis.length ? vis.map(a => {
+            const ja = a.situacao === 'vou' ? 'Confirmado' : a.situacao === 'convidado' ? 'Convidado' : '';
+            return `<button type="button" class="pd-item ev-am${esc.has(a.id) ? ' on' : ''}" data-evc="pessoa" data-uid="${a.id}"${ja ? ' disabled' : ''}>${avatarHTML(a, 'sm')}
+                <span class="pd-nome"><b>${escapeHTML(a.display_name || a.username || '')}</b><small>@${escapeHTML(a.username || '')}</small></span>
+                ${ja ? `<small class="ev-ja">${ja}</small>` : '<i class="ev-check"></i>'}</button>`;
+        }).join('') : '<p class="ev-nota" style="text-align:center">Ninguém encontrado.</p>';
+        bt.disabled = !esc.size; bt.textContent = esc.size ? `Convidar ${esc.size}` : 'Convidar';
+    };
+    pintar();
+    f.querySelector('#evBusca').addEventListener('input', x => pintar(x.target.value));
+    f.addEventListener('click', async x => {
+        const b = x.target.closest('[data-evc]'); if (!b) return;
+        if (b.dataset.evc === 'pessoa') { const u = b.dataset.uid; esc.has(u) ? esc.delete(u) : esc.add(u); vibrar(6); pintar(f.querySelector('#evBusca').value); return; }
+        if (b.dataset.evc === 'enviar' && esc.size) {
+            bt.disabled = true;
+            const { data: n, error } = await sb.rpc('evento_convidar', { eid: e.id, uids: [...esc] });
+            if (error) { toast(msgErro(error), 'err'); bt.disabled = false; return; }
+            fechar(); toast(n ? `${n} ${n === 1 ? 'convite enviado' : 'convites enviados'} 🙌` : 'Nenhum convite novo', 'ok');
+            abrirEvento(e.id);
+        }
+    });
+}
+// ---------- resultado: quem completou, pódio e tempos ----------
+function abrirResultadoEvento(e) {
+    const pessoas = (e.pessoas || []).filter(p => p.status === 'vou' || p.completou);
+    const comp = new Set(pessoas.filter(p => p.completou || !e.resultado_em).map(p => p.id));
+    const pos = {}; pessoas.forEach(p => { if (p.posicao) pos[p.posicao] = p.id; });
+    const tempos = {}; pessoas.forEach(p => { if (p.tempo) tempos[p.id] = p.tempo; });
+    const t = x1Tela('evRes', '');
+    const pintar = () => {
+        const posDe = id => Object.keys(pos).find(k => pos[k] === id);
+        t.innerHTML = `<div class="x1-topo"><button class="x1-ib" data-er="fechar" aria-label="Fechar">${SVG_X(IC_X1.fechar)}</button><h1>Resultado</h1><span class="x1-ib"></span></div>
+        <div class="x1-corpo ev-corpo">
+            <p class="ev-nota" style="margin-top:4px">Marque quem completou e toque nas medalhas para montar o pódio. O tempo é opcional.</p>
+            ${pessoas.length ? pessoas.map(p => { const ps = posDe(p.id); return `<div class="ev-res${comp.has(p.id) ? ' on' : ''}">
+                <button type="button" class="ev-res-ck" data-er="comp" data-uid="${p.id}" aria-label="Completou">${comp.has(p.id) ? '✓' : ''}</button>
+                ${avatarHTML(p, 'sm')}<b>${escapeHTML(String(p.display_name || p.username || '').split(' ')[0])}</b>
+                <span class="ev-med">${[1, 2, 3].map(k => `<button type="button" class="${String(ps) === String(k) ? 'on' : ''}" data-er="pos" data-p="${k}" data-uid="${p.id}">${MEDALHA[k]}</button>`).join('')}</span>
+                <input class="ev-tempo" data-uid="${p.id}" inputmode="numeric" maxlength="8" placeholder="Tempo" value="${escapeHTML(tempos[p.id] || '')}">
+            </div>`; }).join('') : '<p class="ev-nota">Ninguém confirmou presença neste evento.</p>'}
+        </div>
+        <div class="x1-rodape"><button class="btn x1-btn min" data-er="salvar"${pessoas.length ? '' : ' disabled'}>Publicar resultado</button></div>`;
+    };
+    pintar();
+    t.addEventListener('input', x => { const i = x.target.closest('.ev-tempo'); if (i) tempos[i.dataset.uid] = i.value.trim(); });
+    t.addEventListener('click', async x => {
+        const b = x.target.closest('[data-er]'); if (!b) return;
+        const a = b.dataset.er, u = b.dataset.uid;
+        if (a === 'fechar') { x1FecharTela('evRes'); return; }
+        if (a === 'comp') { comp.has(u) ? comp.delete(u) : comp.add(u); if (!comp.has(u)) Object.keys(pos).forEach(k => { if (pos[k] === u) delete pos[k]; }); vibrar(6); pintar(); return; }
+        if (a === 'pos') {
+            const k = b.dataset.p;
+            if (pos[k] === u) delete pos[k];
+            else { Object.keys(pos).forEach(j => { if (pos[j] === u) delete pos[j]; }); pos[k] = u; comp.add(u); }
+            vibrar(8); pintar(); return;
+        }
+        if (a === 'salvar') {
+            const podio = [1, 2, 3].map(k => pos[k]).filter(Boolean);
+            if (!comp.size) { toast('Marque pelo menos quem completou', 'err'); return; }
+            b.disabled = true; b.textContent = 'Publicando...';
+            const tp = {}; Object.keys(tempos).forEach(k => { if (tempos[k] && comp.has(k)) tp[k] = tempos[k]; });
+            const { error } = await sb.rpc('evento_resultado', { eid: e.id, completaram: [...comp], podio, tempos: tp });
+            if (error) { toast(msgErro(error), 'err'); b.disabled = false; b.textContent = 'Publicar resultado'; return; }
+            await postarResultadoNoFeed(e.id);
+            x1FecharTela('evRes');
+            toast('Resultado publicado! Os pontos já caíram 🏁', 'ok');
+            evento('evento_resultado', { tipo: e.tipo });
+            abrirEvento(e.id); hydrateEventos();
+        }
+    });
+}
+// post do pódio no feed (do organizador); se já existir, atualiza
+async function postarResultadoNoFeed(eid) {
+    try {
+        const { data: e } = await sb.rpc('evento_detalhe', { eid });
+        if (!e) return;
+        const podio = (e.pessoas || []).filter(p => p.posicao).sort((a, b) => a.posicao - b.posicao)
+            .map(p => ({ pos: p.posicao, id: p.id, nome: p.display_name || p.username || '', avatar: p.avatar_url || null, tempo: p.tempo || null }));
+        const meta = { evento: { id: e.id, tipo: e.tipo, titulo: e.titulo, quando: e.quando, distancia_km: e.distancia_km, completaram: (e.pessoas || []).filter(p => p.completou).length, podio } };
+        const { data: ev } = await sb.from('eventos').select('post_id').eq('id', eid).maybeSingle();
+        if (ev && ev.post_id) { await sb.from('posts').update({ meta }).eq('id', ev.post_id); return; }
+        const T = evTipo(e.tipo);
+        const { data: post } = await sb.from('posts').insert({ user_id: state.session.user.id, kind: 'text', caption: `${T.ic} Resultado: ${e.titulo}`, meta, visibility: 'public', in_feed: true }).select('id').single();
+        if (post) await sb.rpc('evento_definir_post', { eid, pid: post.id });
+    } catch (_) {}
+}
+function htmlEventoFeed(ev) {
+    const T = evTipo(ev.tipo), podio = (ev.podio || []);
+    const ordem = [2, 1, 3].map(k => podio.find(p => p.pos === k)).filter(Boolean);
+    return `<div class="ev-feed" style="--ec:${T.c}" data-act="evento-abrir" data-id="${ev.id}">
+        <small class="ev-k">${T.ic} ${T.n}${ev.distancia_km ? ` · ${br(ev.distancia_km, Number.isInteger(Number(ev.distancia_km)) ? 0 : 1)} km` : ''}</small>
+        <b class="ev-feed-t">${escapeHTML(ev.titulo)}</b>
+        <small class="ev-feed-s">${ev.completaram || 0} ${Number(ev.completaram) === 1 ? 'pessoa completou' : 'pessoas completaram'}</small>
+        ${ordem.length ? `<div class="ev-podio">${ordem.map(p => `<div class="ev-pd p${p.pos}">${avatarHTML({ id: p.id, display_name: p.nome, avatar_url: p.avatar }, 'md')}<b>${escapeHTML(String(p.nome || '').split(' ')[0])}</b><small>${escapeHTML(p.tempo || '')}</small><span class="ev-bloco">${MEDALHA[p.pos]}</span></div>`).join('')}</div>` : ''}
+    </div>`;
+}
+// story com o pódio, para quem ficou entre os 3 primeiros
+async function postarPodioStory(e, b) {
+    const eu = state.session.user.id, me = (e.pessoas || []).find(p => p.id === eu && p.posicao);
+    if (!me) return;
+    b.disabled = true; const txt = b.textContent; b.textContent = 'Preparando seu story...';
+    try {
+        const T = evTipo(e.tipo), W = 1080, H = 1920, cx = W / 2;
+        const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+        const g = cv.getContext('2d');
+        g.fillStyle = '#07090A'; g.fillRect(0, 0, W, H);
+        const rg = g.createRadialGradient(cx, 820, 0, cx, 820, W); rg.addColorStop(0, `rgba(${T.c},.4)`); rg.addColorStop(.6, `rgba(${T.c},0)`);
+        g.fillStyle = rg; g.fillRect(0, 0, W, H);
+        g.fillStyle = 'rgba(255,255,255,.05)'; for (let y = 12; y < H; y += 24) for (let x = 12; x < W; x += 24) g.fillRect(x, y, 2.4, 2.4);
+        g.textAlign = 'center';
+        g.font = `220px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.fillText(MEDALHA[me.posicao], cx, 760);
+        g.font = `800 40px ${RV_FONTE}`; g.fillStyle = `rgb(${T.c})`; if ('letterSpacing' in g) g.letterSpacing = '9px';
+        g.fillText(`${T.n.toUpperCase()}${e.distancia_km ? ` · ${br(e.distancia_km, Number.isInteger(Number(e.distancia_km)) ? 0 : 1)} KM` : ''}`, cx, 900); if ('letterSpacing' in g) g.letterSpacing = '0px';
+        let s = 96; g.font = `800 ${s}px ${RV_FONTE}`; while (g.measureText(e.titulo).width > W - 140 && s > 56) { s -= 6; g.font = `800 ${s}px ${RV_FONTE}`; }
+        g.fillStyle = '#fff'; g.fillText(e.titulo, cx, 1020);
+        g.font = `800 150px ${RV_FONTE}`; g.fillStyle = '#fff'; g.shadowColor = `rgba(${T.c},.6)`; g.shadowBlur = 50; g.fillText(`${me.posicao}º lugar`, cx, 1240); g.shadowBlur = 0;
+        if (me.tempo) { g.font = `600 54px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.75)'; g.fillText(me.tempo, cx, 1330); }
+        g.font = `400 44px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.65)'; g.fillText(evQuando(e.quando).split(' · ')[0], cx, me.tempo ? 1410 : 1340);
+        g.font = `700 38px ${RV_FONTE}`; g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText('@' + ((state.profile || {}).username || ''), 72, 150);
+        g.font = `500 34px ${RV_FONTE}`; g.fillStyle = 'rgba(255,255,255,.62)'; g.fillText('Faça o seu no app Pulso.', 72, H - 110);
+        g.font = `800 60px ${RV_FONTE}`; g.textAlign = 'right'; const pw = g.measureText('.').width;
+        g.fillStyle = '#10B981'; g.fillText('.', W - 72, H - 106); g.fillStyle = '#fff'; g.fillText('Pulso', W - 72 - pw, H - 106);
+        const arq = new File([await blobDoCanvas(cv, 'image/jpeg', .9)], 'pulso-podio.jpg', { type: 'image/jpeg' });
+        const url = await uploadImage('post-images', arq, { maxSide: 1920, quality: .88 });
+        const r = await publicarStoryPronto({ image_url: url });
+        if (r) { toast('Seu pódio está no story 🏅', 'ok'); evento('evento_story', {}); }
+    } catch (err) { toast(msgErro(err), 'err'); }
+    b.disabled = false; b.textContent = txt;
+}
+
 // ---- Card no feed: depoimento recebido (Publicar/Recusar) ou pedido de depoimento (Escrever) ----
 // Some quando a pessoa responde, fecha no X ou já viu numa visita anterior. Um card por vez: o recebido vem antes do pedido.
 const chaveDepoVistos = () => 'pulso-depo-feed-' + (state.session ? state.session.user.id : '');
@@ -17342,7 +17727,7 @@ async function renderChallengeVitrine(ch) {
     const c = $('#viewContainer');
     const cid = ch.id;
     const dataBR = d => new Date(d).toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit', year:'2-digit' });
-    const aberto = ch.status !== 'encerrado';
+    const aberto = ch.status !== 'encerrado' && inscricaoAberta(ch);
     const podeEntrar = ch.is_open && aberto;
     const podePedir = !ch.is_open && aberto;
 
@@ -20340,6 +20725,10 @@ document.addEventListener('click', async e => {
         if (state.lembranca) abrirRepostStory(state.lembranca);
     } else if (act === 'lembranca-ver') {
         if (state.lembranca) { state.storiesData = [{ user: state.profile, items: [state.lembranca], arquivo: true }]; state.storyIdx = 0; state.storyItemIdx = 0; $('#storyViewer').classList.add('on'); showCurrentStory(); }
+    } else if (act === 'evento-abrir') {
+        abrirEvento(btn.dataset.id);
+    } else if (act === 'evento-criar') {
+        abrirCriarEvento();
     } else if (act === 'previa-festa') {
         abrirFesta(btn.dataset.f, true);
     } else if (act === 'previa-marco') {
@@ -26544,6 +26933,7 @@ async function bootInterno() {
     if (ap && ap.tela === 'treino' && trGet()) setTimeout(() => abrirTreinoVivo(), 300);
     if (ap && ap.tela === 'semana') setTimeout(() => abrirSemana(), 400);
     if (ap && ap.tela === 'retroano') setTimeout(() => abrirRetroAno(), 600);
+    if (ap && ap.tela === 'evento' && ap.id) setTimeout(() => abrirEvento(ap.id), 600);
     if (ap && ap.tela === 'resumomes') setTimeout(() => { const ref = resumoMesRef(); if (ref) abrirRetroAno(ref); else toast('O resumo fica disponível só do dia 1 ao 5 de cada mês', 'ok'); }, 600);
     if (ap && ap.tela === 'pedidos') setTimeout(() => abrirTelaPedidos(() => { updateNotifBadge(); hydratePedidosFeed(); }), 600);
     if (ap && ap.tela === 'treinar' && ap.id) setTimeout(() => abrirModoTreino({ a: 'Musculação', g: [ap.id] }), 400);
