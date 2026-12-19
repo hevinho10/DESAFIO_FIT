@@ -8423,3 +8423,17 @@ img.foto-falhou{ opacity:0; }
 .ev-med button.on{ filter:none; opacity:1; background:rgba(250,204,21,.14); }
 .ev-tempo{ width:66px; flex:none; padding:8px; border-radius:10px; border:1px solid var(--line); background:var(--bg-card); color:var(--ink); font-family:inherit; font-size:calc(13px * var(--fs, 1)); text-align:center; }
 .nt-feito{ font-size:calc(12px * var(--fs, 1)); color:var(--ink-dim); font-weight:600; }
+
+/* evento no mesmo horário de outro */
+.ev-choque{ font-size:calc(13px * var(--fs, 1)); color:var(--ink-dim); line-height:1.45; margin:0 2px 10px; text-align:center; }
+.ev-choque b{ color:var(--ink); }
+.x1-rodape .x1-btn:disabled{ opacity:1; background:transparent; color:var(--ink-dim); border-color:var(--line); box-shadow:none; }
+/* álbum: painel da conquista no modo claro */
+:root[data-theme="light"] .al-painel{ background:#FFFFFF; border-color:rgba(16,21,18,.10); box-shadow:0 12px 30px rgba(16,21,18,.14); }
+:root[data-theme="light"] .al-p-tx b{ color:#101512; }
+:root[data-theme="light"] .al-p-tx small{ color:#4B5563; }
+:root[data-theme="light"] .al-prog{ background:rgba(16,21,18,.08); }
+/* botão do rodapé com fundo sólido: o conteúdo que rola por trás não aparece através dele */
+.x1-rodape .x1-btn.min{ background:linear-gradient(rgba(16,185,129,.06), rgba(16,185,129,.06)), var(--bg); }
+:root[data-theme="light"] .x1-rodape .x1-btn.min{ background:linear-gradient(rgba(16,185,129,.07), rgba(16,185,129,.07)), #F4F6F4; }
+.x1-rodape .x1-btn.min:disabled, :root[data-theme="light"] .x1-rodape .x1-btn.min:disabled{ background:var(--bg); color:var(--ink-dim); border-color:var(--line); box-shadow:none; opacity:1; }

@@ -23,7 +23,7 @@ const SLOTS_VIVOS = ['conviteSlot', 'prontSlot', 'pedidosSlot', 'depoSlot', 'qua
 function limparSlotsVivos(raiz) { SLOTS_VIVOS.forEach(id => { const el = raiz.querySelector('#' + id); if (el) el.innerHTML = ''; }); }
 // Versão deste arquivo (a mesma do ?v= no index.html). Se o celular abriu um index de outra versão,
 // recarrega uma vez para pegar os dois iguais (senão botões novos faltam e o app trava).
-const APP_VERSAO = '20261384';
+const APP_VERSAO = '20261385';
 (function conferirVersao() {
     try {
         const sc = document.currentScript, v = sc && new URL(sc.src, location.href).searchParams.get('v');
@@ -157,6 +157,10 @@ const msgErro = (e) => {
     }
     if (t.includes('timeout')) return 'A internet está lenta. Tente de novo em instantes.';
     if (t.includes('inscricoes_encerradas')) return 'As inscrições deste desafio já foram encerradas.';
+    if (t.includes('evento_conflito')) {
+        const outro = String(e.message || '').split('evento_conflito:')[1];
+        return `Você já confirmou presença em ${outro ? outro.trim() : 'outro evento'} nesse horário. Uma pessoa não pode estar em dois eventos ao mesmo tempo.`;
+    }
     if (t.includes('evento_no_passado')) return 'Escolha uma data e hora no futuro.';
     if (t.includes('evento_nao_comecou')) return 'O resultado só pode ser registrado depois do horário do evento.';
     if (t.includes('duplicate') || t.includes('23505')) return 'Isso já foi registrado.';
@@ -17459,6 +17463,12 @@ function renderEvento(t, e) {
             ${!e.resultado_em && fim && !souOrg ? '<p class="ev-nota">O evento já aconteceu. O resultado aparece aqui assim que o organizador registrar.</p>' : ''}
         </div>
         ${rodape ? `<div class="x1-rodape">${rodape}</div>` : ''}`;
+    // a mesma pessoa não pode estar em dois eventos no mesmo horário
+    if (t.querySelector('[data-ev="vou"]')) sb.rpc('evento_meu_conflito', { eid: e.id }).then(({ data: outro }) => {
+        const bt = t.querySelector('[data-ev="vou"]'); if (!outro || !bt) return;
+        bt.disabled = true; bt.textContent = 'Você já tem um evento nesse horário';
+        bt.insertAdjacentHTML('beforebegin', `<p class="ev-choque">Você confirmou presença em <b>${escapeHTML(outro)}</b>, que é perto deste horário. Para vir neste, saia daquele antes.</p>`);
+    });
     t.onclick = async ev => {
         const b = ev.target.closest('[data-ev]'); if (!b) return;
         const a = b.dataset.ev;
@@ -21709,6 +21719,7 @@ const NOV_ABRIR = {
     'feed': () => switchView('feed'),
     'depoimentos': () => { state.abrirAbaPerfil = 'depoimentos'; switchView('profile'); },
     'pedir-depoimento': () => abrirPedirDepoimento(),
+    'eventos': () => { switchView('desafio'); setTimeout(() => { const el = document.getElementById('eventosSlot'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 700); },
 };
 function abrirDestinoNovidade(k) {
     const f = NOV_ABRIR[k]; if (!f) return;
